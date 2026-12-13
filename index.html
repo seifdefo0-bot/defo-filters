@@ -1,32 +1,29 @@
-<!DOCTYPE html>
+[12/13/2026 4:05 PM] Seif Osama: <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>قائمة أسعار الفلاتر - ديفو (DEFO)</title>
-    <!-- خط تجوال العربي العصري -->
+    <title>دليل أسعار الفلاتر الذكي - إدارة وبحث</title>
+    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- أيقونات Lucide -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Tajawal', 'sans-serif'],
+                        sans: ['Cairo', 'sans-serif'],
                     },
                     colors: {
-                        defo: {
-                            navy: '#0f2942',
-                            blue: '#1e4e79',
-                            teal: '#0d9488',
-                            orange: '#f97316',
-                            light: '#f8fafc'
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
                         }
                     }
                 }
@@ -34,1374 +31,1185 @@
         }
     </script>
     <style>
-        body {
-            font-family: 'Tajawal', sans-serif;
-            background-color: #f1f5f9;
-            color: #1e293b;
-            -webkit-tap-highlight-color: transparent;
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
         }
-        /* إخفاء شريط التمرير للأقسام مع إبقاء التمرير فعالاً */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
         }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
         }
-        /* حركة ناعمة للبطاقات */
-        .item-card {
-            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
         }
-        .item-card:hover {
-            transform: translateY(-2px);
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
 
-    <!-- شريط الإشعارات العائم (Toast) -->
-    <div id="toast-container" class="fixed bottom-5 left-1/2 transform -translate-x-1/2 z-50 flex flex-col gap-2 w-11/12 max-w-md pointer-events-none"></div>
-
-    <!-- الرأس العلوي (Header) -->
-    <header class="bg-gradient-to-l from-defo-navy via-defo-blue to-defo-navy text-white shadow-lg sticky top-0 z-30">
-        <div class="max-w-6xl mx-auto px-4 py-3.5">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <!-- الشعار والعنوان -->
-                <div class="flex items-center gap-3">
-                    <div class="bg-white text-defo-navy font-extrabold px-3 py-1.5 rounded-xl shadow-inner flex items-center gap-1 tracking-wider text-lg">
-                        <span class="text-defo-orange">●</span> DEFO
-                    </div>
-                    <div>
-                        <h1 class="text-lg sm:text-xl font-extrabold leading-tight">قائمة أسعار الفلاتر</h1>
-                        <p class="text-xs text-blue-200 flex items-center gap-1.5">
-                            <span id="sync-indicator" class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <span id="sync-text">متصل ومحدث لحظياً</span>
-                            <span id="mode-badge" class="mr-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/15 text-white"></span>
-                        </p>
-                    </div>
-                </div>
-
-                <!-- أزرار التحكم والمشاركة -->
-                <div class="flex items-center gap-2">
-                    <!-- زر المشاركة للعملاء (متاح دائماً) -->
-                    <button onclick="openShareModal()" class="bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white px-3.5 py-2 rounded-xl text-sm font-bold shadow flex items-center gap-1.5 transition">
-                        <i data-lucide="share-2" class="w-4 h-4"></i>
-                        <span>مشاركة للعملاء</span>
-                    </button>
-
-                    <!-- زر التبديل بين وضع الإدارة ومعاينة العميل (يظهر فقط للمالك غير المقيد برابط عميل) -->
-                    <button id="toggle-mode-btn" onclick="toggleAdminPreview()" class="hidden bg-white/15 hover:bg-white/25 active:scale-95 text-white px-3 py-2 rounded-xl text-sm font-medium flex items-center gap-1.5 transition" title="تبديل وضع العرض">
-                        <i id="toggle-mode-icon" data-lucide="eye" class="w-4 h-4"></i>
-                        <span id="toggle-mode-label" class="hidden sm:inline">معاينة كعميل</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- شريط البحث الذكي -->
-            <div class="mt-3.5 relative">
-                <div class="relative flex items-center">
-                    <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute right-3.5 pointer-events-none"></i>
-                    <input 
-                        type="text" 
-                        id="search-input" 
-                        placeholder="ابحث بكود الفلتر (مثل LF 667 أو dfa 5220) أو نوع السيارة (تويوتا، كاتربيلر، هيونداي)..." 
-                        class="w-full bg-white text-slate-800 placeholder-slate-400 pr-11 pl-10 py-2.5 rounded-xl text-sm sm:text-base font-medium shadow-inner focus:outline-none focus:ring-2 focus:ring-defo-orange transition"
-                    >
-                    <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute left-3 text-slate-400 hover:text-slate-600 p-1 rounded-full">
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
-                </div>
-            </div>
+    <div id="toast" class="fixed bottom-5 left-1/2 transform -translate-x-1/2 z-50 transition-all duration-300 opacity-0 pointer-events-none translate-y-4">
+        <div class="bg-slate-900 text-white px-6 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-semibold">
+            <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+            <span id="toast-message">تم الحفظ بنجاح</span>
         </div>
+    </div>
 
-        <!-- شريط التصنيفات (Tabs) -->
-        <div class="bg-slate-900/30 border-t border-white/10">
-            <div id="category-tabs" class="max-w-6xl mx-auto px-4 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
-                <!-- يتم توليد الأزرار ديناميكياً -->
+    <header class="bg-gradient-to-l from-blue-900 via-blue-800 to-indigo-900 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-white/15 p-2.5 rounded-xl backdrop-blur-sm border border-white/20">
+                            <i class="fa-solid fa-filter text-2xl text-amber-400"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">دليل أسعار الفلاتر</h1>
+                            <p id="headerSubtitle" class="text-xs text-blue-200 flex items-center gap-1">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
+                                محفظة الأسعار الخاصة (حفظ تلقائي)
+                            </p>
+                        </div>
+                    </div>
+                    <div class="md:hidden bg-white/10 px-3 py-1.5 rounded-xl text-xs font-bold">
+                        <span id="mobile-count">0</span> صنف
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2" id="adminToolbar">
+[12/13/2026 4:05 PM] Seif Osama: <button onclick="openAddModal()" class="flex-1 sm:flex-none bg-emerald-500 hover:bg-emerald-600 active:scale-95 transition text-white px-4 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-md">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>صنف جديد</span>
+                    </button>
+
+                    <button onclick="openBulkModal()" class="flex-1 sm:flex-none bg-amber-500 hover:bg-amber-600 active:scale-95 transition text-slate-900 px-4 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-md">
+                        <i class="fa-solid fa-percent"></i>
+                        <span>تعديل نسبة %</span>
+                    </button>
+
+                    <button onclick="openMerchantDiscountModal()" class="flex-1 sm:flex-none bg-indigo-500 hover:bg-indigo-600 active:scale-95 transition text-white px-4 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-md">
+                        <i class="fa-solid fa-user-tag"></i>
+                        <span>رابط خصم لتاجر</span>
+                    </button>
+
+                    <button onclick="openBackupModal()" class="bg-white/15 hover:bg-white/25 active:scale-95 transition text-white px-3.5 py-2.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 border border-white/20" title="نسخ احتياطي واستيراد">
+                        <i class="fa-solid fa-database"></i>
+                        <span class="hidden sm:inline">البيانات</span>
+                    </button>
+                    <button id="adminLoginBtn" onclick="adminLogin()" class="bg-white/15 hover:bg-white/25 active:scale-95 transition text-white px-3.5 py-2.5 rounded-xl font-semibold text-sm border border-white/20">دخول الإدارة</button>
+                    <button id="adminLogoutBtn" onclick="adminLogout()" class="hidden bg-rose-500 hover:bg-rose-600 text-white px-3.5 py-2.5 rounded-xl font-semibold text-sm">خروج</button>
+                    <button onclick="shareReadOnlyLink()" class="bg-emerald-500 hover:bg-emerald-600 text-white px-3.5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-share-nodes"></i>
+                        <span>مشاركة للعميل</span>
+                    </button>
+                </div>
             </div>
         </div>
     </header>
 
-    <!-- شريط أدوات الإدارة (يظهر فقط في وضع الإدارة) -->
-    <div id="admin-toolbar" class="hidden bg-white border-b border-slate-200 shadow-sm">
-        <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-600 font-medium">
-                <span class="bg-amber-100 text-amber-800 px-2.5 py-1 rounded-lg font-bold flex items-center gap-1">
-                    <i data-lucide="shield-check" class="w-4 h-4"></i>
-                    وضع الإدارة
-                </span>
-                <span class="hidden md:inline">اضغط على أي سعر لتعديله فوراً وسيظهر التحديث عند العملاء تلقائياً.</span>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2">
-                <!-- إضافة صنف جديد -->
-                <button onclick="openAddModal()" class="bg-defo-blue hover:bg-defo-navy text-white px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition">
-                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                    <span>إضافة صنف</span>
-                </button>
-
-                <!-- تعديل الأسعار بالجملة -->
-                <button onclick="openBulkModal()" class="bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
-                    <i data-lucide="percent" class="w-4 h-4"></i>
-                    <span>تعديل جماعي للأسعار</span>
-                </button>
-
-                <!-- إعداد رمز حماية للإدارة -->
-                <button onclick="openPinModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium flex items-center gap-1 transition" title="حماية وضع الإدارة برمز مرور">
-                    <i data-lucide="lock" class="w-4 h-4"></i>
-                    <span class="hidden sm:inline">قفل الإدارة</span>
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 sm:px-6 lg:px-8 space-y-6">
+        <section class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200/80 space-y-4">
+            <div class="relative">
+                <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
+                    <i class="fa-solid fa-magnifying-glass text-slate-400 text-lg"></i>
+                </div>
+                <input
+                    type="text"
+                    id="searchInput"
+                    oninput="handleSearch()"
+                    placeholder="ابحث باسم الصنف (مثلاً: تويوتا، لانسر، كوماتسو) أو بالكود (مثلاً: dfo 5101, LF 670)..."
+                    class="w-full pl-12 pr-12 py-3.5 sm:py-4 bg-slate-50 border-2 border-slate-200 focus:border-blue-600 focus:bg-white rounded-xl text-base sm:text-lg font-semibold text-slate-800 placeholder-slate-400 transition outline-none"
+                    autocomplete="off"
+                >
+                <button
+                    id="clearSearchBtn"
+                    onclick="clearSearch()"
+                    class="hidden absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 hover:text-rose-500 transition"
+                    title="مسح البحث"
+                >
+                    <i class="fa-solid fa-circle-xmark text-xl"></i>
                 </button>
             </div>
-        </div>
-    </div>
 
-    <!-- المحتوى الرئيسي -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-4">
-        
-        <!-- شريط المعلومات والعداد -->
-        <div class="flex items-center justify-between mb-3 text-xs sm:text-sm text-slate-500 font-medium">
-            <div>
-                عرض <span id="items-count" class="font-bold text-defo-navy">0</span> صنف
-                <span id="active-filter-label" class="text-defo-teal font-bold"></span>
+            <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar" id="categoryTabs"></div>
+        </section>
+[12/13/2026 4:05 PM] Seif Osama: <div class="flex items-center justify-between px-1">
+            <div class="text-sm text-slate-600 font-semibold">
+                عرض <span id="resultsCount" class="text-blue-700 font-extrabold text-base">0</span> صنف
+                <span id="activeCategoryLabel" class="text-slate-400 font-normal"></span>
             </div>
-            <div id="last-updated-text" class="text-xs text-slate-400"></div>
+            <div id="merchantBadge" class="hidden text-xs font-bold bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full"></div>
         </div>
 
-        <!-- حالة التحميل -->
-        <div id="loading-state" class="py-16 text-center">
-            <div class="inline-block w-10 h-10 border-4 border-defo-blue border-t-transparent rounded-full animate-spin mb-3"></div>
-            <p class="text-slate-600 font-bold">جاري تحميل قائمة أسعار فلاتر ديفو...</p>
-        </div>
+        <div id="itemsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
 
-        <!-- حالة عدم وجود نتائج -->
-        <div id="empty-state" class="hidden py-16 text-center bg-white rounded-2xl border border-slate-200 shadow-sm">
-            <div class="w-14 h-14 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-3">
-                <i data-lucide="search-x" class="w-7 h-7"></i>
+        <div id="emptyState" class="hidden bg-white rounded-2xl p-10 text-center border border-slate-200 shadow-sm">
+            <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                <i class="fa-solid fa-box-open"></i>
             </div>
-            <h3 class="text-base font-bold text-slate-700">لا توجد أصناف مطابقة لبحثك</h3>
-            <p class="text-xs text-slate-500 mt-1">جرب البحث بكود آخر أو مسح الفلتر الحالي</p>
-            <button onclick="clearSearch(); selectCategory('الكل')" class="mt-4 bg-defo-blue text-white px-4 py-2 rounded-xl text-xs font-bold">
-                عرض جميع الأصناف
+            <h3 class="text-lg font-bold text-slate-800 mb-1">لا توجد نتائج مطابقة لبحثك</h3>
+            <p class="text-sm text-slate-500 mb-4">تأكد من كتابة الكود أو الاسم بشكل صحيح، أو أضف هذا الصنف كصنف جديد.</p>
+            <button id="emptyAddBtn" onclick="openAddModalWithSearch()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl font-bold text-sm inline-flex items-center gap-2 transition">
+                <i class="fa-solid fa-plus"></i>
+                <span>إضافة كصنف جديد</span>
             </button>
         </div>
-
-        <!-- شبكة عرض الأصناف (ملمومة ومنظمة) -->
-        <div id="items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
-            <!-- يتم حقن البطاقات هنا -->
-        </div>
-
     </main>
 
-    <!-- تذييل الصفحة -->
-    <footer class="bg-white border-t border-slate-200 mt-8 py-4 text-center text-xs text-slate-500">
-        <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-            <p class="font-bold text-defo-navy">ديفو فلتر (DEFO FILTER) .. خلي عربيتك تتنفس</p>
-            <p>الأسعار بالجنيه المصري ومحدثة تلقائياً</p>
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <p id="syncStatus">جاري الاتصال بقاعدة البيانات المشتركة...</p>
+            <p class="font-semibold text-slate-600">قائمة أسعار الفلاتر - 2026</p>
         </div>
     </footer>
 
-    <!-- ==================== النوافذ المنبثقة (Modals) ==================== -->
-
-    <!-- 1. نافذة مشاركة القائمة للعملاء -->
-    <div id="share-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-100 animate-fade-in">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-                <h3 class="text-lg font-extrabold text-defo-navy flex items-center gap-2">
-                    <i data-lucide="share-2" class="w-5 h-5 text-emerald-500"></i>
-                    مشاركة القائمة للعملاء
-                </h3>
-                <button onclick="closeModal('share-modal')" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
-                    <i data-lucide="x" class="w-5 h-5"></i>
+    <!-- نافذة توليد رابط خصم لتاجر بعينه -->
+    <div id="merchantModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-lg font-extrabold text-slate-800">إنشاء رابط خصم لتاجر بعينه</h3>
+                <button onclick="closeModal('merchantModal')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
                 </button>
             </div>
-
-            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 mb-4 text-xs text-emerald-900 leading-relaxed">
-                <strong>ميزة الرابط الذكي للعملاء:</strong>
-                الرابط أدناه يفتح القائمة للعميل <b>للقراءة فقط</b> بدون أي أزرار تعديل أو حذف، وأي سعر تقوم بتعديله من جهازك يظهر عند العميل <b>تلقائياً في نفس اللحظة</b>!
+            <p class="text-xs text-slate-500">يطبق الخصم على الليستة كلها في رابط هذا التاجر فقط دون تعديل الأسعار لباقي العملاء.</p>
+            <div>
+                <label class="block text-sm font-bold text-slate-700 mb-1">اسم التاجر (اختياري)</label>
+                <input type="text" id="merchantNameInput" oninput="buildMerchantLink()" placeholder="مثال: الحاج محمود" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl outline-none font-semibold">
             </div>
-
-            <label class="block text-xs font-bold text-slate-600 mb-1.5">رابط القائمة الخاص بالعملاء:</label>
-            <div class="flex items-center gap-2 mb-4">
-                <input type="text" id="client-share-url" readonly class="w-full bg-slate-100 border border-slate-200 text-slate-700 text-xs px-3 py-2.5 rounded-xl focus:outline-none select-all" dir="ltr">
-                <button onclick="copyClientLink()" class="bg-defo-navy hover:bg-defo-blue text-white px-3.5 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1 transition">
-                    <i data-lucide="copy" class="w-4 h-4"></i>
-                    <span>نسخ</span>
-                </button>
+            <div>
+                <label class="block text-sm font-bold text-slate-700 mb-1">نسبة الخصم (%)</label>
+                <input type="number" step="0.5" min="0" max="90" id="merchantDiscountInput" oninput="buildMerchantLink()" value="5" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl outline-none font-extrabold text-center" dir="ltr">
             </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <button onclick="shareViaWhatsApp()" class="bg-[#25D366] hover:bg-[#1ebe5d] text-white py-2.5 px-4 rounded-xl text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition">
-                    <i data-lucide="message-circle" class="w-4 h-4"></i>
-                    <span>إرسال عبر واتساب</span>
-                </button>
-                <button onclick="copyFormattedPriceList()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 px-4 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition">
-                    <i data-lucide="file-text" class="w-4 h-4"></i>
-                    <span>نسخ القائمة كنص</span>
-                </button>
+            <div>
+                <label class="block text-sm font-bold text-slate-700 mb-1">الرابط الجاهز للتاجر</label>
+                <div class="flex gap-2">
+                    <input type="text" id="generatedMerchantLink" readonly class="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-xl text-xs text-slate-700" dir="ltr">
+                    <button onclick="copyGeneratedMerchantLink()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap">نسخ</button>
+[12/13/2026 4:05 PM] Seif Osama: </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeModal('merchantModal')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold">إغلاق</button>
             </div>
         </div>
     </div>
 
-    <!-- 2. نافذة إضافة / تعديل صنف (للإدارة فقط) -->
-    <div id="item-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl">
+    <!-- 1. نافذة إضافة / تعديل صنف -->
+    <div id="itemModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl transform transition-all">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-                <h3 id="item-modal-title" class="text-lg font-extrabold text-defo-navy">إضافة صنف جديد</h3>
-                <button onclick="closeModal('item-modal')" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
-                    <i data-lucide="x" class="w-5 h-5"></i>
+                <h3 id="modalTitle" class="text-lg font-extrabold text-slate-800">إضافة صنف جديد</h3>
+                <button onclick="closeModal('itemModal')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
                 </button>
             </div>
 
-            <form id="item-form" onsubmit="saveItemForm(event)" class="space-y-3.5">
-                <input type="hidden" id="edit-item-id">
-                
+            <form id="itemForm" onsubmit="saveItemForm(event)" class="space-y-4">
+                <input type="hidden" id="editItemId">
+
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">اسم الصنف / الكود *</label>
-                    <input type="text" id="item-code" required placeholder="مثال: LF 667 أو dfa 5220" dir="ltr" class="w-full text-right border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:border-defo-blue">
+                    <label class="block text-sm font-bold text-slate-700 mb-1">كود الصنف (رقم الفلتر) <span class="text-rose-500">*</span></label>
+                    <input type="text" id="itemCode" required placeholder="مثال: dfo 5101 أو LF 670" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:border-blue-600 focus:bg-white outline-none font-bold text-left" dir="ltr">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">التصنيف *</label>
-                    <select id="item-category" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-medium bg-white focus:outline-none focus:border-defo-blue">
-                        <option value="فلتر زيت بروفيل">فلتر زيت بروفيل</option>
-                        <option value="فلتر جاز بروفيل">فلتر جاز بروفيل</option>
-                        <option value="فلتر هواء ديفو">فلتر هواء ديفو</option>
-                        <option value="فلتر زيت - سيارات">فلتر زيت - سيارات</option>
-                        <option value="فلتر زيت - معدات">فلتر زيت - معدات</option>
-                        <option value="فلتر وقود - سيارات جاز">فلتر وقود - سيارات جاز</option>
-                    </select>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">اسم الصنف / الوصف <span class="text-rose-500">*</span></label>
+                    <input type="text" id="itemName" required placeholder="مثال: فلتر زيت تويوتا L12L محمل" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:border-blue-600 focus:bg-white outline-none font-semibold">
                 </div>
 
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">الوصف (نوع السيارة / المعدة) *</label>
-                    <input type="text" id="item-desc" required placeholder="مثال: فلتر هواء تويوتا ميكروباص" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-defo-blue">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">السعر (جنيه مصري) *</label>
-                    <input type="number" step="0.01" min="0" id="item-price" required placeholder="0.00" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-base font-extrabold text-defo-navy focus:outline-none focus:border-defo-blue">
-                </div>
-
-                <div class="flex items-center justify-between pt-3 border-t border-slate-100">
-                    <button type="button" id="delete-item-btn" onclick="deleteCurrentItem()" class="hidden text-red-600 hover:bg-red-50 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1 transition">
-                        <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        <span>حذف الصنف</span>
-                    </button>
-                    <div class="flex items-center gap-2 mr-auto">
-                        <button type="button" onclick="closeModal('item-modal')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-sm font-bold">إلغاء</button>
-                        <button type="submit" class="bg-defo-navy hover:bg-defo-blue text-white px-5 py-2 rounded-xl text-sm font-bold shadow">حفظ التغييرات</button>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">القسم <span class="text-rose-500">*</span></label>
+                        <select id="itemCategory" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:border-blue-600 focus:bg-white outline-none font-semibold text-sm">
+                            <option value="فلتر زيت - سيارات">فلتر زيت - سيارات</option>
+                            <option value="فلتر زيت - معدات">فلتر زيت - معدات</option>
+                            <option value="فلتر وقود - سيارات جاز">فلتر وقود - سيارات جاز</option>
+                            <option value="فلتر هواء">فلتر هواء</option>
+                            <option value="بروفيل (زيت وجاز)">بروفيل (زيت وجاز)</option>
+                        </select>
                     </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">السعر (ج.م) <span class="text-rose-500">*</span></label>
+                        <input type="number" step="0.01" id="itemPrice" required placeholder="0.00" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:border-blue-600 focus:bg-white outline-none font-extrabold text-blue-700 text-lg text-left" dir="ltr">
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-4 border-t border-slate-100">
+                    <button type="button" id="deleteItemBtn" onclick="deleteCurrentItem()" class="hidden mr-auto text-rose-600 hover:bg-rose-50 px-3 py-2 rounded-xl text-sm font-bold transition">
+                        <i class="fa-solid fa-trash-can"></i> حذف
+                    </button>
+[12/13/2026 4:05 PM] Seif Osama: <button type="button" onclick="closeModal('itemModal')" class="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition">إلغاء</button>
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-md transition">حفظ الصنف</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- 3. نافذة التعديل الجماعي للأسعار (Bulk Price Update) -->
-    <div id="bulk-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl">
+    <!-- 2. نافذة التعديل الجماعي بالنسب المئوية -->
+    <div id="bulkModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-                <h3 class="text-lg font-extrabold text-defo-navy flex items-center gap-2">
-                    <i data-lucide="percent" class="w-5 h-5 text-defo-orange"></i>
-                    تعديل الأسعار بالجملة
+                <h3 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-percent text-amber-500"></i>
+                    <span>تعديل الأسعار بنسبة مئوية</span>
                 </h3>
-                <button onclick="closeModal('bulk-modal')" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
-                    <i data-lucide="x" class="w-5 h-5"></i>
+                <button onclick="closeModal('bulkModal')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
                 </button>
             </div>
 
-            <div class="space-y-3.5">
+            <form onsubmit="applyBulkPercentage(event)" class="space-y-4">
+                <p class="text-xs text-slate-500 bg-amber-50 p-3 rounded-xl border border-amber-200/60">
+                    استخدم هذه الأداة لزيادة أو تخفيض الأسعار دفعة واحدة عند صدور تسعيرة جديدة. (مثال: اكتب <b>10</b> لزيادة 10%، أو <b>-5</b> لخصم 5%).
+                </p>
+
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">نطاق التعديل:</label>
-                    <select id="bulk-category" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-medium bg-white">
-                        <option value="ALL">جميع الأصناف في القائمة بالكامل</option>
-                        <option value="فلتر زيت بروفيل">قسم: فلتر زيت بروفيل فقط</option>
-                        <option value="فلتر جاز بروفيل">قسم: فلتر جاز بروفيل فقط</option>
-                        <option value="فلتر هواء ديفو">قسم: فلتر هواء ديفو فقط</option>
-                        <option value="فلتر زيت - سيارات">قسم: فلتر زيت - سيارات فقط</option>
-                        <option value="فلتر زيت - معدات">قسم: فلتر زيت - معدات فقط</option>
-                        <option value="فلتر وقود - سيارات جاز">قسم: فلتر وقود - سيارات جاز فقط</option>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">تطبيق التعديل على:</label>
+                    <select id="bulkCategory" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:border-blue-600 outline-none font-semibold">
+                        <option value="ALL">جميع الأصناف في القائمة</option>
+                        <option value="فلتر زيت - سيارات">فلتر زيت - سيارات فقط</option>
+                        <option value="فلتر زيت - معدات">فلتر زيت - معدات فقط</option>
+                        <option value="فلتر وقود - سيارات جاز">فلتر وقود - سيارات جاز فقط</option>
+                        <option value="فلتر هواء">فلتر هواء فقط</option>
+                        <option value="بروفيل (زيت وجاز)">بروفيل (زيت وجاز) فقط</option>
                     </select>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2.5">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">نوع العملية:</label>
-                        <select id="bulk-operation" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold bg-white">
-                            <option value="increase">زيادة بنسبة (+%)</option>
-                            <option value="decrease">خصم بنسبة (-%)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">النسبة المئوية (%):</label>
-                        <input type="number" id="bulk-percent" min="0.1" max="500" step="0.5" value="10" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-extrabold text-center">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">النسبة المئوية (%)</label>
+                    <div class="relative">
+                        <input type="number" step="0.1" id="bulkPercent" required placeholder="مثال: 10 أو -5" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl focus:border-blue-600 outline-none font-extrabold text-lg text-center" dir="ltr">
                     </div>
                 </div>
 
-                <div class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-                    <input type="checkbox" id="bulk-round" checked class="w-4 h-4 text-defo-blue rounded">
-                    <label for="bulk-round" class="text-xs font-medium text-slate-700">تقريب الكسور لأقرب ربع جنيه (0.25)</label>
+                <div class="flex items-center gap-2">
+                    <input type="checkbox" id="roundPrices" checked class="w-4 h-4 text-blue-600 rounded">
+                    <label for="roundPrices" class="text-sm font-semibold text-slate-700">تقريب الكسور لأقرب نصف جنيه (0.50)</label>
                 </div>
 
-                <div class="pt-2 flex flex-col gap-2">
-                    <button onclick="applyBulkPriceChange()" class="w-full bg-defo-orange hover:bg-orange-600 text-white py-2.5 rounded-xl text-sm font-bold shadow transition">
-                        تطبيق التعديل السعري الآن
-                    </button>
-                    
-                    <button id="restore-backup-btn" onclick="restorePreviousPrices()" class="hidden w-full bg-slate-100 hover:bg-slate-200 text-slate-700 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition">
-                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-                        <span>تراجع واستعادة الأسعار السابقة</span>
+                <div class="flex items-center justify-end gap-2 pt-4 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('bulkModal')" class="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100">إلغاء</button>
+                    <button type="submit" class="bg-amber-500 hover:bg-amber-600 text-slate-900 px-6 py-2.5 rounded-xl text-sm font-bold shadow-md">تطبيق النسبة الآن</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. نافذة إدارة البيانات -->
+[12/13/2026 4:05 PM] Seif Osama: <div id="backupModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <h3 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-database text-blue-600"></i>
+                    <span>النسخ الاحتياطي وإدارة البيانات</span>
+                </h3>
+                <button onclick="closeModal('backupModal')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                    <h4 class="font-bold text-slate-800 text-sm">1. حفظ نسخة احتياطية (تصدير)</h4>
+                    <p class="text-xs text-slate-500">قم بتحميل ملف يحتوي على جميع أصنافك وأسعارك المعدلة لنقلها لهاتف آخر أو للرجوع إليها مستقبلاً.</p>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="exportToJSON()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition">
+                            <i class="fa-solid fa-file-code"></i> تحميل ملف JSON
+                        </button>
+                        <button onclick="exportToCSV()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition">
+                            <i class="fa-solid fa-file-excel"></i> تحميل ملف Excel (CSV)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                    <h4 class="font-bold text-slate-800 text-sm">2. استرجاع بيانات (استيراد JSON)</h4>
+                    <p class="text-xs text-slate-500">اختر ملف JSON قمت بتصديره مسبقاً لاستعادة الأسعار.</p>
+                    <input type="file" id="importFile" accept=".json" onchange="importFromJSON(event)" class="block w-full text-xs text-slate-500 file:ml-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer">
+                </div>
+
+                <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+                    <span class="text-xs text-slate-500">هل تريد مسح التعديلات والعودة للقائمة الأساسية؟</span>
+                    <button onclick="confirmResetData()" class="text-rose-600 hover:bg-rose-50 px-3 py-1.5 rounded-lg text-xs font-bold transition">
+                        استعادة الافتراضي
                     </button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- 4. نافذة قفل الإدارة برمز مرور (اختياري للمالك) -->
-    <div id="pin-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl text-center">
-            <div class="w-12 h-12 bg-blue-50 text-defo-navy rounded-full flex items-center justify-center mx-auto mb-3">
-                <i data-lucide="lock" class="w-6 h-6"></i>
+    <!-- نافذة تأكيد -->
+    <div id="confirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl text-center">
+            <div class="w-12 h-12 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-3 text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
             </div>
-            <h3 id="pin-modal-title" class="text-base font-extrabold text-defo-navy mb-1">حماية وضع الإدارة</h3>
-            <p id="pin-modal-desc" class="text-xs text-slate-500 mb-4">يمكنك تعيين رمز مرور (PIN) لحماية التعديلات على جهازك، أو تركه فارغاً لإلغاء القفل.</p>
-            
-            <input type="password" id="pin-input" maxlength="8" placeholder="أدخل الرمز (مثال: 1234)" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-center text-lg font-extrabold tracking-widest mb-4 focus:outline-none focus:border-defo-blue">
-            
-            <div class="flex gap-2">
-                <button onclick="closeModal('pin-modal')" class="flex-1 bg-slate-100 text-slate-700 py-2 rounded-xl text-xs font-bold">إلغاء</button>
-                <button onclick="handlePinSubmit()" class="flex-1 bg-defo-navy text-white py-2 rounded-xl text-xs font-bold">تأكيد</button>
+            <h3 id="confirmTitle" class="text-lg font-extrabold text-slate-800 mb-2">تأكيد الإجراء</h3>
+            <p id="confirmText" class="text-sm text-slate-500 mb-5">هل أنت متأكد من تنفيذ هذا الإجراء؟</p>
+            <div class="flex items-center justify-center gap-3">
+                <button onclick="closeModal('confirmModal')" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">إلغاء</button>
+[12/13/2026 4:05 PM] Seif Osama: <button id="confirmActionBtn" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 transition">نعم، متأكد</button>
             </div>
         </div>
     </div>
 
-    <!-- Firebase SDKs & التطبيق -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, onSnapshot, updateDoc, deleteDoc, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
-        // =========================================================================
-        // 1. البيانات الكاملة المستخرجة من القوائم المرفقة (أكثر من 200 صنف)
-        // =========================================================================
-        const INITIAL_CATALOG = [
-            // --- فلتر زيت بروفيل ---
-            { code: "LF 667", desc: "فلتر زيت كاتربيلر - رينو - فولفو R0739 - اسكانيا", category: "فلتر زيت بروفيل", price: 257.00 },
-            { code: "LF 3328", desc: "فلتر زيت جرار فيات كوماتسو 200", category: "فلتر زيت بروفيل", price: 185.00 },
-            { code: "C 518", desc: "فلتر زيت جامبو حديث - حشوة واحدة", category: "فلتر زيت بروفيل", price: 200.00 },
-            { code: "304", desc: "فلتر زيت هيونداي", category: "فلتر زيت بروفيل", price: 63.75 },
-            { code: "415", desc: "فلتر زيت لانسر", category: "فلتر زيت بروفيل", price: 53.25 },
-            { code: "110", desc: "فلتر زيت كرولا", category: "فلتر زيت بروفيل", price: 50.75 },
-            { code: "529", desc: "فلتر زيت دايو", category: "فلتر زيت بروفيل", price: 59.00 },
-            { code: "224", desc: "فلتر زيت نيسان", category: "فلتر زيت بروفيل", price: 49.75 },
-            { code: "C115", desc: "فلتر زيت تويوتا L3", category: "فلتر زيت بروفيل", price: 112.00 },
-            { code: "YZZD2", desc: "فلتر زيت بخاخة تويوتا", category: "فلتر زيت بروفيل", price: 72.00 },
-            { code: "YZZD4", desc: "فلتر زيت بخاخة تويوتا D4", category: "فلتر زيت بروفيل", price: 76.00 },
-            { code: "TB 9454", desc: "زيت هيدروليك", category: "فلتر زيت بروفيل", price: 1157.00 },
-            { code: "HF 28885", desc: "زيت هيدروليك", category: "فلتر زيت بروفيل", price: 667.00 },
-            { code: "LF 777", desc: "زيت كامنز SP1505", category: "فلتر زيت بروفيل", price: 360.00 },
-            { code: "LF 703", desc: "زيت كاتربيلر", category: "فلتر زيت بروفيل", price: 360.00 },
-            { code: "LF 9027", desc: "فلتر زيت", category: "فلتر زيت بروفيل", price: 283.25 },
-            { code: "LF 9030", desc: "فلتر زيت", category: "فلتر زيت بروفيل", price: 247.80 },
-            { code: "8-97309927-0", desc: "فلتر زيت ديمكس", category: "فلتر زيت بروفيل", price: 70.00 },
-            { code: "LF 3386", desc: "حشو زيت نيسان", category: "فلتر زيت بروفيل", price: 189.00 },
-            { code: "LF 3629", desc: "حشو زيت نيسان", category: "فلتر زيت بروفيل", price: 240.00 },
-            { code: "LF 3000", desc: "فلتر زيت كامنز - سامسونج", category: "فلتر زيت بروفيل", price: 500.00 },
-            { code: "LF 3666", desc: "فلتر زيت مازدا قصير", category: "فلتر زيت بروفيل", price: 183.00 },
-            { code: "LF 3313", desc: "فلتر زيت بركينز - كامنز", category: "فلتر زيت بروفيل", price: 105.00 },
-            { code: "LF 670", desc: "فلتر زيت كوماتسو - كامنز", category: "فلتر زيت بروفيل", price: 335.00 },
-            { code: "LF 9009", desc: "فلتر زيت كامنز", category: "فلتر زيت بروفيل", price: 515.00 },
+    <script>
+        const INITIAL_FILTERS_DATA = [
+            { id: 1, code: "dfo 5101", name: "فلتر زيت تويوتا L12L محمل", category: "فلتر زيت - سيارات", price: 94.00 },
+            { id: 2, code: "dfo 5102", name: "فلتر زيت تويوتا بارز", category: "فلتر زيت - سيارات", price: 88.50 },
+            { id: 3, code: "dfo 5115", name: "فلتر زيت تويوتا L3", category: "فلتر زيت - سيارات", price: 118.50 },
+            { id: 4, code: "dfo 202", name: "فلتر زيت نيسان / داتسون", category: "فلتر زيت - سيارات", price: 94.00 },
+            { id: 5, code: "dfo 302", name: "فلتر زيت ميتسوبيشي لانسر", category: "فلتر زيت - سيارات", price: 91.00 },
+            { id: 6, code: "dfo 304", name: "فلتر زيت هيونداي dfo 5303", category: "فلتر زيت - سيارات", price: 62.00 },
+            { id: 7, code: "dfo 305", name: "فلتر زيت ميتسوبيشي كانتر", category: "فلتر زيت - سيارات", price: 86.00 },
+            { id: 8, code: "dfo 306", name: "فلتر زيت ميتسوبيشي بيك اب", category: "فلتر زيت - سيارات", price: 121.00 },
+            { id: 9, code: "dfo 310", name: "فلتر زيت ميتسوبيشي كانتر / اتوبيس", category: "فلتر زيت - سيارات", price: 177.00 },
+            { id: 10, code: "dfo 401", name: "فلتر زيت ماري ١٠٠٠ - ١١٠٠", category: "فلتر زيت - سيارات", price: 72.25 },
+            { id: 11, code: "dfo 5X16", name: "فلتر زيت مميز ١٢٧ / ١٢٨ / رينو / اسكودا", category: "فلتر زيت - سيارات", price: 72.00 },
+            { id: 12, code: "dfo 404", name: "فلتر زيت مازدا طويل", category: "فلتر زيت - سيارات", price: 135.00 },
+            { id: 13, code: "dfo 407", name: "فلتر زيت فيات شهير X19", category: "فلتر زيت - سيارات", price: 88.00 },
+            { id: 14, code: "dfo 409", name: "فلتر زيت مازدا قصير", category: "فلتر زيت - سيارات", price: 132.00 },
+            { id: 15, code: "dfo 415", name: "فلتر زيت لانسر", category: "فلتر زيت - سيارات", price: 54.00 },
+            { id: 16, code: "dfo 420", name: "فلتر زيت بيجو ٥٠٤", category: "فلتر زيت - سيارات", price: 82.50 },
+            { id: 17, code: "dfo 505+506", name: "طقم زيت جامبو قديم", category: "فلتر زيت - سيارات", price: 157.00 },
+            { id: 18, code: "dfo 512", name: "فلتر زيت بيجو ٥٠٥ - ٩٤/٢٠٠٠", category: "فلتر زيت - سيارات", price: 92.00 },
+            { id: 19, code: "dfo 572", name: "فلتر زيت شاهين / اونو", category: "فلتر زيت - سيارات", price: 85.00 },
+            { id: 20, code: "dfo 585", name: "فلتر زيت بيجو ٥٠٥", category: "فلتر زيت - سيارات", price: 74.50 },
+            { id: 21, code: "dfo 503", name: "فلتر زيت شيفروليه", category: "فلتر زيت - سيارات", price: 124.00 },
+            { id: 22, code: "dfo 931", name: "فلتر زيت ديمكس", category: "فلتر زيت - سيارات", price: 70.00 },
+            { id: 23, code: "dfo 518", name: "فلتر زيت جامبو حديث", category: "فلتر زيت - سيارات", price: 223.00 },
+            { id: 24, code: "dfo 518/1", name: "فلتر زيت جامبو حديث حشوه واحده", category: "فلتر زيت - سيارات", price: 185.00 },
+            { id: 25, code: "dfo 428", name: "فلتر زيت دوبلس", category: "فلتر زيت - سيارات", price: 90.00 },
+            { id: 26, code: "dfo 427", name: "فلتر زيت ميجروس طويل", category: "فلتر زيت - سيارات", price: 105.00 },
+            { id: 27, code: "dfo 5424", name: "فلتر زيت بولو / فولفو / سباركات", category: "فلتر زيت - سيارات", price: 215.00 },
+            { id: 28, code: "dfo 5108", name: "فلتر زيت سويفت dfo 5932", category: "فلتر زيت - سيارات", price: 54.00 },
+[12/13/2026 4:05 PM] Seif Osama: { id: 29, code: "dfo 51650", name: "فلتر زيت افيكو ٦ جون طويل", category: "فلتر زيت - سيارات", price: 257.00 },
+            { id: 30, code: "dfe 5224", name: "حشو فلتر زيت NBR", category: "فلتر زيت - سيارات", price: 56.00 },
+            { id: 31, code: "dfo 5150", name: "فلتر زيت كرولا dfo 5310", category: "فلتر زيت - سيارات", price: 54.00 },
+            { id: 32, code: "dfo 24H", name: "حشو فلتر هيدروليك", category: "فلتر زيت - سيارات", price: 126.00 },
+            { id: 33, code: "dfo 5561", name: "فلتر زيت لادا", category: "فلتر زيت - سيارات", price: 78.50 },
+            { id: 34, code: "dfo 5409R", name: "فلتر زيت روماتي", category: "فلتر زيت - سيارات", price: 140.00 },
+            { id: 35, code: "dfo 5529", name: "فلتر زيت دايو", category: "فلتر زيت - سيارات", price: 59.00 },
+            { id: 36, code: "dfe 5149", name: "حشو فلتر زيت ٨ سلندر", category: "فلتر زيت - سيارات", price: 207.00 },
+            { id: 37, code: "dfe 5139", name: "حشو فلتر زيت ١٠ سلندر", category: "فلتر زيت - سيارات", price: 224.00 },
+            { id: 38, code: "dfo 5901", name: "فلتر زيت كيا", category: "فلتر زيت - سيارات", price: 54.00 },
+            { id: 39, code: "dfo 561R", name: "فلتر زيت جولف زلمكه", category: "فلتر زيت - سيارات", price: 86.00 },
+            { id: 40, code: "dfo 5710", name: "فلتر زيت ديمكس كليبس", category: "فلتر زيت - سيارات", price: 81.00 },
+            { id: 41, code: "dfo 5408", name: "فلتر زيت رينو كليو", category: "فلتر زيت - سيارات", price: 55.00 },
+            { id: 42, code: "dfo 5151 D2", name: "فلتر زيت بخاخه تويوتا", category: "فلتر زيت - سيارات", price: 71.00 },
+            { id: 44, code: "dfo 5402 BK", name: "فلتر زيت ١٢٧ / ١٢٨ / رينو / اسكودا", category: "فلتر زيت - سيارات", price: 70.00 },
+            { id: 45, code: "N300-N200", name: "فلتر زيت شيفروليه شيفور", category: "فلتر زيت - سيارات", price: 53.00 },
+            { id: 46, code: "dfo 5885", name: "فلتر زيت توكتوك", category: "فلتر زيت - سيارات", price: 53.00 },
+            { id: 47, code: "dfo 5224", name: "فلتر زيت نيسان", category: "فلتر زيت - سيارات", price: 54.00 },
+            { id: 48, code: "dfe 500H", name: "حشو زيت اكتروس", category: "فلتر زيت - سيارات", price: 195.00 },
+            { id: 49, code: "dfo 90915-YZZD4", name: "فلتر زيت بخاخه تويوتا D4", category: "فلتر زيت - سيارات", price: 73.00 },
+            { id: 50, code: "dfo 5132E", name: "حشو زيت دركسيون", category: "فلتر زيت - سيارات", price: 36.00 },
+            { id: 51, code: "DL 3664", name: "فلتر زيت فولفو", category: "فلتر زيت - سيارات", price: 235.00 },
+            { id: 52, code: "FS 19950", name: "فاصل فولفو ومرسيدس قصير", category: "فلتر زيت - سيارات", price: 290.00 },
+            { id: 53, code: "DL 691", name: "زيت كتر بيلر IR-716", category: "فلتر زيت - سيارات", price: 400.00 },
+            { id: 54, code: "LF654", name: "زيت كتر بيلر", category: "فلتر زيت - سيارات", price: 112.00 },
+            { id: 55, code: "LF3342", name: "فلتر زيت طلمبة بنزين بوصة وتمن اصفر CAT", category: "فلتر زيت - سيارات", price: 112.00 },
+            { id: 56, code: "LF 777", name: "زيت كامنز SP1505", category: "فلتر زيت - سيارات", price: 385.00 },
+            { id: 57, code: "DL 3654", name: "زيت فولفو SP589", category: "فلتر زيت - سيارات", price: 360.00 },
+            { id: 58, code: "dfe 5826", name: "حشو زيت نيسان", category: "فلتر زيت - سيارات", price: 295.00 },
+            { id: 59, code: "dfe 5827", name: "حشو زيت نيسان", category: "فلتر زيت - سيارات", price: 275.00 },
+            { id: 60, code: "dfe 161", name: "حشو زيت مرسيدس", category: "فلتر زيت - سيارات", price: 375.00 },
+            { id: 61, code: "DL 3977", name: "زيت ايفيكو حديث جوان واحد", category: "فلتر زيت - سيارات", price: 275.00 },
+            { id: 62, code: "dfe 5779E", name: "حشو زيت جاردنر", category: "فلتر زيت - سيارات", price: 62.00 },
+            { id: 63, code: "dfe 5780", name: "حشو زيت جاردنر بطبق", category: "فلتر زيت - سيارات", price: 68.00 },
+[12/13/2026 4:05 PM] Seif Osama: { id: 64, code: "LF 670", name: "فلتر زيت كوماتسو - كاتربيلر", category: "فلتر زيت - معدات", price: 315.00 },
+            { id: 65, code: "LF 667", name: "فلتر زيت كاتربيلر - رينو - فولفو R0739 - اسكانيا", category: "فلتر زيت - معدات", price: 257.00 },
+            { id: 66, code: "FF 185", name: "فلتر جاز كاتربيلر - كامنز - كوماتسو - مرسيدس ٢٨ راكب", category: "فلتر زيت - معدات", price: 133.00 },
+            { id: 67, code: "LF 3349", name: "فلتر زيت كاتربيلر - كوماتسو - باص افيكو ٢٨ راكب", category: "فلتر زيت - معدات", price: 130.00 },
+            { id: 68, code: "FS 1280", name: "فلتر فاصل جاز كامنز بحنفية", category: "فلتر زيت - معدات", price: 141.00 },
+            { id: 69, code: "FF 5018", name: "فلتر جاز فولفو - اسكانيا - مان - مرسيدس ٢٨ راكب", category: "فلتر زيت - معدات", price: 74.00 },
+            { id: 70, code: "FF 5055", name: "فلتر جاز كوماتسو", category: "فلتر زيت - معدات", price: 83.00 },
+            { id: 71, code: "LF 3342", name: "فلتر زيت طلمبة بنزين بوصة وتمن", category: "فلتر زيت - معدات", price: 108.00 },
+            { id: 72, code: "LF 3313", name: "فلتر زيت بيركنز - كامنز", category: "فلتر زيت - معدات", price: 100.00 },
+            { id: 73, code: "LF 5054", name: "فلتر زيت ماجروس - نصر", category: "فلتر زيت - معدات", price: 137.00 },
+            { id: 74, code: "LF 5056", name: "فلتر زيت دويتس", category: "فلتر زيت - معدات", price: 117.00 },
+            { id: 75, code: "LF 3328", name: "فلتر زيت جرار فيات كوماتسو ٢٠٠", category: "فلتر زيت - معدات", price: 191.00 },
+            { id: 76, code: "LF 3666", name: "فلتر زيت مازدا نقل ٣٠٠٠", category: "فلتر زيت - معدات", price: 136.00 },
+            { id: 77, code: "LF 3000", name: "فلتر زيت كامنز - سامسونج", category: "فلتر زيت - معدات", price: 440.00 },
+            { id: 78, code: "LF 9009", name: "فلتر زيت كامنز", category: "فلتر زيت - معدات", price: 515.00 },
+            { id: 79, code: "dfo 51850", name: "فلتر معدات / فلتر زيت ايفيكو ٢ جوان قصير", category: "فلتر زيت - معدات", price: 195.00 },
 
-            // --- فلتر جاز بروفيل ---
-            { code: "FF 185", desc: "فلتر جاز كاتربيلر - كامنز - كوماتسو - مرسيدس 28 راكب", category: "فلتر جاز بروفيل", price: 125.00 },
-            { code: "PL 420", desc: "فلتر فاصل مرسيدس بالكوباية", category: "فلتر جاز بروفيل", price: 315.00 },
-            { code: "R 90", desc: "فلتر فاصل مرسيدس اكتروس بالكوباية", category: "فلتر جاز بروفيل", price: 365.00 },
-            { code: "R 60P", desc: "فلتر فاصل مياه", category: "فلتر جاز بروفيل", price: 253.75 },
-            { code: "FS 1251", desc: "فلتر فاصل مياه", category: "فلتر جاز بروفيل", price: 142.00 },
-            { code: "FS 1212", desc: "جاز كوماتسو SP470M", category: "فلتر جاز بروفيل", price: 185.00 },
-            { code: "FS 19580", desc: "فلتر فاصل مياه", category: "فلتر جاز بروفيل", price: 248.00 },
+            { id: 80, code: "dff 1011", name: "فلتر جاز بديل ١٥٥ مقفول", category: "فلتر وقود - سيارات جاز", price: 94.00 },
+            { id: 81, code: "dff 158", name: "فلتر جاز تويوتا فيردا بفتحة", category: "فلتر وقود - سيارات جاز", price: 110.00 },
+            { id: 82, code: "dff 234", name: "فلتر جاز نيسان مقفول", category: "فلتر وقود - سيارات جاز", price: 105.00 },
+            { id: 83, code: "dff 235", name: "فلتر جاز نيسان طويل مفتوح بفتحة", category: "فلتر وقود - سيارات جاز", price: 122.00 },
+            { id: 84, code: "dff 5208", name: "فلتر جاز ديابة وجامبو جميع الموديلات", category: "فلتر وقود - سيارات جاز", price: 62.00 },
+            { id: 85, code: "dff 5208 B", name: "فلتر جاز ديمكس اسود", category: "فلتر وقود - سيارات جاز", price: 65.00 },
+            { id: 86, code: "dff 5208 S", name: "فلتر جاز جامبو قديم شفة اصلي", category: "فلتر وقود - سيارات جاز", price: 65.00 },
+            { id: 87, code: "dff f16", name: "فلتر جاز كوماتسو اصفر طويل", category: "فلتر وقود - سيارات جاز", price: 72.00 },
+            { id: 88, code: "dff 319", name: "فلتر جاز ميتسوبيشي طويل", category: "فلتر وقود - سيارات جاز", price: 96.00 },
+            { id: 89, code: "dff 734", name: "فلتر جاز مازدا فضي", category: "فلتر وقود - سيارات جاز", price: 79.00 },
+            { id: 90, code: "dff 0088", name: "فلتر جاز مازدا برتقالي جوان عالي", category: "فلتر وقود - سيارات جاز", price: 90.00 },
+            { id: 91, code: "dff 5214", name: "فلتر جاز نيسان", category: "فلتر وقود - سيارات جاز", price: 72.00 },
+            { id: 92, code: "dff 707", name: "فلتر جاز دايهاتسو", category: "فلتر وقود - سيارات جاز", price: 62.00 },
+            { id: 93, code: "dfH 432 #", name: "حشو جاز كامنز مربع", category: "فلتر وقود - سيارات جاز", price: 57.00 },
+            { id: 94, code: "dff 406 cat", name: "فلتر جاز كاتربيلر", category: "فلتر وقود - سيارات جاز", price: 115.00 },
+[12/13/2026 4:05 PM] Seif Osama: { id: 95, code: "dff 613", name: "فلتر جاز افيكو حديث", category: "فلتر وقود - سيارات جاز", price: 88.00 },
+            { id: 96, code: "dff 5910", name: "فلتر جاز اسكانيا ١١٢", category: "فلتر وقود - سيارات جاز", price: 111.00 },
+            { id: 97, code: "dff 321", name: "فلتر جاز هيونداي / ميتسوبيشي", category: "فلتر وقود - سيارات جاز", price: 108.00 },
+            { id: 98, code: "dff 301 cav", name: "حشو جرار روماني CAV", category: "فلتر وقود - سيارات جاز", price: 57.00 },
+            { id: 99, code: "dff 300 s", name: "حشو لتر مرسيدس سلك بريسبود", category: "فلتر وقود - سيارات جاز", price: 45.00 },
+            { id: 100, code: "dff 430", name: "فلتر جاز اسكانيا", category: "فلتر وقود - سيارات جاز", price: 73.00 },
+            { id: 101, code: "dff 597 m", name: "فلتر جاز افيكو بحنفية", category: "فلتر وقود - سيارات جاز", price: 126.00 },
+            { id: 102, code: "dff 5420pl", name: "فلتر فاصل مرسيدس بدون كوباية", category: "فلتر وقود - سيارات جاز", price: 190.00 },
+            { id: 103, code: "dff R90", name: "فلتر فاصل مرسيدس اكتروس", category: "فلتر وقود - سيارات جاز", price: 366.00 },
+            { id: 104, code: "dff 5947", name: "فلتر كوباية ديمكس", category: "فلتر وقود - سيارات جاز", price: 79.00 },
+            { id: 105, code: "dff ml125", name: "حشو فلتر جاز", category: "فلتر وقود - سيارات جاز", price: 95.30 },
+            { id: 106, code: "dff 5962", name: "فلتر جاز كهربا رينو", category: "فلتر وقود - سيارات جاز", price: 105.00 },
+            { id: 107, code: "R 2020", name: "حشو فاصل جاز ريكو", category: "فلتر وقود - سيارات جاز", price: 157.00 },
+            { id: 108, code: "R 2040", name: "حشو فاصل جاز ريكو", category: "فلتر وقود - سيارات جاز", price: 122.00 },
+            { id: 109, code: "dff 5930", name: "حشو فلتر جاز ديمكس / تويوتا", category: "فلتر وقود - سيارات جاز", price: 62.00 },
+            { id: 110, code: "dff 5158L", name: "فلتر جاز تويوتا كوستر كهرباء بفيشة", category: "فلتر وقود - سيارات جاز", price: 122.00 },
+            { id: 111, code: "dff 011", name: "فلتر جاز ميكروباص صيني كينج لونج", category: "فلتر وقود - سيارات جاز", price: 283.25 },
+            { id: 112, code: "dff ML 120", name: "حشو فلتر جاز", category: "فلتر وقود - سيارات جاز", price: 97.00 },
+            { id: 113, code: "dff 5732", name: "فلتر جاز ديمكس وش اصلي", category: "فلتر وقود - سيارات جاز", price: 62.00 },
+            { id: 114, code: "dff 5308 ost", name: "حشو لتر مرسيدس سلك", category: "فلتر وقود - سيارات جاز", price: 38.00 },
+            { id: 115, code: "dfe 500K", name: "حشو جاز اكتروس", category: "فلتر وقود - سيارات جاز", price: 195.00 },
+            { id: 116, code: "FF 183", name: "جاز معدات", category: "فلتر وقود - سيارات جاز", price: 128.00 },
+            { id: 117, code: "dff L070", name: "حشو جاز بخاخة تويوتا D4", category: "فلتر وقود - سيارات جاز", price: 103.00 },
+            { id: 118, code: "FS 1242", name: "جاز ميتسوبيشي", category: "فلتر وقود - سيارات جاز", price: 330.00 },
+            { id: 119, code: "FF 5507", name: "جاز فولفو SP928M", category: "فلتر وقود - سيارات جاز", price: 350.00 },
+            { id: 120, code: "FS 1212", name: "جاز كوماتسو SP470M", category: "فلتر وقود - سيارات جاز", price: 180.00 },
+            { id: 121, code: "dff 5649", name: "فلتر بنزين دايو", category: "فلتر وقود - سيارات جاز", price: 75.00 },
+            { id: 122, code: "dfe 5765", name: "حشو جاز جاردنر", category: "فلتر وقود - سيارات جاز", price: 52.00 },
 
-            // --- فلتر هواء ديفو ---
-            { code: "dfa 52000", desc: "فلتر هواء تويوتا ميكروباص", category: "فلتر هواء ديفو", price: 116.00 },
-            { code: "dfa 52000 G", desc: "فلتر هواء تويوتا ميكروباص جرين", category: "فلتر هواء ديفو", price: 116.00 },
-            { code: "dfa 5441", desc: "فلتر هواء دبابة 94", category: "فلتر هواء ديفو", price: 115.00 },
-            { code: "dfa 5061", desc: "فلتر هواء شيفروليه لاف", category: "فلتر هواء ديفو", price: 77.00 },
-            { code: "dfa 5082 L", desc: "فلتر هواء كلارك 5082 قصير", category: "فلتر هواء ديفو", price: 110.00 },
-            { code: "dfa 5465", desc: "فلتر هواء جامبو", category: "فلتر هواء ديفو", price: 205.00 },
-            { code: "dfa 5112", desc: "عمة هواء اسكانيا 112", category: "فلتر هواء ديفو", price: 920.00 },
-            { code: "dfa 5113", desc: "عمة هواء اسكانيا 113", category: "فلتر هواء ديفو", price: 550.00 },
-            { code: "dfa 5113 S", desc: "عمة هواء اسكانيا 113 صاج", category: "فلتر هواء ديفو", price: 690.00 },
-            { code: "dfa 5225", desc: "عمة هواء مرسيدس 35", category: "فلتر هواء ديفو", price: 700.00 },
-            { code: "dfa 5225 S", desc: "عمة هواء مرسيدس 35 صاج", category: "فلتر هواء ديفو", price: 850.00 },
-            { code: "dfa 5325", desc: "عمة هواء تريو", category: "فلتر هواء ديفو", price: 1065.00 },
-            { code: "dfa 5303", desc: "عمة هواء 10 سلندر", category: "فلتر هواء ديفو", price: 745.00 },
-            { code: "dfa 54100", desc: "فلتر هواء مازدا 4100", category: "فلتر هواء ديفو", price: 210.00 },
-            { code: "dfa 55060", desc: "عمة هواء مان تيجا", category: "فلتر هواء ديفو", price: 690.00 },
-            { code: "dfa 55061", desc: "عمة هواء اكتروس غيور طويل", category: "فلتر هواء ديفو", price: 720.00 },
-            { code: "dfa 5388", desc: "عمة هواء مرسيدس 29", category: "فلتر هواء ديفو", price: 515.00 },
-            { code: "dfa 53500", desc: "فلتر هواء ميتسوبيشي 3500", category: "فلتر هواء ديفو", price: 184.00 },
-            { code: "dfa 5491", desc: "عمة هواء مرسيدس 44", category: "فلتر هواء ديفو", price: 733.00 },
-            { code: "dfa 5460", desc: "فلتر هواء سوزوكي ورق", category: "فلتر هواء ديفو", price: 83.00 },
-            { code: "dfa 5454", desc: "فلتر هواء ديهاتسو بمروحة", category: "فلتر هواء ديفو", price: 147.00 },
-            { code: "dfa 57100", desc: "فلتر هواء ديمكس", category: "فلتر هواء ديفو", price: 148.00 },
-            { code: "dfa 5109_1", desc: "فلتر هواء لانسر مدور (dfa 5109)", category: "فلتر هواء ديفو", price: 148.00 },
-            { code: "dfa 5317", desc: "فلتر هواء ايسوزو باص", category: "فلتر هواء ديفو", price: 119.00 },
-            { code: "dfa 5590", desc: "فلتر هواء داخلي مرسيدس 225", category: "فلتر هواء ديفو", price: 259.00 },
-            { code: "dfa 5155", desc: "فلتر هواء كوماتسو 5 طن - هيتاشي 60", category: "فلتر هواء ديفو", price: 133.00 },
-            { code: "dfa 57110", desc: "فلتر هواء تويوتا فيجو", category: "فلتر هواء ديفو", price: 272.00 },
-            { code: "dfa 5F2000", desc: "فلتر هواء مان نقل اف 2000", category: "فلتر هواء ديفو", price: 835.00 },
-            { code: "dfa 51549", desc: "فلتر هواء ايسوزو باص / هاشم باص", category: "فلتر هواء ديفو", price: 138.00 },
-            { code: "dfa 5940", desc: "فلتر هواء جامبو حديث - حيطة", category: "فلتر هواء ديفو", price: 360.00 },
-            { code: "dfa 52001", desc: "فلتر هواء تويوتا 1984", category: "فلتر هواء ديفو", price: 119.00 },
-            { code: "dfa 51657", desc: "فلتر هواء تويوتا ميكروباص سقف عالي", category: "فلتر هواء ديفو", price: 185.00 },
-            { code: "dfa 5020", desc: "فلتر هواء تويوتا كرولا", category: "فلتر هواء ديفو", price: 52.00 },
-            { code: "dfa 5050", desc: "فلتر هواء تويوتا يارس", category: "فلتر هواء ديفو", price: 52.00 },
-            { code: "dfa 5266", desc: "فلتر هواء ديمكس 2017 مربع", category: "فلتر هواء ديفو", price: 129.00 },
-            { code: "dfa 5267", desc: "فلتر هواء مرسيدس 8 سلندر", category: "فلتر هواء ديفو", price: 700.00 },
-            { code: "dfa 5600", desc: "فلتر هواء فيرنا", category: "فلتر هواء ديفو", price: 72.00 },
-            { code: "dfa 5226", desc: "فلتر هواء اسكانيا 111", category: "فلتر هواء ديفو", price: 542.00 },
-            { code: "dfa 5005", desc: "فلتر هواء رينو نقل", category: "فلتر هواء ديفو", price: 700.00 },
-            { code: "dfa 5016", desc: "فلتر هواء مولد بركينز", category: "فلتر هواء ديفو", price: 146.00 },
-            { code: "dfa 5040", desc: "فلتر هواء بيركينز / كوبوتا / كومباين", category: "فلتر هواء ديفو", price: 244.00 },
-            { code: "dfa 5131", desc: "فلتر هواء ميتسوبيشي باص - رينو", category: "فلتر هواء ديفو", price: 615.00 },
-            { code: "dfa 5486", desc: "فلتر هواء معدات", category: "فلتر هواء ديفو", price: 980.00 },
-            { code: "dfa 5628", desc: "فلتر هواء معدات", category: "فلتر هواء ديفو", price: 785.00 },
-            { code: "dfa 5460 L", desc: "فلتر هواء سوزوكي لباد", category: "فلتر هواء ديفو", price: 82.00 },
-            { code: "dfa 5460 OST", desc: "فلتر هواء سوزوكي لباد OST", category: "فلتر هواء ديفو", price: 79.00 },
-            { code: "dfa 6000", desc: "فلتر هواء توكتوك مربع", category: "فلتر هواء ديفو", price: 68.00 },
-            { code: "dfa 5611", desc: "عمة هواء حفار", category: "فلتر هواء ديفو", price: 720.00 },
-            { code: "dfa 5525", desc: "فلتر هواء ميتسوبيشي كانتر", category: "فلتر هواء ديفو", price: 210.00 },
-            { code: "dfa 5525 بدون سلك", desc: "فلتر هواء ميتسوبيشي كانتر بدون سلك", category: "فلتر هواء ديفو", price: 200.00 },
-            { code: "dfa 5143", desc: "فلتر هواء رينو نقل + نيو مرسيدس", category: "فلتر هواء ديفو", price: 740.00 },
-            { code: "dfa 5159", desc: "فلتر هواء كوبوتا شيك - كوماتسو 3 طن", category: "فلتر هواء ديفو", price: 101.00 },
-            { code: "dfa 5031/5032", desc: "طقم فلتر هواء جي 4 - 612503/612504", category: "فلتر هواء ديفو", price: 903.00 },
-            { code: "dfa 5111/5112", desc: "طقم فلتر هواء كاتربيلر 6", category: "فلتر هواء ديفو", price: 615.00 },
-            { code: "dfa 5051", desc: "فلتر هواء كلارك تويوتا DFA 5065", category: "فلتر هواء ديفو", price: 175.00 },
-            { code: "dfa 5231", desc: "فلتر هواء كوماتسو 100", category: "فلتر هواء ديفو", price: 205.00 },
-            { code: "dfa 1609", desc: "فلتر هواء نيسان ابو اسماعيل", category: "فلتر هواء ديفو", price: 165.00 },
-            { code: "dfa 5114", desc: "فلتر هواء اسكانيا 114", category: "فلتر هواء ديفو", price: 780.00 },
-            { code: "dfa 5023/5024", desc: "طقم فلتر هواء كاتربيلر 8", category: "فلتر هواء ديفو", price: 780.00 },
-            { code: "dfa 5110", desc: "فلتر هواء نصر 256 ماجروس 10 سلندر", category: "فلتر هواء ديفو", price: 290.00 },
-            { code: "dfa 5H002", desc: "فلتر هيونداي HD72 نص نقل", category: "فلتر هواء ديفو", price: 200.00 },
-            { code: "dfa 5101 بمروحة", desc: "فلتر هواء كوماتسو 50 H / هيتاشي EX100", category: "فلتر هواء ديفو", price: 189.00 },
-            { code: "dfa 5338 - 5354", desc: "فلتر هواء كوماتسو 220", category: "فلتر هواء ديفو", price: 542.00 },
-            { code: "dfa 5296", desc: "فلتر هواء معدات هيتاشي 200", category: "فلتر هواء ديفو", price: 325.00 },
-            { code: "dfa 5418", desc: "فلتر هواء هيتاشي 100", category: "فلتر هواء ديفو", price: 228.00 },
-            { code: "dfa 5315", desc: "طقم كوماتسو - كاواساكي 70", category: "فلتر هواء ديفو", price: 495.00 },
-            { code: "dfa 5529", desc: "فلتر هواء كوماتسو 120", category: "فلتر هواء ديفو", price: 240.00 },
-            { code: "dfa 5158", desc: "فلتر هواء بيركنز - كمنز - كات سجوندير", category: "فلتر هواء ديفو", price: 274.00 },
-            { code: "ost 20000", desc: "هواء تويوتا OST", category: "فلتر هواء ديفو", price: 100.00 },
-            { code: "dfa 57003-57004", desc: "طقم رينو حديث", category: "فلتر هواء ديفو", price: 1210.00 },
-            { code: "dfa 5137", desc: "فلتر هواء ميتسوبيشي", category: "فلتر هواء ديفو", price: 595.00 },
-            { code: "dfa 57000", desc: "فلتر هواء توكتوك", category: "فلتر هواء ديفو", price: 72.00 },
-            { code: "dfa 57002", desc: "فلتر هواء داخلي مان اف 2000", category: "فلتر هواء ديفو", price: 255.00 },
-            { code: "dfa 57097", desc: "فلتر هواء داخلي مرسيدس 400", category: "فلتر هواء ديفو", price: 210.00 },
-            { code: "dfa 5402", desc: "فلتر هواء رينو البجعة", category: "فلتر هواء ديفو", price: 740.00 },
-            { code: "dfa 5403", desc: "فلتر هواء داخلي رينو البجعة", category: "فلتر هواء ديفو", price: 300.00 },
-            { code: "dfa 5096 S", desc: "فلتر هواء تويوتا كوستر", category: "فلتر هواء ديفو", price: 188.00 },
-            { code: "dfa 5160", desc: "فلتر هواء فيات نقل خارجي", category: "فلتر هواء ديفو", price: 515.00 },
-            { code: "dfa 5161", desc: "فلتر هواء فيات داخلي", category: "فلتر هواء ديفو", price: 150.00 },
-            { code: "dfa 5091", desc: "فلتر هواء نيسان سلعوة", category: "فلتر هواء ديفو", price: 135.00 },
-            { code: "dfa 5579", desc: "فلتر هواء اكتروس 8 سلندر", category: "فلتر هواء ديفو", price: 975.00 },
-            { code: "dfa 5580", desc: "فلتر هواء اكتروس 6 سلندر", category: "فلتر هواء ديفو", price: 840.00 },
-            { code: "dfa MB2", desc: "فلتر هواء اكتروس مرسيدس", category: "فلتر هواء ديفو", price: 1700.00 },
-            { code: "dfa 159A", desc: "فلتر هواء كوبوتا بطاسة", category: "فلتر هواء ديفو", price: 115.00 },
-            { code: "dfa 155A", desc: "فلتر هواء معدات كوبوتا طاسة", category: "فلتر هواء ديفو", price: 155.00 },
-            { code: "SV0010", desc: "فلتر هواء قاشقاي 010", category: "فلتر هواء ديفو", price: 96.00 },
-            { code: "N17", desc: "فلتر هواء نيسان جديد", category: "فلتر هواء ديفو", price: 95.00 },
-            { code: "c73", desc: "فلتر هواء سنترا", category: "فلتر هواء ديفو", price: 98.00 },
-            { code: "dfa 5082", desc: "فلتر هواء كلارك", category: "فلتر هواء ديفو", price: 115.00 },
-            { code: "dfa 5228", desc: "ماجروس - دويتس - مان - مرسيدس", category: "فلتر هواء ديفو", price: 470.00 },
-            { code: "dfa 5026", desc: "طقم TOYOTA FORK LIFT", category: "فلتر هواء ديفو", price: 265.00 },
-            { code: "dfa 1609 بسلك", desc: "هواء نيسان ابو اسماعيل بسلك", category: "فلتر هواء ديفو", price: 180.00 },
-            { code: "dfa 5026 خارجي", desc: "خارجي TOYOTA", category: "فلتر هواء ديفو", price: 168.00 },
-            { code: "dfa 5012", desc: "هواء كلارك", category: "فلتر هواء ديفو", price: 128.00 },
-            { code: "dfa 5015", desc: "هواء نيسان قصير", category: "فلتر هواء ديفو", price: 118.00 },
-            { code: "dfa 5176", desc: "هواء كوماتسو - كوبوتا - كاتربيلر - كاوازاكي", category: "فلتر هواء ديفو", price: 330.00 },
-            { code: "dfa 5360", desc: "هواء كانتر قديم", category: "فلتر هواء ديفو", price: 170.00 },
-            { code: "dfa 5074 S", desc: "فلتر هواء شاهين", category: "فلتر هواء ديفو", price: 99.00 },
-            { code: "dfa 5610", desc: "فلتر هواء جامبو خليجي", category: "فلتر هواء ديفو", price: 285.00 },
-            { code: "dfa 52000 free", desc: "فلتر هواء تويوتا خفيف", category: "فلتر هواء ديفو", price: 95.00 },
-            { code: "dfa 5527", desc: "عمة فولفو", category: "فلتر هواء ديفو", price: 1250.00 },
-            { code: "dfa 5677-5678", desc: "عمة فولفو", category: "فلتر هواء ديفو", price: 1850.00 },
-            { code: "dfa 465 Diesel", desc: "هواء جامبو ديزل", category: "فلتر هواء ديفو", price: 189.00 },
-            { code: "dfa 5021", desc: "خارجي بركينز - حفار 1340-1341", category: "فلتر هواء ديفو", price: 875.00 },
-            { code: "dfa 5022", desc: "داخلي بركينز - حفار 1340-1341", category: "فلتر هواء ديفو", price: 285.00 },
-            { code: "dfa 7097P", desc: "داخلي مرسيدس ورق عادي + سلك", category: "فلتر هواء ديفو", price: 250.00 },
-            { code: "dfa 5528", desc: "داخلي فولفو طويل", category: "فلتر هواء ديفو", price: 300.00 },
-            { code: "dfa 5530", desc: "داخلي فولفو قصير", category: "فلتر هواء ديفو", price: 265.00 },
-            { code: "dfa 55060 c", desc: "عمة هواء مان تيجا سيمون", category: "فلتر هواء ديفو", price: 695.00 },
-            { code: "dfa 55061 c", desc: "عمة هواء غيور سيمون", category: "فلتر هواء ديفو", price: 700.00 },
-            { code: "dfa 5092", desc: "فلتر هواء مرسيدس 400", category: "فلتر هواء ديفو", price: 725.00 },
-            { code: "dfa 5342", desc: "فلتر هواء كوبوتا بطاسة", category: "فلتر هواء ديفو", price: 170.00 },
-            { code: "dfa 5117/5118", desc: "طقم كاتربيلر", category: "فلتر هواء ديفو", price: 1318.00 },
-            { code: "dfa 5046", desc: "داخلي فلتر الهواء 5016", category: "فلتر هواء ديفو", price: 110.00 },
-            { code: "dfa 5H1", desc: "فلتر هواء هيونداي H1", category: "فلتر هواء ديفو", price: 165.00 },
-            { code: "dfa 2059 L", desc: "فلتر هواء mb4", category: "فلتر هواء ديفو", price: 2100.00 },
-            { code: "dfa 2060L", desc: "فلتر هواء mb4", category: "فلتر هواء ديفو", price: 2040.00 },
-            { code: "dfa 5157", desc: "فلتر هواء كوبوتا بمروحة", category: "فلتر هواء ديفو", price: 80.00 },
-            { code: "dfa 5535/5358", desc: "طقم هواء جرار فيات 130F", category: "فلتر هواء ديفو", price: 575.00 },
-            { code: "dfa 5537/5538", desc: "طقم هواء كوماتسو PC210", category: "فلتر هواء ديفو", price: 605.00 },
-            { code: "dfa 5304", desc: "هواء كوماتسو خارجي فريكاوا AF1934M", category: "فلتر هواء ديفو", price: 525.00 },
-            { code: "dfa 5305", desc: "هواء كوماتسو داخلي فريكاوا AF1935M", category: "فلتر هواء ديفو", price: 185.00 },
-            { code: "dfa 52002", desc: "هواء تويوتا قصراوي", category: "فلتر هواء ديفو", price: 175.00 },
-            { code: "dfa 55062", desc: "هواء داخلي مان تيجا", category: "فلتر هواء ديفو", price: 495.00 },
-            { code: "dfa 5220", desc: "هواء دايو لانوس", category: "فلتر هواء ديفو", price: 75.00 },
-            { code: "dfa 5450", desc: "هواء شفرولية اوبترا", category: "فلتر هواء ديفو", price: 95.00 },
-            { code: "dfa 5R100", desc: "هواء هيونداي RB - كيا سول - كيا Rio", category: "فلتر هواء ديفو", price: 94.00 },
-            { code: "dfa 5x000", desc: "هواء هيونداي النترا - هيونداي i30 - كيا سيراتو", category: "فلتر هواء ديفو", price: 94.00 },
-            { code: "dfa 5D3300", desc: "هواء توسان - سبورتاج", category: "فلتر هواء ديفو", price: 136.00 },
-            { code: "dfa 5H000", desc: "هواء كيا سيراتو", category: "فلتر هواء ديفو", price: 87.00 },
-            { code: "dfa 57500", desc: "هواء هيونداي ماتريكس", category: "فلتر هواء ديفو", price: 94.00 },
-            { code: "dfa 5951", desc: "هواء لانسر بومة موديل 2007", category: "فلتر هواء ديفو", price: 102.00 },
-            { code: "dfa 5115", desc: "هواء داخلي 5114", category: "فلتر هواء ديفو", price: 265.00 },
-            { code: "dfa 5293", desc: "فلتر هواء نصر 190 + ماجروس 8 سلندر خارجي", category: "فلتر هواء ديفو", price: 250.00 },
-            { code: "dfa 57003", desc: "خارجي رينو حديث", category: "فلتر هواء ديفو", price: 920.00 },
-            { code: "dfa 5085/5086", desc: "طقم هواء لودر H966", category: "فلتر هواء ديفو", price: 1800.00 },
-            { code: "dfa 5327 خارجي", desc: "خارجي 5327", category: "فلتر هواء ديفو", price: 700.00 },
-            { code: "dfa 51657 سلك + ورق", desc: "فلتر هواء تويوتا ميكروباص سقف عالي", category: "فلتر هواء ديفو", price: 155.00 },
-            { code: "dfa 5449", desc: "فلتر هواء كلارك 25000 AF25353", category: "فلتر هواء ديفو", price: 140.00 },
-            { code: "dfa 5177", desc: "هواء كوماتسو - كوبوتا - كاتربيلر - كاوازاكي داخلي 5176", category: "فلتر هواء ديفو", price: 180.00 },
-            { code: "dfa 5784", desc: "دايو كهربا حفار ودوسان", category: "فلتر هواء ديفو", price: 685.00 },
-            { code: "dfa 1706", desc: "مرسيدس شبل 340 جاموسة 30 راكب", category: "فلتر هواء ديفو", price: 455.00 },
-            { code: "dfa 5109", desc: "فلتر هواء خارجي حفار كوبلكو", category: "فلتر هواء ديفو", price: 598.00 },
-            { code: "dfa 5109 / 5351", desc: "طقم هواء حفار كوبلكو", category: "فلتر هواء ديفو", price: 810.00 },
-            { code: "dfa 5153", desc: "فلتر هواء خارجي معدات والشاحنات والمحركات والأوناش العملاقة", category: "فلتر هواء ديفو", price: 940.00 },
-            { code: "dfa 5154", desc: "فلتر هواء داخلي معدات والشاحنات والمحركات والأوناش العملاقة", category: "فلتر هواء ديفو", price: 550.00 },
-            { code: "dfa 5803", desc: "هواء اسكانيا 114 حديث بأرجل", category: "فلتر هواء ديفو", price: 950.00 },
+            { id: 123, code: "dfa 52000", name: "فلتر هواء تويوتا ميكروباص", category: "فلتر هواء", price: 116.00 },
+            { id: 124, code: "dfa 52000 G", name: "فلتر هواء تويوتا ميكروباص جرين", category: "فلتر هواء", price: 116.00 },
+            { id: 125, code: "dfa 5441", name: "فلتر هواء ديابة ٩٤", category: "فلتر هواء", price: 115.00 },
+            { id: 126, code: "dfa 5061", name: "فلتر هواء شيفروليه لاف", category: "فلتر هواء", price: 77.00 },
+[12/13/2026 4:05 PM] Seif Osama: { id: 127, code: "dfa 5082 L", name: "فلتر هواء كلارك ٥٠٨٢ قصير", category: "فلتر هواء", price: 110.00 },
+            { id: 128, code: "dfa 5465", name: "فلتر هواء جامبو", category: "فلتر هواء", price: 205.00 },
+            { id: 129, code: "dfa 5112", name: "عمة هواء اسكانيا ١١٢", category: "فلتر هواء", price: 920.00 },
+            { id: 130, code: "dfa 5113", name: "عمة هواء اسكانيا ١١٣", category: "فلتر هواء", price: 550.00 },
+            { id: 131, code: "dfa 5113 S", name: "عمة هواء اسكانيا ١١٣ صاج", category: "فلتر هواء", price: 690.00 },
+            { id: 132, code: "dfa 5225", name: "عمة هواء مرسيدس ٣٥", category: "فلتر هواء", price: 700.00 },
+            { id: 133, code: "dfa 5225 S", name: "عمة هواء مرسيدس ٣٥ صاج", category: "فلتر هواء", price: 850.00 },
+            { id: 134, code: "dfa 5325", name: "عمة هواء تربو", category: "فلتر هواء", price: 1065.00 },
+            { id: 135, code: "dfa 5303", name: "عمة هواء ١٠ سلندر", category: "فلتر هواء", price: 745.00 },
+            { id: 136, code: "dfa 54100", name: "فلتر هواء مازدا ٤١٠٠", category: "فلتر هواء", price: 210.00 },
+            { id: 137, code: "dfa 55060", name: "عمة هواء مان تيجا", category: "فلتر هواء", price: 690.00 },
+            { id: 138, code: "dfa 55061", name: "عمة هواء اكتروس غبور طويل", category: "فلتر هواء", price: 720.00 },
+            { id: 139, code: "dfa 5388", name: "عمة هواء مرسيدس ٢٩", category: "فلتر هواء", price: 515.00 },
+            { id: 140, code: "dfa 53500", name: "فلتر هواء ميتسوبيشي ٣٥٠٠", category: "فلتر هواء", price: 184.00 },
+            { id: 141, code: "dfa 5491", name: "عمة هواء مرسيدس ٤٤", category: "فلتر هواء", price: 733.00 },
+            { id: 142, code: "dfa 5460", name: "فلتر هواء سوزوكي ورق", category: "فلتر هواء", price: 83.00 },
+            { id: 143, code: "dfa 5454", name: "فلتر هواء دايهاتسو بمروحة", category: "فلتر هواء", price: 147.00 },
+            { id: 144, code: "dfa 57100", name: "فلتر هواء ديمكس", category: "فلتر هواء", price: 148.00 },
+            { id: 145, code: "dfa 5317", name: "فلتر هواء ايسوزو باص", category: "فلتر هواء", price: 119.00 },
+            { id: 146, code: "dfa 5590", name: "فلتر هواء داخلي مرسيدس ٢٢٥", category: "فلتر هواء", price: 259.00 },
+            { id: 147, code: "dfa 5155", name: "فلتر هواء كوماتسو ٥ طن - هيتاشي ٦٠", category: "فلتر هواء", price: 133.00 },
+            { id: 148, code: "dfa 57110", name: "فلتر هواء تويوتا فيجو", category: "فلتر هواء", price: 272.00 },
+            { id: 149, code: "dfa 5F2000", name: "فلتر هواء مان نقل اف ٢٠٠٠", category: "فلتر هواء", price: 835.00 },
+            { id: 150, code: "dfa 51549", name: "فلتر هواء ايسوزو باص / هاشم باص", category: "فلتر هواء", price: 138.00 },
+            { id: 151, code: "dfa 5940", name: "فلتر هواء جامبو حديث - حيطة", category: "فلتر هواء", price: 360.00 },
+            { id: 152, code: "dfa 52001", name: "فلتر هواء تويوتا ١٩٨٤", category: "فلتر هواء", price: 119.00 },
+            { id: 153, code: "dfa 51657", name: "فلتر هواء تويوتا ميكروباص سقف عالي", category: "فلتر هواء", price: 185.00 },
+            { id: 154, code: "dfa 5020", name: "فلتر هواء تويوتا كرولا", category: "فلتر هواء", price: 52.00 },
+            { id: 155, code: "dfa 5050", name: "فلتر هواء تويوتا يارس", category: "فلتر هواء", price: 52.00 },
+            { id: 156, code: "dfa 5266", name: "فلتر هواء ديمكس ٢٠١٧ مربع", category: "فلتر هواء", price: 129.00 },
+            { id: 157, code: "dfa 5267", name: "فلتر هواء مرسيدس ٨ سلندر", category: "فلتر هواء", price: 700.00 },
+            { id: 158, code: "dfa 5600", name: "فلتر هواء فيرنا", category: "فلتر هواء", price: 72.00 },
+            { id: 159, code: "dfa 5226", name: "فلتر هواء اسكانيا ١١١", category: "فلتر هواء", price: 542.00 },
+            { id: 160, code: "dfa 5005", name: "فلتر هواء رينو نقل", category: "فلتر هواء", price: 700.00 },
+[12/13/2026 4:05 PM] Seif Osama: { id: 161, code: "dfa 5H002", name: "فلتر هيونداي HD72 نص نقل", category: "فلتر هواء", price: 200.00 },
+            { id: 162, code: "dfa 5101", name: "فلتر هواء كوماتسو EX100 / هيتاشي بمروحة", category: "فلتر هواء", price: 189.00 },
+            { id: 163, code: "dfa 5338-5354", name: "فلتر هواء كوماتسو ٢٢٠", category: "فلتر هواء", price: 542.00 },
+            { id: 164, code: "dfa 5220", name: "هواء دايو لانوس", category: "فلتر هواء", price: 75.00 },
+            { id: 165, code: "dfa 5450", name: "هواء شيفروليه اوبترا", category: "فلتر هواء", price: 95.00 },
+            { id: 166, code: "dfa 5R100", name: "هواء هيونداي RB - كيا سول - كيا ريو", category: "فلتر هواء", price: 94.00 },
+            { id: 167, code: "dfa 5x000", name: "هواء هيونداي النترا - هيونداي i30 - كيا سيراتو", category: "فلتر هواء", price: 94.00 },
+            { id: 168, code: "dfa 5D3300", name: "هواء توسان - سبورتاج", category: "فلتر هواء", price: 136.00 },
+            { id: 169, code: "dfa 5H000", name: "هواء كيا سيراتو", category: "فلتر هواء", price: 87.00 },
+            { id: 170, code: "dfa 57500", name: "هواء هيونداي ماتريكس", category: "فلتر هواء", price: 94.00 },
+            { id: 171, code: "dfa 5951", name: "هواء لانسر بومة موديل ٢٠٠٧", category: "فلتر هواء", price: 102.00 },
 
-            // --- فلتر زيت - سيارات ---
-            { code: "dfo 5101", desc: "فلتر زيت تويوتا 2L / 3L معدل", category: "فلتر زيت - سيارات", price: 94.00 },
-            { code: "dfo 5102", desc: "فلتر زيت تويوتا بنزين", category: "فلتر زيت - سيارات", price: 68.50 },
-            { code: "dfo 5115", desc: "فلتر زيت تويوتا L3", category: "فلتر زيت - سيارات", price: 118.00 },
-            { code: "dfo 202", desc: "فلتر زيت نيسان / داتسون", category: "فلتر زيت - سيارات", price: 94.00 },
-            { code: "dfo 302", desc: "فلتر زيت دايهاتسو", category: "فلتر زيت - سيارات", price: 91.00 },
-            { code: "dfo 304", desc: "فلتر زيت هيونداي dfo 5303", category: "فلتر زيت - سيارات", price: 62.00 },
-            { code: "dfo 305", desc: "فلتر زيت ميتسوبيشي كانتر", category: "فلتر زيت - سيارات", price: 86.00 },
-            { code: "dfo 306", desc: "فلتر زيت ميتسوبيشي بيك اب", category: "فلتر زيت - سيارات", price: 121.00 },
-            { code: "dfo 310", desc: "فلتر زيت ميتسوبيشي كانتر اوتوبيس", category: "فلتر زيت - سيارات", price: 177.00 },
-            { code: "dfo 401", desc: "فلتر زيت مازدا 1800 / 1600", category: "فلتر زيت - سيارات", price: 72.25 },
-            { code: "dfo 5X18", desc: "فلتر زيت مميز 127 / 128 / رينو / اسكودا", category: "فلتر زيت - سيارات", price: 72.00 },
-            { code: "dfo 404", desc: "فلتر زيت مازدا طويل", category: "فلتر زيت - سيارات", price: 135.00 },
-            { code: "dfo 407", desc: "فلتر زيت فيات كبير X19", category: "فلتر زيت - سيارات", price: 88.00 },
-            { code: "dfo 409", desc: "فلتر زيت مازدا قصير", category: "فلتر زيت - سيارات", price: 132.00 },
-            { code: "dfo 415", desc: "فلتر زيت لانسر", category: "فلتر زيت - سيارات", price: 54.00 },
-            { code: "dfo 420", desc: "فلتر زيت بيجو 504", category: "فلتر زيت - سيارات", price: 82.50 },
-            { code: "dfo 505+506", desc: "طقم زيت جامبو قديم", category: "فلتر زيت - سيارات", price: 157.00 },
-            { code: "dfo 512", desc: "فلتر زيت دبابة 94/2005", category: "فلتر زيت - سيارات", price: 92.00 },
-            { code: "dfo 572", desc: "فلتر زيت شاهين / اونو", category: "فلتر زيت - سيارات", price: 65.00 },
-            { code: "dfo 585", desc: "فلتر زيت بيجو 505", category: "فلتر زيت - سيارات", price: 74.50 },
-            { code: "dfo 503", desc: "فلتر زيت شيفروليه", category: "فلتر زيت - سيارات", price: 124.00 },
-            { code: "dfo 931", desc: "فلتر زيت ديمكس", category: "فلتر زيت - سيارات", price: 70.00 },
-            { code: "dfo 518", desc: "فلتر زيت جامبو حديث", category: "فلتر زيت - سيارات", price: 223.00 },
-            { code: "dfo 518/1", desc: "فلتر زيت جامبو حديث - حشوة واحدة", category: "فلتر زيت - سيارات", price: 186.00 },
-            { code: "dfo 428", desc: "فلتر زيت دويتس", category: "فلتر زيت - سيارات", price: 90.00 },
-            { code: "dfo 427", desc: "فلتر زيت ماجروس طويل", category: "فلتر زيت - سيارات", price: 105.00 },
-            { code: "dfo 5424", desc: "فلتر زيت رينو / فولفو أصفر كات", category: "فلتر زيت - سيارات", price: 215.00 },
-            { code: "dfo 5108", desc: "فلتر زيت سويفت dfo 5932", category: "فلتر زيت - سيارات", price: 54.00 },
-            { code: "dfo 51650", desc: "فلتر زيت ايفيكو 2 جوان طويل", category: "فلتر زيت - سيارات", price: 257.00 },
-            { code: "dfe 5224", desc: "حشو فلتر زيت NBR", category: "فلتر زيت - سيارات", price: 56.00 },
-            { code: "dfo 5150", desc: "فلتر زيت كرولا dfo 5110", category: "فلتر زيت - سيارات", price: 54.00 },
-            { code: "dfo 24H", desc: "حشو فلتر هيدروليك", category: "فلتر زيت - سيارات", price: 126.00 },
-            { code: "dfo 5561", desc: "فلتر زيت لادا", category: "فلتر زيت - سيارات", price: 78.50 },
-            { code: "dfo 5409R", desc: "فلتر زيت روماني", category: "فلتر زيت - سيارات", price: 140.00 },
-            { code: "dfo 5529", desc: "فلتر زيت دايو", category: "فلتر زيت - سيارات", price: 59.00 },
-            { code: "dfe 5149", desc: "حشو فلتر زيت 8 سلندر", category: "فلتر زيت - سيارات", price: 207.00 },
-            { code: "dfe 5139", desc: "حشو فلتر زيت 10 سلندر", category: "فلتر زيت - سيارات", price: 224.00 },
-            { code: "dfo 5901", desc: "فلتر زيت كيا", category: "فلتر زيت - سيارات", price: 54.00 },
-            { code: "dfo 561R", desc: "فلتر زيت جولف زلمكة", category: "فلتر زيت - سيارات", price: 86.00 },
-            { code: "dfo 5710", desc: "فلتر زيت ديمكس خليجي", category: "فلتر زيت - سيارات", price: 81.00 },
-            { code: "dfo 5408", desc: "فلتر زيت رينو كليو", category: "فلتر زيت - سيارات", price: 55.00 },
-            { code: "dfo 5151 D2", desc: "فلتر زيت بخاخة تويوتا", category: "فلتر زيت - سيارات", price: 71.00 },
-            { code: "مستورد 224", desc: "حشو فلتر زيت NBR قديم", category: "فلتر زيت - سيارات", price: 64.00 },
-            { code: "dfo 5402 BK", desc: "فلتر زيت 127/128 / رينو / اسكودا", category: "فلتر زيت - سيارات", price: 70.00 },
-            { code: "N300-N200", desc: "فلتر زيت شيفورلية شعيرلا", category: "فلتر زيت - سيارات", price: 53.00 },
-            { code: "dfo 5885", desc: "فلتر زيت توكتوك", category: "فلتر زيت - سيارات", price: 53.00 },
-            { code: "dfo 5224", desc: "فلتر زيت نيسان", category: "فلتر زيت - سيارات", price: 54.00 },
-            { code: "dfe 500H", desc: "حشو زيت اكتروس", category: "فلتر زيت - سيارات", price: 195.00 },
-            { code: "dfo 90915-YZZD4", desc: "فلتر زيت بخاخة تويوتا D4", category: "فلتر زيت - سيارات", price: 73.00 },
-            { code: "dfo 5132E", desc: "حشو زيت دركسيون", category: "فلتر زيت - سيارات", price: 36.00 },
-            { code: "DL 3664", desc: "فلتر زيت فولفو", category: "فلتر زيت - سيارات", price: 235.00 },
-            { code: "FS 19950", desc: "فاصل فولفو ومرسيدس قصير", category: "فلتر زيت - سيارات", price: 290.00 },
-            { code: "DL 691", desc: "زيت كاتربيلر IR-716", category: "فلتر زيت - سيارات", price: 480.00 },
-            { code: "LF654", desc: "زيت كاتربيلر", category: "فلتر زيت - سيارات", price: 112.00 },
-            { code: "LF3342", desc: "فلتر زيت طلمبة بنزين بوصة وتمن أصفر CAT", category: "فلتر زيت - سيارات", price: 112.00 },
-            { code: "LF 777_car", desc: "زيت كامنز SP1505 (LF 777)", category: "فلتر زيت - سيارات", price: 385.00 },
-            { code: "DL 3654", desc: "زيت فولفو SP589", category: "فلتر زيت - سيارات", price: 360.00 },
-            { code: "dfe 5826", desc: "حشو زيت نيسان", category: "فلتر زيت - سيارات", price: 295.00 },
-            { code: "dfe 5827", desc: "حشو زيت نيسان", category: "فلتر زيت - سيارات", price: 275.00 },
-            { code: "dfe 161", desc: "حشو زيت مرسيدس", category: "فلتر زيت - سيارات", price: 375.00 },
-            { code: "DL 3977", desc: "زيت ايفيكو حديث جوان واحد", category: "فلتر زيت - سيارات", price: 275.00 },
-            { code: "dfe 5779E", desc: "حشو زيت جاردنر", category: "فلتر زيت - سيارات", price: 62.00 },
-            { code: "dfe 5780", desc: "حشو زيت جاردنر بطبق", category: "فلتر زيت - سيارات", price: 68.00 },
-
-            // --- فلتر زيت - معدات ---
-            { code: "LF 670_eq", desc: "فلتر زيت كوماتسو - كامنز (LF 670)", category: "فلتر زيت - معدات", price: 315.00 },
-            { code: "LF 667_eq", desc: "فلتر زيت كاتربيلر - رينو - فولفو R0739 - اسكانيا (LF 667)", category: "فلتر زيت - معدات", price: 257.00 },
-            { code: "FF 185_eq", desc: "فلتر جاز كاتربيلر - كامنز - كوماتسو - مرسيدس 28 راكب (FF 185)", category: "فلتر زيت - معدات", price: 133.00 },
-            { code: "LF 3349", desc: "فلتر زيت كمنز - كوماتسو - باص صيني 22 راكب", category: "فلتر زيت - معدات", price: 130.00 },
-            { code: "FS 1280", desc: "فلتر فاصل جاز كامنز بحنفية", category: "فلتر زيت - معدات", price: 141.00 },
-            { code: "FF 5018", desc: "فلتر جاز ماجروس - سقالة حديد - فولفو باص صيني 22 راكب", category: "فلتر زيت - معدات", price: 74.00 },
-            { code: "FF 5058", desc: "فلتر جاز كوماتسو", category: "فلتر زيت - معدات", price: 83.00 },
-            { code: "LF 3342", desc: "فلتر زيت طلمبة بنزين بوصة وتمن", category: "فلتر زيت - معدات", price: 108.00 },
-            { code: "LF 3313_eq", desc: "فلتر زيت بركينز - كامنز (LF 3313)", category: "فلتر زيت - معدات", price: 100.00 },
-            { code: "LF 5054", desc: "فلتر زيت ماجروس - نصر", category: "فلتر زيت - معدات", price: 137.00 },
-            { code: "LF 5056", desc: "فلتر زيت دويتس", category: "فلتر زيت - معدات", price: 117.00 },
-            { code: "LF 3328_eq", desc: "فلتر زيت جرار فيات كوماتسو 200 (LF 3328)", category: "فلتر زيت - معدات", price: 191.00 },
-            { code: "LF 3666_eq", desc: "فلتر زيت مازدا نقل 3000 (LF 3666)", category: "فلتر زيت - معدات", price: 136.00 },
-            { code: "LF 3000_eq", desc: "فلتر زيت كامنز - سامسونج (LF 3000)", category: "فلتر زيت - معدات", price: 440.00 },
-            { code: "LF 9009_eq", desc: "فلتر زيت كامنز (LF 9009)", category: "فلتر زيت - معدات", price: 515.00 },
-            { code: "dfo 51850", desc: "فلتر معدات / فلتر زيت ايفيكو 2 جوان قصير", category: "فلتر زيت - معدات", price: 195.00 },
-
-            // --- فلتر وقود - سيارات جاز ---
-            { code: "dff 101f", desc: "فلتر جاز بديل 158 مقفول", category: "فلتر وقود - سيارات جاز", price: 94.00 },
-            { code: "dff 158", desc: "فلتر جاز تويوتا كهرباء بفيشه", category: "فلتر وقود - سيارات جاز", price: 110.00 },
-            { code: "dff 234", desc: "فلتر جاز نيسان مقفول", category: "فلتر وقود - سيارات جاز", price: 105.00 },
-            { code: "dff 235", desc: "فلتر جاز نيسان طويل مفتوح بفيشه", category: "فلتر وقود - سيارات جاز", price: 122.00 },
-            { code: "dff 5208", desc: "فلتر جاز دبابة وجامبو جميع الموديلات", category: "فلتر وقود - سيارات جاز", price: 62.00 },
-            { code: "dff 5208 B", desc: "فلتر جاز ديمكس اسود", category: "فلتر وقود - سيارات جاز", price: 65.00 },
-            { code: "dff 5208 S", desc: "فلتر جاز جامبو خدمة شاقة فضي", category: "فلتر وقود - سيارات جاز", price: 65.00 },
-            { code: "dff f16", desc: "فلتر جاز كوماتسو اصفر طويل", category: "فلتر وقود - سيارات جاز", price: 72.00 },
-            { code: "dff 319", desc: "فلتر جاز ميتسوبيشي طويل", category: "فلتر وقود - سيارات جاز", price: 96.00 },
-            { code: "dff 734", desc: "فلتر جاز مازدا فضي", category: "فلتر وقود - سيارات جاز", price: 79.00 },
-            { code: "dff 0088", desc: "فلتر جاز مازدا برتقالي جوان عالي", category: "فلتر وقود - سيارات جاز", price: 90.00 },
-            { code: "dff 5214", desc: "فلتر جاز نيسان", category: "فلتر وقود - سيارات جاز", price: 72.00 },
-            { code: "dff 707", desc: "فلتر جاز دايهاتسو", category: "فلتر وقود - سيارات جاز", price: 52.00 },
-            { code: "dff 432 #", desc: "حشو جاز فاصل مريم", category: "فلتر وقود - سيارات جاز", price: 57.00 },
-            { code: "dff 406 cat", desc: "فلتر جاز كاتربيلر", category: "فلتر وقود - سيارات جاز", price: 115.00 },
-            { code: "dff 613", desc: "فلتر جاز ايفيكو حديث", category: "فلتر وقود - سيارات جاز", price: 88.00 },
-            { code: "dff 5910", desc: "فلتر جاز اسكانيا 111", category: "فلتر وقود - سيارات جاز", price: 111.00 },
-            { code: "dff 321", desc: "فلتر جاز هيونداي / ميتسوبيشي", category: "فلتر وقود - سيارات جاز", price: 108.00 },
-            { code: "dff 301 cav", desc: "حشو جرار روماني CAV", category: "فلتر وقود - سيارات جاز", price: 57.00 },
-            { code: "dff 308 s", desc: "حشو لتر مرسيدس سلك بريميوم", category: "فلتر وقود - سيارات جاز", price: 45.00 },
-            { code: "dff 430", desc: "فلتر جاز اسكانيا", category: "فلتر وقود - سيارات جاز", price: 73.00 },
-            { code: "dff 597 m", desc: "فلتر جاز ايفيكو بحنفية", category: "فلتر وقود - سيارات جاز", price: 126.00 },
-            { code: "dff 5420pl", desc: "فلتر فاصل مرسيدس بدون كوباية", category: "فلتر وقود - سيارات جاز", price: 190.00 },
-            { code: "dff R90", desc: "فلتر فاصل مرسيدس اكتروس", category: "فلتر وقود - سيارات جاز", price: 366.00 },
-            { code: "dff 5947", desc: "فلتر كوباية ديمكس", category: "فلتر وقود - سيارات جاز", price: 79.00 },
-            { code: "dff ml125", desc: "حشو", category: "فلتر وقود - سيارات جاز", price: 95.00 },
-            { code: "dff 5962", desc: "فلتر جاز كهربا رينو", category: "فلتر وقود - سيارات جاز", price: 105.00 },
-            { code: "R 2020", desc: "حشو فاصل جاز ريكور", category: "فلتر وقود - سيارات جاز", price: 157.00 },
-            { code: "R 2040", desc: "حشو فاصل جاز ريكور", category: "فلتر وقود - سيارات جاز", price: 122.00 },
-            { code: "dff 5930", desc: "حشو فلتر جاز ديمكس / تويوتا", category: "فلتر وقود - سيارات جاز", price: 62.00 },
-            { code: "dff 5158L", desc: "فلتر جاز تويوتا كوستر كهرباء بفيشه", category: "فلتر وقود - سيارات جاز", price: 122.00 },
-            { code: "dff 011", desc: "فلتر جاز ميكروباص صيني كينج لونج", category: "فلتر وقود - سيارات جاز", price: 283.25 },
-            { code: "dff ML 120", desc: "حشو فلتر جاز", category: "فلتر وقود - سيارات جاز", price: 97.00 },
-            { code: "dff 5732", desc: "فلتر جاز ديمكس وش اصلي", category: "فلتر وقود - سيارات جاز", price: 62.00 },
-            { code: "dff 5308 ost", desc: "حشو لتر مرسيدس سلك", category: "فلتر وقود - سيارات جاز", price: 38.00 },
-            { code: "dfe 500K", desc: "حشو جاز اكتروس", category: "فلتر وقود - سيارات جاز", price: 195.00 },
-            { code: "FF 183", desc: "جاز معدات", category: "فلتر وقود - سيارات جاز", price: 128.00 },
-            { code: "dff L070", desc: "حشو جاز بخاخة تويوتا D4", category: "فلتر وقود - سيارات جاز", price: 103.00 },
-            { code: "FS 1242", desc: "جاز ميتسوبيشي", category: "فلتر وقود - سيارات جاز", price: 330.00 },
-            { code: "FF 5507", desc: "جاز فولفو SP928M", category: "فلتر وقود - سيارات جاز", price: 350.00 },
-            { code: "FS 1212_gas", desc: "جاز كوماتسو SP470M (FS 1212)", category: "فلتر وقود - سيارات جاز", price: 190.00 },
-            { code: "dff 5649", desc: "فلتر بنزين دايو", category: "فلتر وقود - سيارات جاز", price: 75.00 },
-            { code: "dfe 5765", desc: "حشو جاز جاردنر", category: "فلتر وقود - سيارات جاز", price: 52.00 }
-        ].map((item, index) => ({
-            id: `item_${index + 1}`,
-            code: item.code.replace(/_(1|car|eq|gas)$/, ''), // تنظيف المعرفات المكررة للعرض
-            desc: item.desc,
-            category: item.category,
-            price: item.price
-        }));
-
-        // =========================================================================
-        // 2. حالة التطبيق (State) وإعدادات الوضع (Admin vs Client)
-        // =========================================================================
-        const urlParams = new URLSearchParams(window.location.search);
-        // إذا كان الرابط يحتوي على ?mode=view، يتم قفل التطبيق في وضع العميل نهائياً
-        const isStrictClientMode = urlParams.get('mode') === 'view';
-
-        let state = {
-            items: [],
-            backupItems: null, // لحفظ نسخة احتياطية قبل التعديل الجماعي
-            selectedCategory: 'الكل',
-            searchQuery: '',
-            isAdminMode: !isStrictClientMode, // الافتراضي إدارة للمالك، وعميل للرابط المشارك
-            adminPin: localStorage.getItem('defo_admin_pin') || '',
-            pinAction: 'set', // 'set' أو 'unlock'
-            isFirebaseReady: false
-        };
-
-        const CATEGORIES = [
-            'الكل',
-            'فلتر زيت بروفيل',
-            'فلتر جاز بروفيل',
-            'فلتر هواء ديفو',
-            'فلتر زيت - سيارات',
-            'فلتر زيت - معدات',
-            'فلتر وقود - سيارات جاز'
+            { id: 172, code: "LF 667", name: "فلتر زيت كاتربيلر - رينو - فولفو R0739 - اسكانيا (بروفيل)", category: "بروفيل (زيت وجاز)", price: 257.00 },
+            { id: 173, code: "LF 3328", name: "فلتر زيت جرار فيات كوماتسو ٢٠٠ (بروفيل)", category: "بروفيل (زيت وجاز)", price: 185.00 },
+            { id: 174, code: "C 518", name: "فلتر زيت جامبو حديث حشوه واحده (بروفيل)", category: "بروفيل (زيت وجاز)", price: 200.00 },
+            { id: 175, code: "304", name: "فلتر زيت هيونداي (بروفيل)", category: "بروفيل (زيت وجاز)", price: 63.75 },
+            { id: 176, code: "415", name: "فلتر زيت لانسر (بروفيل)", category: "بروفيل (زيت وجاز)", price: 53.25 },
+            { id: 177, code: "110", name: "فلتر زيت كرولا (بروفيل)", category: "بروفيل (زيت وجاز)", price: 50.75 },
+            { id: 178, code: "529", name: "فلتر زيت دايو (بروفيل)", category: "بروفيل (زيت وجاز)", price: 59.00 },
+            { id: 179, code: "224", name: "فلتر زيت نيسان (بروفيل)", category: "بروفيل (زيت وجاز)", price: 49.75 },
+            { id: 180, code: "C115", name: "فلتر زيت تويوتا L3 (بروفيل)", category: "بروفيل (زيت وجاز)", price: 112.00 },
+            { id: 181, code: "YZZD2", name: "فلتر زيت بخاخه تويوتا (بروفيل)", category: "بروفيل (زيت وجاز)", price: 72.00 },
+            { id: 182, code: "YZZD4", name: "فلتر زيت بخاخه تويوتا D4 (بروفيل)", category: "بروفيل (زيت وجاز)", price: 76.00 },
+            { id: 183, code: "TB 9454", name: "زيت هيدروليك (بروفيل)", category: "بروفيل (زيت وجاز)", price: 1157.00 },
+            { id: 184, code: "HF 28885", name: "زيت هيدروليك (بروفيل)", category: "بروفيل (زيت وجاز)", price: 667.00 },
+            { id: 185, code: "LF 777", name: "زيت كامنز SP1505 (بروفيل)", category: "بروفيل (زيت وجاز)", price: 360.00 },
+            { id: 186, code: "LF 703", name: "زيت كاتربيلر (بروفيل)", category: "بروفيل (زيت وجاز)", price: 360.00 },
+            { id: 187, code: "LF 9027", name: "فلتر زيت بروفيل LF 9027", category: "بروفيل (زيت وجاز)", price: 283.25 },
+            { id: 188, code: "LF 9030", name: "فلتر زيت بروفيل LF 9030", category: "بروفيل (زيت وجاز)", price: 247.80 },
+            { id: 189, code: "8-97309927-0", name: "فلتر زيت ديمكس (بروفيل)", category: "بروفيل (زيت وجاز)", price: 70.00 },
+            { id: 190, code: "LF 3386", name: "حشو زيت نيسان (بروفيل)", category: "بروفيل (زيت وجاز)", price: 189.00 },
+            { id: 191, code: "LF 3629", name: "حشو زيت نيسان (بروفيل)", category: "بروفيل (زيت وجاز)", price: 240.00 },
+            { id: 192, code: "FF 185", name: "فلتر جاز كاتربيلر - كامنز - كوماتسو - مرسيدس ٢٨ راكب (بروفيل)", category: "بروفيل (زيت وجاز)", price: 125.00 },
+[12/13/2026 4:05 PM] Seif Osama: { id: 193, code: "PL 420", name: "فلتر فاصل مرسيدس بالكوباية (بروفيل)", category: "بروفيل (زيت وجاز)", price: 315.00 },
+            { id: 194, code: "R 90", name: "فلتر فاصل مرسيدس اكتروس بالكوباية (بروفيل)", category: "بروفيل (زيت وجاز)", price: 365.00 },
+            { id: 195, code: "R 60P", name: "فلتر فاصل مياه (بروفيل)", category: "بروفيل (زيت وجاز)", price: 253.75 },
+            { id: 196, code: "FS 1251", name: "فلتر فاصل مياه (بروفيل)", category: "بروفيل (زيت وجاز)", price: 142.00 },
+            { id: 197, code: "FS 1212", name: "جاز كوماتسو SP470M (بروفيل)", category: "بروفيل (زيت وجاز)", price: 185.00 },
+            { id: 198, code: "FS 19580", name: "فلتر فاصل مياه (بروفيل)", category: "بروفيل (زيت وجاز)", price: 248.00 }
         ];
 
-        // =========================================================================
-        // 3. تهيئة Firebase والمزامنة السحابية الفورية
-        // =========================================================================
-        let db = null;
-        let auth = null;
-        let catalogDocRef = null;
+        const firebaseConfig = {
+            apiKey: "AIzaSyDuh3TrFB8j49D0pl6_bdIKa3nwbCKwyr0",
+            authDomain: "defo-filters.firebaseapp.com",
+            databaseURL: "https://defo-filters-default-rtdb.firebaseio.com",
+            projectId: "defo-filters",
+            storageBucket: "defo-filters.firebasestorage.app",
+            messagingSenderId: "1049463470850",
+            appId: "1:1049463470850:web:b67a47282f026e9714601b"
+        };
 
-        async function initApp() {
+        const urlParams = new URLSearchParams(location.search);
+        const isViewerMode = urlParams.get('view') === '1';
+        const rawDiscount = parseFloat(urlParams.get('discount') || '0');
+        const merchantDiscount = (!isNaN(rawDiscount) && rawDiscount > 0 && rawDiscount < 100) ? rawDiscount : 0;
+        const merchantName = (urlParams.get('merchant') || '').trim();
+
+        let firebaseReady = false;
+        let adminUser = null;
+        let filtersData = [];
+        let currentCategory = 'الكل';
+        let searchQuery = '';
+        let editingInlineId = null;
+
+        const CATEGORIES = [
+            { id: 'الكل', label: 'الكل', icon: 'fa-layer-group' },
+            { id: 'فلتر زيت - سيارات', label: 'زيت سيارات', icon: 'fa-car' },
+            { id: 'فلتر زيت - معدات', label: 'زيت معدات', icon: 'fa-tractor' },
+            { id: 'فلتر وقود - سيارات جاز', label: 'وقود / جاز', icon: 'fa-gas-pump' },
+            { id: 'فلتر هواء', label: 'فلتر هواء', icon: 'fa-wind' },
+            { id: 'بروفيل (زيت وجاز)', label: 'بروفيل', icon: 'fa-shield-halved' }
+        ];
+
+        function getDisplayedPrice(basePrice) {
+            const num = Number(basePrice) || 0;
+            if (!merchantDiscount) return num;
+            const discounted = num * (1 - merchantDiscount / 100);
+            return Math.max(0, Math.round(discounted * 100) / 100);
+        }
+
+        window.onload = function() {
             renderCategoryTabs();
-            updateUIMode();
+            if (isViewerMode) {
+                document.getElementById('adminToolbar').classList.add('hidden');
+                if (merchantDiscount > 0) {
+                    const labelText = merchantName ? قائمة أسعار خاصة (${merchantName}) - خصم ${merchantDiscount}% : قائمة أسعار خاصة - خصم ${merchantDiscount}%;
+                    document.getElementById('headerSubtitle').textContent = labelText;
+                    const badge = document.getElementById('merchantBadge');
+                    badge.textContent = labelText;
+                    badge.classList.remove('hidden');
+                } else {
+                    document.getElementById('headerSubtitle').textContent = 'قائمة أسعار للعرض فقط';
+                }
+                document.getElementById('syncStatus').textContent = 'قائمة أسعار للعرض فقط - التحديثات تظهر تلقائياً';
+            }
+            loadData();
+        };
 
+        function loadData() {
+            try { filtersData = JSON.parse(localStorage.getItem('filters_price_list_v1')) || [...INITIAL_FILTERS_DATA]; }
+            catch(e) { filtersData = [...INITIAL_FILTERS_DATA]; }
+            renderCategoryTabs(); renderItems();
+[12/13/2026 4:05 PM] Seif Osama: const configured = firebaseConfig.apiKey && !firebaseConfig.apiKey.includes('ضع_') && firebaseConfig.databaseURL && !firebaseConfig.databaseURL.includes('ضع_');
+            if (!configured) {
+                document.getElementById('syncStatus').textContent = 'يلزم إعداد Firebase مرة واحدة لتفعيل المشاركة والمزامنة.';
+                if (!isViewerMode) document.getElementById('adminLoginBtn').textContent = 'إعداد Firebase مطلوب';
+                return;
+            }
             try {
-                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-                    const firebaseConfig = JSON.parse(__firebase_config);
-                    const app = initializeApp(firebaseConfig);
-                    auth = getAuth(app);
-                    db = getFirestore(app);
-                    const appId = typeof __app_id !== 'undefined' ? __app_id : 'defo-filters-app';
-
-                    // تسجيل الدخول المجهول أو عبر التوكن
-                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                        await signInWithCustomToken(auth, __initial_auth_token);
-                    } else {
-                        await signInAnonymously(auth);
-                    }
-
-                    // مسار الوثيقة العامة المشتركة بين الإدارة والعملاء
-                    catalogDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'defo_catalog', 'main_list');
-
-                    onAuthStateChanged(auth, (user) => {
-                        if (user) {
-                            subscribeToRealtimeCatalog();
+                if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+                firebaseReady = true;
+                firebase.auth().onAuthStateChanged(async user => {
+                    adminUser = user;
+                    updateAdminControls();
+                    if (user) {
+                        const firstSnapshot = await firebase.database().ref('filters').once('value');
+                        if (firstSnapshot.val() === null) {
+                            await firebase.database().ref('filters').set(filtersData);
                         }
-                    });
-                } else {
-                    // وضع احتياطي محلي في حال عدم توفر إعدادات السحابة
-                    loadLocalFallback();
-                }
-            } catch (error) {
-                console.error("Firebase init error:", error);
-                loadLocalFallback();
-            }
-        }
-
-        // الاستماع الفوري للتغييرات من السحابة (تحديث لحظي عند العميل)
-        function subscribeToRealtimeCatalog() {
-            onSnapshot(catalogDocRef, async (snapshot) => {
-                document.getElementById('loading-state').classList.add('hidden');
-                state.isFirebaseReady = true;
-
-                if (snapshot.exists()) {
-                    const data = snapshot.data();
-                    state.items = data.items || [];
-                    state.backupItems = data.backupItems || null;
-                    
-                    if (data.updatedAt) {
-                        const date = new Date(data.updatedAt);
-                        document.getElementById('last-updated-text').textContent = 
-                            `آخر تحديث: ${date.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}`;
                     }
-                    
-                    updateBackupButtonVisibility();
-                    renderItems();
-                } else {
-                    // أول تشغيل: رفع القائمة الكاملة المستخرجة من الصور إلى السحابة
-                    state.items = [...INITIAL_CATALOG];
-                    await saveCatalogToCloud(state.items);
-                    renderItems();
+                });
+                firebase.database().ref('filters').on('value', snapshot => {
+                    const cloudData = snapshot.val();
+                    const normalizedCloud = Array.isArray(cloudData) ? cloudData.filter(Boolean) : (cloudData && typeof cloudData === 'object' ? Object.values(cloudData).filter(Boolean) : null);
+                    if (normalizedCloud && normalizedCloud.length > 0) {
+                        filtersData = normalizedCloud;
+                        localStorage.setItem('filters_price_list_v1', JSON.stringify(filtersData));
+                        renderCategoryTabs(); renderItems();
+                        document.getElementById('syncStatus').textContent = 'متصل - الأسعار متزامنة مباشرة';
+                    } else {
+                        document.getElementById('syncStatus').textContent = 'بانتظار تحميل قائمة الأسعار لأول مرة من حساب الإدارة.';
+                        if (adminUser) firebase.database().ref('filters').set(filtersData);
+                    }
+                }, error => {
+                    console.error(error);
+                    document.getElementById('syncStatus').textContent = 'تعذر الاتصال. راجع إعدادات Firebase وقواعد الأمان.';
+                });
+            } catch(e) {
+                console.error(e);
+                document.getElementById('syncStatus').textContent = 'خطأ في إعداد Firebase.';
+            }
+        }
+
+        function openMerchantDiscountModal() {
+            document.getElementById('merchantDiscountInput').value = '5';
+            document.getElementById('merchantNameInput').value = '';
+            buildMerchantLink();
+            openModal('merchantModal');
+        }
+
+        function buildMerchantLink() {
+            const disc = parseFloat(document.getElementById('merchantDiscountInput').value);
+            const name = document.getElementById('merchantNameInput').value.trim();
+            const url = new URL(location.href);
+            url.search = '';
+            url.searchParams.set('view', '1');
+            if (!isNaN(disc) && disc > 0 && disc < 100) url.searchParams.set('discount', disc);
+            if (name) url.searchParams.set('merchant', name);
+            document.getElementById('generatedMerchantLink').value = url.toString();
+        }
+
+        function copyGeneratedMerchantLink() {
+            const input = document.getElementById('generatedMerchantLink');
+            if (!input.value) return;
+            navigator.clipboard?.writeText(input.value).then(() => showToast('تم نسخ رابط الخصم الخاص بالتاجر'));
+        }
+
+        function updateAdminControls() {
+            const loggedIn = !!adminUser;
+            document.getElementById('adminLoginBtn').classList.toggle('hidden', loggedIn || isViewerMode);
+[12/13/2026 4:05 PM] Seif Osama: document.getElementById('adminLogoutBtn').classList.toggle('hidden', !loggedIn || isViewerMode);
+            document.getElementById('adminToolbar').querySelectorAll('button').forEach(btn => {
+                if (btn.id !== 'adminLoginBtn' && btn.id !== 'adminLogoutBtn' && !btn.textContent.includes('مشاركة')) {
+                    btn.classList.toggle('hidden', isViewerMode || !loggedIn);
                 }
-            }, (err) => {
-                console.error("Snapshot error:", err);
-                showToast("حدث خطأ في الاتصال السحابي، جاري العمل بالنسخة المحلية", "warning");
-                loadLocalFallback();
             });
-        }
-
-        function loadLocalFallback() {
-            document.getElementById('loading-state').classList.add('hidden');
-            const saved = localStorage.getItem('defo_catalog_local');
-            state.items = saved ? JSON.parse(saved) : [...INITIAL_CATALOG];
+            const emptyAdd = document.getElementById('emptyAddBtn');
+            if (emptyAdd) emptyAdd.classList.toggle('hidden', isViewerMode || !loggedIn);
             renderItems();
         }
 
-        // حفظ القائمة كاملة في السحابة
-        async function saveCatalogToCloud(newItems, backup = undefined) {
-            // حماية إضافية: منع الحفظ تماماً في وضع العميل
-            if (!state.isAdminMode || isStrictClientMode) return;
-
-            const payload = {
-                items: newItems,
-                updatedAt: Date.now()
-            };
-            if (backup !== undefined) {
-                payload.backupItems = backup;
-            }
-
-            // حفظ محلي فوري للسرعة
-            localStorage.setItem('defo_catalog_local', JSON.stringify(newItems));
-
-            if (db && catalogDocRef) {
-                try {
-                    setSyncStatus('saving');
-                    await setDoc(catalogDocRef, payload, { merge: true });
-                    setSyncStatus('synced');
-                } catch (e) {
-                    console.error("Error saving to cloud:", e);
-                    showToast("تعذر الحفظ السحابي، تأكد من الاتصال بالإنترنت", "error");
-                }
-            }
+        async function adminLogin() {
+            if (!firebaseReady) { showToast('أكمل إعداد Firebase أولاً', 'error'); return; }
+            const email = prompt('اكتب بريد حساب الإدارة:');
+            if (!email) return;
+            const password = prompt('اكتب كلمة مرور حساب الإدارة:');
+            if (!password) return;
+            try { await firebase.auth().signInWithEmailAndPassword(email.trim(), password); showToast('تم تسجيل دخول الإدارة'); }
+            catch(e) { showToast('فشل تسجيل الدخول: تأكد من البريد وكلمة المرور', 'error'); }
         }
 
-        function setSyncStatus(status) {
-            const indicator = document.getElementById('sync-indicator');
-            const text = document.getElementById('sync-text');
-            if (status === 'saving') {
-                indicator.className = 'inline-block w-2 h-2 rounded-full bg-amber-400 animate-ping';
-                text.textContent = 'جاري الحفظ والمزامنة...';
-            } else {
-                indicator.className = 'inline-block w-2 h-2 rounded-full bg-emerald-400';
-                text.textContent = 'متصل ومحدث لحظياً';
-            }
+        async function adminLogout() {
+            if (firebaseReady) await firebase.auth().signOut();
+            showToast('تم تسجيل الخروج');
         }
 
-        // =========================================================================
-        // 4. إدارة الأوضاع (Admin vs Client) والحماية
-        // =========================================================================
-        function updateUIMode() {
-            const adminToolbar = document.getElementById('admin-toolbar');
-            const modeBadge = document.getElementById('mode-badge');
-            const toggleBtn = document.getElementById('toggle-mode-btn');
-            const toggleLabel = document.getElementById('toggle-mode-label');
-            const toggleIcon = document.getElementById('toggle-mode-icon');
-
-            if (isStrictClientMode) {
-                // وضع العميل المقيد (من الرابط المشترك)
-                state.isAdminMode = false;
-                adminToolbar.classList.add('hidden');
-                toggleBtn.classList.add('hidden');
-                modeBadge.textContent = 'كتالوج العملاء';
-            } else {
-                // جهاز المالك: إظهار زر التبديل بين المعاينة والإدارة
-                toggleBtn.classList.remove('hidden');
-                
-                if (state.isAdminMode) {
-                    adminToolbar.classList.remove('hidden');
-                    modeBadge.textContent = 'وضع الإدارة';
-                    modeBadge.className = 'mr-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-defo-orange text-white';
-                    toggleLabel.textContent = 'معاينة كعميل';
-                    toggleIcon.setAttribute('data-lucide', 'eye');
-                } else {
-                    adminToolbar.classList.add('hidden');
-                    modeBadge.textContent = 'معاينة العميل';
-                    modeBadge.className = 'mr-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/80 text-white';
-                    toggleLabel.textContent = 'العودة للإدارة';
-                    toggleIcon.setAttribute('data-lucide', 'edit-3');
-                }
-            }
-            lucide.createIcons();
-            renderItems();
+        function shareReadOnlyLink() {
+            const url = new URL(location.href);
+            url.search = '';
+            url.searchParams.set('view', '1');
+            const link = url.toString();
+            if (navigator.share) navigator.share({title:'قائمة أسعار الفلاتر', text:'رابط عرض قائمة الأسعار', url:link}).catch(()=>{});
+            else if (navigator.clipboard) navigator.clipboard.writeText(link).then(()=>showToast('تم نسخ رابط العميل')).catch(()=>prompt('انسخ الرابط:',link));
+            else prompt('انسخ الرابط:', link);
         }
 
-        window.toggleAdminPreview = function() {
-            if (isStrictClientMode) return;
-
-            if (state.isAdminMode) {
-                // الانتقال لمعاينة العميل بدون رمز
-                state.isAdminMode = false;
-                updateUIMode();
-                showToast("أنت الآن تشاهد القائمة كما يراها العميل تماماً", "info");
-            } else {
-                // العودة لوضع الإدارة (التحقق من الرمز إن وجد)
-                if (state.adminPin) {
-                    state.pinAction = 'unlock';
-                    document.getElementById('pin-modal-title').textContent = 'أدخل رمز الإدارة';
-                    document.getElementById('pin-modal-desc').textContent = 'أدخل رمز المرور للعودة إلى وضع تعديل الأسعار.';
-                    document.getElementById('pin-input').value = '';
-                    openModal('pin-modal');
-                } else {
-                    state.isAdminMode = true;
-                    updateUIMode();
+        function saveData() {
+            try {
+                localStorage.setItem('filters_price_list_v1', JSON.stringify(filtersData));
+                updateCounters();
+                if (firebaseReady && adminUser) {
+                    firebase.database().ref('filters').set(filtersData).catch(e => showToast('تعذر حفظ البيانات على السحابة', 'error'));
+                } else if (!isViewerMode) {
+                    showToast('سجل دخول الإدارة لحفظ التعديلات ومزامنتها', 'error');
                 }
-            }
-        };
+            } catch (e) { showToast('حدث خطأ أثناء الحفظ', 'error'); }
+        }
 
-        window.openPinModal = function() {
-            if (!state.isAdminMode) return;
-            state.pinAction = 'set';
-            document.getElementById('pin-modal-title').textContent = 'تعيين رمز قفل الإدارة';
-            document.getElementById('pin-modal-desc').textContent = 'أدخل رمز مرور لحماية التعديلات عند معاينة القائمة، أو اتركه فارغاً لإلغاء القفل.';
-            document.getElementById('pin-input').value = state.adminPin;
-            openModal('pin-modal');
-        };
-
-        window.handlePinSubmit = function() {
-            const val = document.getElementById('pin-input').value.trim();
-            if (state.pinAction === 'set') {
-                state.adminPin = val;
-                localStorage.setItem('defo_admin_pin', val);
-                closeModal('pin-modal');
-                showToast(val ? "تم تفعيل رمز حماية الإدارة بنجاح" : "تم إلغاء رمز الحماية", "success");
-            } else if (state.pinAction === 'unlock') {
-                if (val === state.adminPin) {
-                    state.isAdminMode = true;
-                    closeModal('pin-modal');
-                    updateUIMode();
-                    showToast("تم فتح وضع الإدارة", "success");
-                } else {
-                    showToast("رمز المرور غير صحيح!", "error");
-                }
-            }
-        };
-
-        // =========================================================================
-        // 5. العرض والبحث والتصفية (Rendering & Filtering)
-        // =========================================================================
         function renderCategoryTabs() {
-            const container = document.getElementById('category-tabs');
+            const container = document.getElementById('categoryTabs');
             container.innerHTML = CATEGORIES.map(cat => {
-                const isActive = state.selectedCategory === cat;
-                const activeClasses = isActive 
-                    ? 'bg-defo-orange text-white font-bold shadow-sm' 
-                    : 'bg-white/10 text-blue-100 hover:bg-white/20 font-medium';
-                return `
-                    <button onclick="selectCategory('${cat}')" class="${activeClasses} px-3.5 py-1.5 rounded-xl text-xs sm:text-sm whitespace-nowrap transition flex-shrink-0">
-                        ${cat}
+                const isActive = currentCategory === cat.id;
+                const count = cat.id === 'الكل'
+                    ? filtersData.length
+                    : filtersData.filter(item => item.category === cat.id).length;
+
+                return 
+                    <button
+                        onclick="selectCategory('${cat.id}')"
+                        class="whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 border ${
+                            isActive
+                            ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-600/20'
+                            : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                        }"
+                    >
+                        <i class="fa-solid ${cat.icon} ${isActive ? 'text-amber-300' : 'text-slate-400'}"></i>
+                        <span>${cat.label}</span>
+                        <span class="text-xs px-1.5 py-0.5 rounded-md ${isActive ? 'bg-blue-700 text-blue-100' : 'bg-slate-200 text-slate-600'}">${count}</span>
                     </button>
-                `;
+                ;
             }).join('');
         }
 
-        window.selectCategory = function(cat) {
-            state.selectedCategory = cat;
+        function selectCategory(catId) {
+            currentCategory = catId;
+            editingInlineId = null;
             renderCategoryTabs();
             renderItems();
-        };
-
-        // البحث الذكي الفوري
-        const searchInput = document.getElementById('search-input');
-        const clearSearchBtn = document.getElementById('clear-search-btn');
-
-        searchInput.addEventListener('input', (e) => {
-            state.searchQuery = e.target.value;
-            clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
-            renderItems();
-        });
-
-        window.clearSearch = function() {
-            searchInput.value = '';
-            state.searchQuery = '';
-            clearSearchBtn.classList.add('hidden');
-            renderItems();
-            searchInput.focus();
-        };
-
-        // تطبيع النص العربي لتسهيل البحث (أ، إ، آ -> ا / ة -> هـ)
-        function normalizeText(text) {
-            return String(text || '')
-                .toLowerCase()
+        }
+[12/13/2026 4:05 PM] Seif Osama: function normalizeArabic(text) {
+            if (!text) return '';
+            return text.toString().toLowerCase()
                 .replace(/[أإآ]/g, 'ا')
                 .replace(/ة/g, 'ه')
                 .replace(/ى/g, 'ي')
+                .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
                 .trim();
         }
 
-        function getFilteredItems() {
-            const query = normalizeText(state.searchQuery);
-            const queryTokens = query.split(/\s+/).filter(Boolean);
+        function handleSearch() {
+            const input = document.getElementById('searchInput');
+            searchQuery = input.value;
 
-            return state.items.filter(item => {
-                // تصفية التصنيف
-                if (state.selectedCategory !== 'الكل' && item.category !== state.selectedCategory) {
-                    return false;
-                }
-                // تصفية البحث (يدعم البحث بأكثر من كلمة في الكود أو الوصف)
-                if (queryTokens.length > 0) {
-                    const haystack = normalizeText(`${item.code} ${item.desc} ${item.category}`);
-                    return queryTokens.every(token => haystack.includes(token));
-                }
-                return true;
-            });
+            const clearBtn = document.getElementById('clearSearchBtn');
+            if (searchQuery.length > 0) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+
+            renderItems();
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('searchInput');
+            input.value = '';
+            searchQuery = '';
+            document.getElementById('clearSearchBtn').classList.add('hidden');
+            input.focus();
+            renderItems();
         }
 
         function renderItems() {
-            const grid = document.getElementById('items-grid');
-            const emptyState = document.getElementById('empty-state');
-            const countEl = document.getElementById('items-count');
-            const filterLabelEl = document.getElementById('active-filter-label');
+            const grid = document.getElementById('itemsGrid');
+            const emptyState = document.getElementById('emptyState');
+            const normalizedQuery = normalizeArabic(searchQuery);
 
-            const filtered = getFilteredItems();
-            countEl.textContent = filtered.length;
-            filterLabelEl.textContent = state.selectedCategory !== 'الكل' ? `(${state.selectedCategory})` : '';
+            const filtered = filtersData.filter(item => {
+                const matchCategory = currentCategory === 'الكل' || item.category === currentCategory;
+                if (!matchCategory) return false;
 
-            if (filtered.length === 0 && state.items.length > 0) {
+                if (!normalizedQuery) return true;
+
+                const codeNorm = normalizeArabic(item.code);
+                const nameNorm = normalizeArabic(item.name);
+                const catNorm = normalizeArabic(item.category);
+
+                const codeNoSpace = codeNorm.replace(/\s+/g, '');
+                const queryNoSpace = normalizedQuery.replace(/\s+/g, '');
+
+                return codeNorm.includes(normalizedQuery) ||
+                       codeNoSpace.includes(queryNoSpace) ||
+                       nameNorm.includes(normalizedQuery) ||
+                       catNorm.includes(normalizedQuery);
+            });
+
+            document.getElementById('resultsCount').textContent = filtered.length;
+            document.getElementById('mobile-count').textContent = filtersData.length;
+            document.getElementById('activeCategoryLabel').textContent = currentCategory !== 'الكل' ? (في قسم: ${currentCategory}) : '';
+
+            if (filtered.length === 0) {
                 grid.innerHTML = '';
                 emptyState.classList.remove('hidden');
                 return;
             }
+
             emptyState.classList.add('hidden');
 
-            // بناء البطاقات بشكل ملموم وأنيق
             grid.innerHTML = filtered.map(item => {
-                const formattedPrice = Number(item.price).toLocaleString('en-US', {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2
-                });
-
-                // ألوان شارة التصنيف
-                let badgeColor = 'bg-slate-100 text-slate-600';
-                if (item.category.includes('هواء')) badgeColor = 'bg-sky-50 text-sky-700 border border-sky-100';
-                else if (item.category.includes('زيت')) badgeColor = 'bg-amber-50 text-amber-800 border border-amber-100';
-                else if (item.category.includes('جاز') || item.category.includes('وقود')) badgeColor = 'bg-emerald-50 text-emerald-700 border border-emerald-100';
+                const canEdit = !isViewerMode && !!adminUser;
+                const isEditingPrice = canEdit && editingInlineId === item.id;
+                const badgeColor = getCategoryBadgeStyle(item.category);
+                const finalPrice = getDisplayedPrice(item.price);
 
                 return `
-                    <div class="item-card bg-white rounded-xl border border-slate-200/90 p-3 shadow-sm flex flex-col justify-between gap-2 relative group">
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm hover:shadow-md hover:border-blue-300 transition flex flex-col justify-between gap-3 relative group">
                         <div class="flex items-start justify-between gap-2">
-                            <div class="min-w-0 flex-1">
-                                <div class="flex items-center gap-1.5 flex-wrap mb-1">
-                                    <span dir="ltr" class="bg-defo-navy text-white font-extrabold text-xs sm:text-sm px-2.5 py-0.5 rounded-lg tracking-wide">
-                                        ${escapeHtml(item.code)}
-                                    </span>
-                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${badgeColor}">
-                                        ${escapeHtml(item.category)}
-                                    </span>
-                                </div>
-                                <p class="text-slate-700 text-xs sm:text-sm font-bold leading-snug line-clamp-2">
-                                    ${escapeHtml(item.desc)}
-                                </p>
-                            </div>
+                            <span class="bg-slate-900 text-amber-400 font-extrabold text-sm px-3 py-1 rounded-lg tracking-wider shadow-sm select-all" dir="ltr">
+                                ${escapeHtml(item.code)}
+                            </span>
 
-                            <!-- منطقة السعر -->
-                            <div class="text-left flex-shrink-0 flex flex-col items-end">
-                                ${state.isAdminMode ? `
-                                    <button onclick="startInlinePriceEdit('${item.id}', this)" 
-                                            class="bg-slate-50 hover:bg-orange-50 border border-slate-200 hover:border-defo-orange px-2.5 py-1 rounded-xl text-right transition group/price"
-                                            title="اضغط لتعديل السعر فوراً">
-                                        <span class="block text-[10px] text-slate-400 group-hover/price:text-defo-orange font-bold flex items-center justify-end gap-0.5">
-                                            تعديل <i data-lucide="pencil" class="w-2.5 h-2.5"></i>
-                                        </span>
-                                        <span class="text-base sm:text-lg font-extrabold text-defo-navy">${formattedPrice}</span>
-                                        <span class="text-[10px] font-bold text-slate-500">ج.م</span>
-                                    </button>
-                                ` : `
-                                    <div class="bg-slate-50 border border-slate-100 px-2.5 py-1.5 rounded-xl text-left">
-                                        <span class="text-base sm:text-lg font-extrabold text-defo-navy">${formattedPrice}</span>
-                                        <span class="text-[10px] font-bold text-slate-500 block leading-none">جنيه</span>
-                                    </div>
-                                `}
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg ${badgeColor}">
+                                    ${getShortCategoryName(item.category)}
+[12/13/2026 4:05 PM] Seif Osama: </span>
+                                ${canEdit ? <button onclick="openEditModal(${item.id})" class="text-slate-400 hover:text-blue-600 p-1.5 rounded-lg hover:bg-blue-50 transition" title="تعديل بيانات الصنف"><i class="fa-solid fa-sliders text-sm"></i></button> : ''}
                             </div>
                         </div>
 
-                        <!-- شريط الإجراءات الإضافية للمدير (تعديل الوصف/الكود أو الحذف) -->
-                        ${state.isAdminMode ? `
-                            <div class="pt-1.5 mt-0.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
-                                <button onclick="openEditModal('${item.id}')" class="hover:text-defo-blue font-bold flex items-center gap-1 transition">
-                                    <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
-                                    <span>تعديل البيانات / حذف</span>
-                                </button>
-                                <span class="text-[10px]">حفظ تلقائي</span>
-                            </div>
-                        ` : ''}
+                        <div class="my-1">
+                            <h3 class="font-bold text-slate-800 text-base leading-snug">
+                                ${escapeHtml(item.name)}
+                            </h3>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+                            ${isEditingPrice ? 
+                                <div class="flex items-center gap-1.5 w-full">
+                                    <input
+                                        type="number"
+                                        step="0.01"
+                                        id="inline-price-${item.id}"
+                                        value="${item.price}"
+                                        onkeydown="handleInlineKey(event, ${item.id})"
+                                        class="w-full px-3 py-1.5 bg-blue-50 border-2 border-blue-600 rounded-xl font-extrabold text-lg text-blue-900 outline-none text-left"
+                                        dir="ltr"
+                                        autofocus
+                                    >
+                                    <button onclick="saveInlinePrice(${item.id})" class="bg-emerald-500 hover:bg-emerald-600 text-white p-2 rounded-xl shadow-sm transition" title="حفظ">
+                                        <i class="fa-solid fa-check"></i>
+                                    </button>
+                                    <button onclick="cancelInlineEdit()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 p-2 rounded-xl transition" title="إلغاء">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                </div>
+                             : 
+                                <div ${canEdit ? onclick="startInlineEdit(${item.id})" class="cursor-pointer flex items-baseline gap-1 group/price" : class="flex items-baseline gap-1"}>
+                                    <span class="text-2xl font-black text-blue-700 group-hover/price:text-blue-600 transition" dir="ltr">
+                                        ${finalPrice.toFixed(2)}
+                                    </span>
+                                    <span class="text-xs font-bold text-slate-500">ج.م</span>
+                                    ${merchantDiscount > 0 ? <span class="text-[11px] text-slate-400 line-through mr-1" dir="ltr">${Number(item.price).toFixed(2)}</span> : ''}
+                                </div>
+
+                                ${canEdit ? <button onclick="startInlineEdit(${item.id})" class="bg-slate-100 hover:bg-blue-600 text-slate-600 hover:text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-pen"></i><span>تعديل السعر</span></button> : ''}
+                            }
+                        </div>
                     </div>
-                `;
+                ;
             }).join('');
 
-            lucide.createIcons();
+            if (editingInlineId !== null) {
+                const inputEl = document.getElementById(inline-price-${editingInlineId}`);
+                if (inputEl) {
+                    inputEl.focus();
+                    inputEl.select();
+                }
+            }
         }
 
-        // =========================================================================
-        // 6. تعديل الأسعار الفوري وإدارة الأصناف (Admin Actions)
-        // =========================================================================
-        window.startInlinePriceEdit = function(itemId, btnElement) {
-            if (!state.isAdminMode || isStrictClientMode) return;
-            const item = state.items.find(i => i.id === itemId);
-            if (!item) return;
+        function getCategoryBadgeStyle(category) {
+            switch(category) {
+                case 'فلتر زيت - سيارات': return 'bg-blue-50 text-blue-700 border border-blue-200/60';
+[12/13/2026 4:05 PM] Seif Osama: case 'فلتر زيت - معدات': return 'bg-amber-50 text-amber-800 border border-amber-200/60';
+                case 'فلتر وقود - سيارات جاز': return 'bg-emerald-50 text-emerald-700 border border-emerald-200/60';
+                case 'فلتر هواء': return 'bg-sky-50 text-sky-700 border border-sky-200/60';
+                case 'بروفيل (زيت وجاز)': return 'bg-purple-50 text-purple-700 border border-purple-200/60';
+                default: return 'bg-slate-100 text-slate-700';
+            }
+        }
 
-            const container = btnElement.parentElement;
-            container.innerHTML = `
-                <div class="flex items-center gap-1 bg-orange-50 border-2 border-defo-orange p-1 rounded-xl">
-                    <input type="number" step="0.01" min="0" id="inline-input-${itemId}" value="${item.price}" 
-                           class="w-20 text-center font-extrabold text-defo-navy bg-white rounded-lg py-1 text-sm focus:outline-none">
-                    <button onclick="commitInlinePrice('${itemId}')" class="bg-emerald-600 text-white p-1.5 rounded-lg hover:bg-emerald-700" title="حفظ">
-                        <i data-lucide="check" class="w-3.5 h-3.5"></i>
-                    </button>
-                </div>
-            `;
-            lucide.createIcons();
+        function getShortCategoryName(category) {
+            switch(category) {
+                case 'فلتر زيت - سيارات': return 'زيت سيارات';
+                case 'فلتر زيت - معدات': return 'زيت معدات';
+                case 'فلتر وقود - سيارات جاز': return 'وقود / جاز';
+                case 'فلتر هواء': return 'فلتر هواء';
+                case 'بروفيل (زيت وجاز)': return 'بروفيل';
+                default: return category;
+            }
+        }
 
-            const input = document.getElementById(`inline-input-${itemId}`);
-            input.focus();
-            input.select();
+        function startInlineEdit(id) {
+            if (!isViewerMode && adminUser) {
+                editingInlineId = id;
+                renderItems();
+            }
+        }
 
-            input.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    commitInlinePrice(itemId);
-                } else if (e.key === 'Escape') {
-                    renderItems();
-                }
-            });
-        };
+        function cancelInlineEdit() {
+            editingInlineId = null;
+            renderItems();
+        }
 
-        window.commitInlinePrice = async function(itemId) {
-            if (!state.isAdminMode || isStrictClientMode) return;
-            const input = document.getElementById(`inline-input-${itemId}`);
+        function handleInlineKey(event, id) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                saveInlinePrice(id);
+            } else if (event.key === 'Escape') {
+                cancelInlineEdit();
+            }
+        }
+
+        function saveInlinePrice(id) {
+            const input = document.getElementById(inline-price-${id});
             if (!input) return;
 
             const newPrice = parseFloat(input.value);
             if (isNaN(newPrice) || newPrice < 0) {
-                showToast("يرجى إدخال سعر صحيح", "error");
+                showToast('يرجى إدخال سعر صحيح', 'error');
                 return;
             }
 
-            const index = state.items.findIndex(i => i.id === itemId);
+            const index = filtersData.findIndex(item => item.id === id);
             if (index !== -1) {
-                state.items[index].price = newPrice;
+                filtersData[index].price = newPrice;
+                saveData();
+                editingInlineId = null;
                 renderItems();
-                await saveCatalogToCloud(state.items);
-                showToast(`تم تحديث سعر (${state.items[index].code}) إلى ${newPrice.toFixed(2)} ج.م`, "success");
-            }
-        };
-
-        // إضافة صنف جديد
-        window.openAddModal = function() {
-            if (!state.isAdminMode || isStrictClientMode) return;
-            document.getElementById('item-modal-title').textContent = 'إضافة صنف جديد للقائمة';
-            document.getElementById('edit-item-id').value = '';
-            document.getElementById('item-code').value = '';
-            document.getElementById('item-desc').value = '';
-            document.getElementById('item-price').value = '';
-            if (state.selectedCategory !== 'الكل') {
-                document.getElementById('item-category').value = state.selectedCategory;
-            }
-            document.getElementById('delete-item-btn').classList.add('hidden');
-            openModal('item-modal');
-        };
-
-        // تعديل بيانات صنف
-        window.openEditModal = function(itemId) {
-            if (!state.isAdminMode || isStrictClientMode) return;
-            const item = state.items.find(i => i.id === itemId);
-            if (!item) return;
-
-            document.getElementById('item-modal-title').textContent = `تعديل الصنف: ${item.code}`;
-            document.getElementById('edit-item-id').value = item.id;
-            document.getElementById('item-code').value = item.code;
-            document.getElementById('item-category').value = item.category;
-            document.getElementById('item-desc').value = item.desc;
-            document.getElementById('item-price').value = item.price;
-            document.getElementById('delete-item-btn').classList.remove('hidden');
-            openModal('item-modal');
-        };
-
-        window.saveItemForm = async function(e) {
-            e.preventDefault();
-            if (!state.isAdminMode || isStrictClientMode) return;
-
-            const id = document.getElementById('edit-item-id').value;
-            const code = document.getElementById('item-code').value.trim();
-            const category = document.getElementById('item-category').value;
-            const desc = document.getElementById('item-desc').value.trim();
-            const price = parseFloat(document.getElementById('item-price').value);
-
-            if (!code || !desc || isNaN(price)) return;
-
-            if (id) {
-                // تعديل صنف موجود
-                const idx = state.items.findIndex(i => i.id === id);
-                if (idx !== -1) {
-                    state.items[idx] = { ...state.items[idx], code, category, desc, price };
-                }
-                showToast("تم حفظ تعديلات الصنف بنجاح", "success");
-            } else {
-                // إضافة صنف جديد في مقدمة القائمة
-                const newItem = {
-                    id: `item_${Date.now()}`,
-                    code,
-                    category,
-                    desc,
-                    price
-                };
-                state.items.unshift(newItem);
-                showToast("تمت إضافة الصنف الجديد للقائمة", "success");
-            }
-
-            closeModal('item-modal');
-            renderItems();
-            await saveCatalogToCloud(state.items);
-        };
-
-        window.deleteCurrentItem = async function() {
-            if (!state.isAdminMode || isStrictClientMode) return;
-            const id = document.getElementById('edit-item-id').value;
-            if (!id) return;
-
-            state.items = state.items.filter(i => i.id !== id);
-            closeModal('item-modal');
-            renderItems();
-            await saveCatalogToCloud(state.items);
-            showToast("تم حذف الصنف من القائمة", "info");
-        };
-
-        // =========================================================================
-        // 7. ميزة تعديل الأسعار بالجملة + استعادة السعر الأصلي
-        // =========================================================================
-        window.openBulkModal = function() {
-            if (!state.isAdminMode || isStrictClientMode) return;
-            if (state.selectedCategory !== 'الكل') {
-                document.getElementById('bulk-category').value = state.selectedCategory;
-            }
-            updateBackupButtonVisibility();
-            openModal('bulk-modal');
-        };
-
-        function updateBackupButtonVisibility() {
-            const btn = document.getElementById('restore-backup-btn');
-            if (btn) {
-                btn.classList.toggle('hidden', !state.backupItems || state.backupItems.length === 0);
+                showToast(تم تحديث سعر (${filtersData[index].code}) إلى ${newPrice.toFixed(2)} ج.م);
             }
         }
 
-        window.applyBulkPriceChange = async function() {
-            if (!state.isAdminMode || isStrictClientMode) return;
+        function openAddModal() {
+            if (isViewerMode || !adminUser) return;
+            document.getElementById('modalTitle').textContent = 'إضافة صنف جديد';
+            document.getElementById('editItemId').value = '';
+            document.getElementById('itemCode').value = '';
+            document.getElementById('itemName').value = '';
+            document.getElementById('itemPrice').value = '';
+            if (currentCategory !== 'الكل') {
+                document.getElementById('itemCategory').value = currentCategory;
+            }
+            document.getElementById('deleteItemBtn').classList.add('hidden');
+            openModal('itemModal');
+            setTimeout(() => document.getElementById('itemCode').focus(), 100);
+        }
 
-            const targetCat = document.getElementById('bulk-category').value;
-            const operation = document.getElementById('bulk-operation').value;
-            const percent = parseFloat(document.getElementById('bulk-percent').value);
-            const shouldRound = document.getElementById('bulk-round').checked;
+        function openAddModalWithSearch() {
+            openAddModal();
+            if (/^[a-zA-Z0-9\s-]+$/.test(searchQuery)) {
+                document.getElementById('itemCode').value = searchQuery;
+            } else {
+                document.getElementById('itemName').value = searchQuery;
+            }
+        }
 
-            if (isNaN(percent) || percent <= 0) {
-                showToast("يرجى إدخال نسبة مئوية صحيحة", "error");
+        function openEditModal(id) {
+            if (isViewerMode || !adminUser) return;
+            const item = filtersData.find(i => i.id === id);
+            if (!item) return;
+
+            document.getElementById('modalTitle').textContent = 'تعديل بيانات الصنف';
+            document.getElementById('editItemId').value = item.id;
+            document.getElementById('itemCode').value = item.code;
+            document.getElementById('itemName').value = item.name;
+            document.getElementById('itemCategory').value = item.category;
+            document.getElementById('itemPrice').value = item.price;
+            document.getElementById('deleteItemBtn').classList.remove('hidden');
+            openModal('itemModal');
+        }
+[12/13/2026 4:05 PM] Seif Osama: function saveItemForm(event) {
+            event.preventDefault();
+            if (isViewerMode || !adminUser) return;
+            const idVal = document.getElementById('editItemId').value;
+            const code = document.getElementById('itemCode').value.trim();
+            const name = document.getElementById('itemName').value.trim();
+            const category = document.getElementById('itemCategory').value;
+            const price = parseFloat(document.getElementById('itemPrice').value);
+
+            if (!code  !name  isNaN(price)) return;
+
+            if (idVal) {
+                const id = parseInt(idVal);
+                const index = filtersData.findIndex(i => i.id === id);
+                if (index !== -1) {
+                    filtersData[index] = { id, code, name, category, price };
+                    showToast('تم حفظ تعديلات الصنف بنجاح');
+                }
+            } else {
+                const newId = filtersData.length > 0 ? Math.max(...filtersData.map(i => i.id)) + 1 : 1;
+                filtersData.unshift({ id: newId, code, name, category, price });
+                showToast('تمت إضافة الصنف الجديد بنجاح');
+            }
+
+            saveData();
+            renderCategoryTabs();
+            renderItems();
+            closeModal('itemModal');
+        }
+
+        function deleteCurrentItem() {
+            if (isViewerMode || !adminUser) return;
+            const id = parseInt(document.getElementById('editItemId').value);
+            const item = filtersData.find(i => i.id === id);
+            if (!item) return;
+
+            closeModal('itemModal');
+            showConfirmModal(
+                'حذف الصنف',
+                هل أنت متأكد من حذف الصنف "${item.code} - ${item.name}" نهائياً؟,
+                () => {
+                    filtersData = filtersData.filter(i => i.id !== id);
+                    saveData();
+                    renderCategoryTabs();
+                    renderItems();
+                    showToast('تم حذف الصنف', 'info');
+                }
+            );
+        }
+
+        function openBulkModal() {
+            document.getElementById('bulkPercent').value = '';
+            openModal('bulkModal');
+        }
+
+        function applyBulkPercentage(event) {
+            event.preventDefault();
+            if (isViewerMode || !adminUser) return;
+            const targetCat = document.getElementById('bulkCategory').value;
+            const percent = parseFloat(document.getElementById('bulkPercent').value);
+            const shouldRound = document.getElementById('roundPrices').checked;
+
+            if (isNaN(percent) || percent === 0) {
+                showToast('يرجى إدخال نسبة مئوية صحيحة', 'error');
                 return;
             }
 
-            // حفظ نسخة احتياطية قبل التعديل للاستعادة الفورية
-            const backupSnapshot = JSON.parse(JSON.stringify(state.items));
-            state.backupItems = backupSnapshot;
-
-            const multiplier = operation === 'increase' ? (1 + percent / 100) : (1 - percent / 100);
+            const multiplier = 1 + (percent / 100);
             let updatedCount = 0;
 
-            state.items = state.items.map(item => {
+            filtersData = filtersData.map(item => {
                 if (targetCat === 'ALL' || item.category === targetCat) {
-                    updatedCount++;
-                    let newPrice = Math.max(0, item.price * multiplier);
+                    let newPrice = item.price * multiplier;
                     if (shouldRound) {
-                        newPrice = Math.round(newPrice * 4) / 4; // تقريب لأقرب 0.25 جنيه
+                        newPrice = Math.round(newPrice * 2) / 2;
                     } else {
                         newPrice = Math.round(newPrice * 100) / 100;
                     }
-                    return { ...item, price: newPrice };
+                    updatedCount++;
+                    return { ...item, price: Math.max(0, newPrice) };
                 }
                 return item;
             });
 
-            closeModal('bulk-modal');
+            saveData();
             renderItems();
-            updateBackupButtonVisibility();
-            await saveCatalogToCloud(state.items, backupSnapshot);
-
-            const opText = operation === 'increase' ? `زيادة ${percent}%` : `خصم ${percent}%`;
-            showToast(`تم تطبيق (${opText}) على ${updatedCount} صنف بنجاح!`, "success");
-        };
-
-        window.restorePreviousPrices = async function() {
-            if (!state.isAdminMode || isStrictClientMode || !state.backupItems) return;
-
-            state.items = JSON.parse(JSON.stringify(state.backupItems));
-            state.backupItems = null;
-
-            closeModal('bulk-modal');
-            renderItems();
-            updateBackupButtonVisibility();
-            await saveCatalogToCloud(state.items, null);
-            showToast("تمت استعادة الأسعار السابقة بنجاح", "info");
-        };
-
-        // =========================================================================
-        // 8. المشاركة الذكية للعملاء (Link + WhatsApp + Text)
-        // =========================================================================
-        function getClientViewUrl() {
-            const url = new URL(window.location.href);
-            url.searchParams.set('mode', 'view');
-            return url.toString();
+            closeModal('bulkModal');
+            const actionWord = percent > 0 ? زيادة ${percent}% : خصم ${Math.abs(percent)}%;
+            showToast(تم تطبيق ${actionWord} على ${updatedCount} صنف بنجاح);
         }
 
-        window.openShareModal = function() {
-            document.getElementById('client-share-url').value = getClientViewUrl();
-            openModal('share-modal');
-        };
+        function openBackupModal() {
+            openModal('backupModal');
+        }
 
-        window.copyClientLink = function() {
-            const input = document.getElementById('client-share-url');
-            input.select();
-            input.setSelectionRange(0, 99999);
-            document.execCommand('copy');
-            showToast("تم نسخ رابط العملاء! يمكنك إرساله الآن لأي عميل", "success");
-        };
+        function exportToJSON() {
+[12/13/2026 4:05 PM] Seif Osama: const dataStr = JSON.stringify(filtersData, null, 2);
+            const blob = new Blob([dataStr], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const dateStr = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = قائمة_اسعار_الفلاتر_${dateStr}.json;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('تم تحميل ملف النسخة الاحتياطية (JSON)');
+        }
 
-        window.shareViaWhatsApp = function() {
-            const link = getClientViewUrl();
-            const message = `السلام عليكم ورحمة الله وبركاته 🌹\nإليكم *قائمة أسعار الفلاتر - ديفو (DEFO)* المحدثة:\n\nيمكنكم البحث عن أي فلتر بالاسم أو نوع السيارة من خلال الرابط التالي (الأسعار محدثة تلقائياً):\n${link}`;
-            const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
-            window.open(whatsappUrl, '_blank');
-        };
+        function exportToCSV() {
+            let csvContent = "\uFEFF";
+            csvContent += "كود الصنف,اسم الصنف / الوصف,القسم,السعر\n";
 
-        window.copyFormattedPriceList = function() {
-            const filtered = getFilteredItems();
-            const header = `📋 *قائمة أسعار فلاتر ديفو (DEFO)* (${state.selectedCategory})\n----------------------------------\n`;
-            const lines = filtered.slice(0, 100).map(item => 
-                `▪️ *${item.code}* | ${item.desc} ⬅️ *${item.price.toFixed(2)} ج.م*`
-            ).join('\n');
-            const footer = filtered.length > 100 ? `\n... والمزيد في الرابط الإلكتروني:\n${getClientViewUrl()}` : '';
-            
-            const tempArea = document.createElement('textarea');
-            tempArea.value = header + lines + footer;
-            document.body.appendChild(tempArea);
-            tempArea.select();
-            document.execCommand('copy');
-            document.body.removeChild(tempArea);
-            
-            showToast("تم نسخ القائمة منسقة وجاهزة للصق في واتساب", "success");
-        };
-
-        // =========================================================================
-        // 9. أدوات مساعدة للواجهة (Modals & Toasts)
-        // =========================================================================
-        window.openModal = function(id) {
-            document.getElementById(id).classList.remove('hidden');
-            lucide.createIcons();
-        };
-
-        window.closeModal = function(id) {
-            document.getElementById(id).classList.add('hidden');
-        };
-
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            
-            const colors = {
-                success: 'bg-emerald-600 text-white',
-                error: 'bg-red-600 text-white',
-                warning: 'bg-amber-600 text-white',
-                info: 'bg-defo-navy text-white'
-            };
-
-            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-bold flex items-center justify-center text-center transition-all duration-300 transform translate-y-2 opacity-0`;
-            toast.textContent = message;
-            container.appendChild(toast);
-
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
+            filtersData.forEach(item => {
+                const row = [
+                    "${item.code.replace(/"/g, '""')}",
+                    "${item.name.replace(/"/g, '""')}",
+                    "${item.category.replace(/"/g, '""')}",
+                    Number(item.price || 0).toFixed(2)
+                ].join(",");
+                csvContent += row + "\n";
             });
 
-            setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 3200);
+            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const dateStr = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = قائمة_اسعار_الفلاتر_${dateStr}.csv;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('تم تحميل ملف الإكسل (CSV) بنجاح');
         }
 
-        function escapeHtml(str) {
-            return String(str || '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
+        function importFromJSON(event) {
+            if (isViewerMode || !adminUser) return;
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (Array.isArray(imported) && imported.length > 0 && imported[0].code && imported[0].price !== undefined) {
+                        filtersData = imported;
+                        saveData();
+                        renderCategoryTabs();
+                        renderItems();
+                        closeModal('backupModal');
+                        showToast(تم استرجاع ${imported.length} صنف بنجاح!);
+                    } else {
+                        showToast('صيغة الملف غير صحيحة', 'error');
+                    }
+                } catch (err) {
+                    showToast('حدث خطأ أثناء قراءة الملف', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
         }
 
-        // تشغيل التطبيق
-        initApp();
-    </script>
-</body>
-</html>
+        function confirmResetData() {
+            if (isViewerMode || !adminUser) return;
+            closeModal('backupModal');
+            showConfirmModal(
+                'استعادة القائمة الأساسية',
+                'سيتم مسح جميع التعديلات والأصناف التي أضفتها والعودة للقائمة الأصلية. هل أنت متأكد؟',
+                () => {
+                    filtersData = [...INITIAL_FILTERS_DATA];
+                    saveData();
+                    renderCategoryTabs();
+                    renderItems();
+                    showToast('تمت استعادة القائمة الأساسية بنجاح');
+                }
+            );
+        }
+
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function showConfirmModal(title, text, onConfirmCallback) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmText').textContent = text;
+            const btn = document.getElementById('confirmActionBtn');
+
+            const newBtn = btn.cloneNode(true);
+            btn.parentNode.replaceChild(newBtn, btn);

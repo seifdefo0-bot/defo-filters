@@ -1,4 +1,4 @@
-[12/13/2026 4:05 PM] Seif Osama: <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
@@ -83,7 +83,7 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2" id="adminToolbar">
-[12/13/2026 4:05 PM] Seif Osama: <button onclick="openAddModal()" class="flex-1 sm:flex-none bg-emerald-500 hover:bg-emerald-600 active:scale-95 transition text-white px-4 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-md">
+                    <button onclick="openAddModal()" class="flex-1 sm:flex-none bg-emerald-500 hover:bg-emerald-600 active:scale-95 transition text-white px-4 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-md">
                         <i class="fa-solid fa-plus"></i>
                         <span>صنف جديد</span>
                     </button>
@@ -139,7 +139,8 @@
 
             <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar" id="categoryTabs"></div>
         </section>
-[12/13/2026 4:05 PM] Seif Osama: <div class="flex items-center justify-between px-1">
+
+        <div class="flex items-center justify-between px-1">
             <div class="text-sm text-slate-600 font-semibold">
                 عرض <span id="resultsCount" class="text-blue-700 font-extrabold text-base">0</span> صنف
                 <span id="activeCategoryLabel" class="text-slate-400 font-normal"></span>
@@ -192,7 +193,7 @@
                 <div class="flex gap-2">
                     <input type="text" id="generatedMerchantLink" readonly class="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-xl text-xs text-slate-700" dir="ltr">
                     <button onclick="copyGeneratedMerchantLink()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap">نسخ</button>
-[12/13/2026 4:05 PM] Seif Osama: </div>
+                </div>
             </div>
             <div class="flex justify-end gap-2 pt-2">
                 <button onclick="closeModal('merchantModal')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold">إغلاق</button>
@@ -245,7 +246,7 @@
                     <button type="button" id="deleteItemBtn" onclick="deleteCurrentItem()" class="hidden mr-auto text-rose-600 hover:bg-rose-50 px-3 py-2 rounded-xl text-sm font-bold transition">
                         <i class="fa-solid fa-trash-can"></i> حذف
                     </button>
-[12/13/2026 4:05 PM] Seif Osama: <button type="button" onclick="closeModal('itemModal')" class="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition">إلغاء</button>
+                    <button type="button" onclick="closeModal('itemModal')" class="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition">إلغاء</button>
                     <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-md transition">حفظ الصنف</button>
                 </div>
             </form>
@@ -303,7 +304,7 @@
     </div>
 
     <!-- 3. نافذة إدارة البيانات -->
-[12/13/2026 4:05 PM] Seif Osama: <div id="backupModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div id="backupModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
                 <h3 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
@@ -355,7 +356,7 @@
             <p id="confirmText" class="text-sm text-slate-500 mb-5">هل أنت متأكد من تنفيذ هذا الإجراء؟</p>
             <div class="flex items-center justify-center gap-3">
                 <button onclick="closeModal('confirmModal')" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">إلغاء</button>
-[12/13/2026 4:05 PM] Seif Osama: <button id="confirmActionBtn" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 transition">نعم، متأكد</button>
+                <button id="confirmActionBtn" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 transition">نعم، متأكد</button>
             </div>
         </div>
     </div>
@@ -394,7 +395,7 @@
             { id: 26, code: "dfo 427", name: "فلتر زيت ميجروس طويل", category: "فلتر زيت - سيارات", price: 105.00 },
             { id: 27, code: "dfo 5424", name: "فلتر زيت بولو / فولفو / سباركات", category: "فلتر زيت - سيارات", price: 215.00 },
             { id: 28, code: "dfo 5108", name: "فلتر زيت سويفت dfo 5932", category: "فلتر زيت - سيارات", price: 54.00 },
-[12/13/2026 4:05 PM] Seif Osama: { id: 29, code: "dfo 51650", name: "فلتر زيت افيكو ٦ جون طويل", category: "فلتر زيت - سيارات", price: 257.00 },
+            { id: 29, code: "dfo 51650", name: "فلتر زيت افيكو ٦ جون طويل", category: "فلتر زيت - سيارات", price: 257.00 },
             { id: 30, code: "dfe 5224", name: "حشو فلتر زيت NBR", category: "فلتر زيت - سيارات", price: 56.00 },
             { id: 31, code: "dfo 5150", name: "فلتر زيت كرولا dfo 5310", category: "فلتر زيت - سيارات", price: 54.00 },
             { id: 32, code: "dfo 24H", name: "حشو فلتر هيدروليك", category: "فلتر زيت - سيارات", price: 126.00 },
@@ -428,7 +429,8 @@
             { id: 61, code: "DL 3977", name: "زيت ايفيكو حديث جوان واحد", category: "فلتر زيت - سيارات", price: 275.00 },
             { id: 62, code: "dfe 5779E", name: "حشو زيت جاردنر", category: "فلتر زيت - سيارات", price: 62.00 },
             { id: 63, code: "dfe 5780", name: "حشو زيت جاردنر بطبق", category: "فلتر زيت - سيارات", price: 68.00 },
-[12/13/2026 4:05 PM] Seif Osama: { id: 64, code: "LF 670", name: "فلتر زيت كوماتسو - كاتربيلر", category: "فلتر زيت - معدات", price: 315.00 },
+
+            { id: 64, code: "LF 670", name: "فلتر زيت كوماتسو - كاتربيلر", category: "فلتر زيت - معدات", price: 315.00 },
             { id: 65, code: "LF 667", name: "فلتر زيت كاتربيلر - رينو - فولفو R0739 - اسكانيا", category: "فلتر زيت - معدات", price: 257.00 },
             { id: 66, code: "FF 185", name: "فلتر جاز كاتربيلر - كامنز - كوماتسو - مرسيدس ٢٨ راكب", category: "فلتر زيت - معدات", price: 133.00 },
             { id: 67, code: "LF 3349", name: "فلتر زيت كاتربيلر - كوماتسو - باص افيكو ٢٨ راكب", category: "فلتر زيت - معدات", price: 130.00 },
@@ -460,7 +462,7 @@
             { id: 92, code: "dff 707", name: "فلتر جاز دايهاتسو", category: "فلتر وقود - سيارات جاز", price: 62.00 },
             { id: 93, code: "dfH 432 #", name: "حشو جاز كامنز مربع", category: "فلتر وقود - سيارات جاز", price: 57.00 },
             { id: 94, code: "dff 406 cat", name: "فلتر جاز كاتربيلر", category: "فلتر وقود - سيارات جاز", price: 115.00 },
-[12/13/2026 4:05 PM] Seif Osama: { id: 95, code: "dff 613", name: "فلتر جاز افيكو حديث", category: "فلتر وقود - سيارات جاز", price: 88.00 },
+            { id: 95, code: "dff 613", name: "فلتر جاز افيكو حديث", category: "فلتر وقود - سيارات جاز", price: 88.00 },
             { id: 96, code: "dff 5910", name: "فلتر جاز اسكانيا ١١٢", category: "فلتر وقود - سيارات جاز", price: 111.00 },
             { id: 97, code: "dff 321", name: "فلتر جاز هيونداي / ميتسوبيشي", category: "فلتر وقود - سيارات جاز", price: 108.00 },
             { id: 98, code: "dff 301 cav", name: "حشو جرار روماني CAV", category: "فلتر وقود - سيارات جاز", price: 57.00 },
@@ -493,7 +495,7 @@
             { id: 124, code: "dfa 52000 G", name: "فلتر هواء تويوتا ميكروباص جرين", category: "فلتر هواء", price: 116.00 },
             { id: 125, code: "dfa 5441", name: "فلتر هواء ديابة ٩٤", category: "فلتر هواء", price: 115.00 },
             { id: 126, code: "dfa 5061", name: "فلتر هواء شيفروليه لاف", category: "فلتر هواء", price: 77.00 },
-[12/13/2026 4:05 PM] Seif Osama: { id: 127, code: "dfa 5082 L", name: "فلتر هواء كلارك ٥٠٨٢ قصير", category: "فلتر هواء", price: 110.00 },
+            { id: 127, code: "dfa 5082 L", name: "فلتر هواء كلارك ٥٠٨٢ قصير", category: "فلتر هواء", price: 110.00 },
             { id: 128, code: "dfa 5465", name: "فلتر هواء جامبو", category: "فلتر هواء", price: 205.00 },
             { id: 129, code: "dfa 5112", name: "عمة هواء اسكانيا ١١٢", category: "فلتر هواء", price: 920.00 },
             { id: 130, code: "dfa 5113", name: "عمة هواء اسكانيا ١١٣", category: "فلتر هواء", price: 550.00 },
@@ -527,7 +529,7 @@
             { id: 158, code: "dfa 5600", name: "فلتر هواء فيرنا", category: "فلتر هواء", price: 72.00 },
             { id: 159, code: "dfa 5226", name: "فلتر هواء اسكانيا ١١١", category: "فلتر هواء", price: 542.00 },
             { id: 160, code: "dfa 5005", name: "فلتر هواء رينو نقل", category: "فلتر هواء", price: 700.00 },
-[12/13/2026 4:05 PM] Seif Osama: { id: 161, code: "dfa 5H002", name: "فلتر هيونداي HD72 نص نقل", category: "فلتر هواء", price: 200.00 },
+            { id: 161, code: "dfa 5H002", name: "فلتر هيونداي HD72 نص نقل", category: "فلتر هواء", price: 200.00 },
             { id: 162, code: "dfa 5101", name: "فلتر هواء كوماتسو EX100 / هيتاشي بمروحة", category: "فلتر هواء", price: 189.00 },
             { id: 163, code: "dfa 5338-5354", name: "فلتر هواء كوماتسو ٢٢٠", category: "فلتر هواء", price: 542.00 },
             { id: 164, code: "dfa 5220", name: "هواء دايو لانوس", category: "فلتر هواء", price: 75.00 },
@@ -560,7 +562,7 @@
             { id: 190, code: "LF 3386", name: "حشو زيت نيسان (بروفيل)", category: "بروفيل (زيت وجاز)", price: 189.00 },
             { id: 191, code: "LF 3629", name: "حشو زيت نيسان (بروفيل)", category: "بروفيل (زيت وجاز)", price: 240.00 },
             { id: 192, code: "FF 185", name: "فلتر جاز كاتربيلر - كامنز - كوماتسو - مرسيدس ٢٨ راكب (بروفيل)", category: "بروفيل (زيت وجاز)", price: 125.00 },
-[12/13/2026 4:05 PM] Seif Osama: { id: 193, code: "PL 420", name: "فلتر فاصل مرسيدس بالكوباية (بروفيل)", category: "بروفيل (زيت وجاز)", price: 315.00 },
+            { id: 193, code: "PL 420", name: "فلتر فاصل مرسيدس بالكوباية (بروفيل)", category: "بروفيل (زيت وجاز)", price: 315.00 },
             { id: 194, code: "R 90", name: "فلتر فاصل مرسيدس اكتروس بالكوباية (بروفيل)", category: "بروفيل (زيت وجاز)", price: 365.00 },
             { id: 195, code: "R 60P", name: "فلتر فاصل مياه (بروفيل)", category: "بروفيل (زيت وجاز)", price: 253.75 },
             { id: 196, code: "FS 1251", name: "فلتر فاصل مياه (بروفيل)", category: "بروفيل (زيت وجاز)", price: 142.00 },
@@ -612,7 +614,7 @@
             if (isViewerMode) {
                 document.getElementById('adminToolbar').classList.add('hidden');
                 if (merchantDiscount > 0) {
-                    const labelText = merchantName ? قائمة أسعار خاصة (${merchantName}) - خصم ${merchantDiscount}% : قائمة أسعار خاصة - خصم ${merchantDiscount}%;
+                    const labelText = merchantName ? `قائمة أسعار خاصة (${merchantName}) - خصم ${merchantDiscount}%` : `قائمة أسعار خاصة - خصم ${merchantDiscount}%`;
                     document.getElementById('headerSubtitle').textContent = labelText;
                     const badge = document.getElementById('merchantBadge');
                     badge.textContent = labelText;
@@ -629,7 +631,8 @@
             try { filtersData = JSON.parse(localStorage.getItem('filters_price_list_v1')) || [...INITIAL_FILTERS_DATA]; }
             catch(e) { filtersData = [...INITIAL_FILTERS_DATA]; }
             renderCategoryTabs(); renderItems();
-[12/13/2026 4:05 PM] Seif Osama: const configured = firebaseConfig.apiKey && !firebaseConfig.apiKey.includes('ضع_') && firebaseConfig.databaseURL && !firebaseConfig.databaseURL.includes('ضع_');
+
+            const configured = firebaseConfig.apiKey && !firebaseConfig.apiKey.includes('ضع_') && firebaseConfig.databaseURL && !firebaseConfig.databaseURL.includes('ضع_');
             if (!configured) {
                 document.getElementById('syncStatus').textContent = 'يلزم إعداد Firebase مرة واحدة لتفعيل المشاركة والمزامنة.';
                 if (!isViewerMode) document.getElementById('adminLoginBtn').textContent = 'إعداد Firebase مطلوب';
@@ -697,7 +700,7 @@
         function updateAdminControls() {
             const loggedIn = !!adminUser;
             document.getElementById('adminLoginBtn').classList.toggle('hidden', loggedIn || isViewerMode);
-[12/13/2026 4:05 PM] Seif Osama: document.getElementById('adminLogoutBtn').classList.toggle('hidden', !loggedIn || isViewerMode);
+            document.getElementById('adminLogoutBtn').classList.toggle('hidden', !loggedIn || isViewerMode);
             document.getElementById('adminToolbar').querySelectorAll('button').forEach(btn => {
                 if (btn.id !== 'adminLoginBtn' && btn.id !== 'adminLogoutBtn' && !btn.textContent.includes('مشاركة')) {
                     btn.classList.toggle('hidden', isViewerMode || !loggedIn);
@@ -753,7 +756,7 @@
                     ? filtersData.length
                     : filtersData.filter(item => item.category === cat.id).length;
 
-                return 
+                return `
                     <button
                         onclick="selectCategory('${cat.id}')"
                         class="whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 border ${
@@ -766,7 +769,7 @@
                         <span>${cat.label}</span>
                         <span class="text-xs px-1.5 py-0.5 rounded-md ${isActive ? 'bg-blue-700 text-blue-100' : 'bg-slate-200 text-slate-600'}">${count}</span>
                     </button>
-                ;
+                `;
             }).join('');
         }
 
@@ -776,7 +779,8 @@
             renderCategoryTabs();
             renderItems();
         }
-[12/13/2026 4:05 PM] Seif Osama: function normalizeArabic(text) {
+
+        function normalizeArabic(text) {
             if (!text) return '';
             return text.toString().toLowerCase()
                 .replace(/[أإآ]/g, 'ا')
@@ -835,7 +839,7 @@
 
             document.getElementById('resultsCount').textContent = filtered.length;
             document.getElementById('mobile-count').textContent = filtersData.length;
-            document.getElementById('activeCategoryLabel').textContent = currentCategory !== 'الكل' ? (في قسم: ${currentCategory}) : '';
+            document.getElementById('activeCategoryLabel').textContent = currentCategory !== 'الكل' ? `(في قسم: ${currentCategory})` : '';
 
             if (filtered.length === 0) {
                 grid.innerHTML = '';
@@ -861,8 +865,8 @@
                             <div class="flex items-center gap-1.5">
                                 <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg ${badgeColor}">
                                     ${getShortCategoryName(item.category)}
-[12/13/2026 4:05 PM] Seif Osama: </span>
-                                ${canEdit ? <button onclick="openEditModal(${item.id})" class="text-slate-400 hover:text-blue-600 p-1.5 rounded-lg hover:bg-blue-50 transition" title="تعديل بيانات الصنف"><i class="fa-solid fa-sliders text-sm"></i></button> : ''}
+                                </span>
+                                ${canEdit ? `<button onclick="openEditModal(${item.id})" class="text-slate-400 hover:text-blue-600 p-1.5 rounded-lg hover:bg-blue-50 transition" title="تعديل بيانات الصنف"><i class="fa-solid fa-sliders text-sm"></i></button>` : ''}
                             </div>
                         </div>
 
@@ -873,7 +877,7 @@
                         </div>
 
                         <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
-                            ${isEditingPrice ? 
+                            ${isEditingPrice ? `
                                 <div class="flex items-center gap-1.5 w-full">
                                     <input
                                         type="number"
@@ -892,24 +896,24 @@
                                         <i class="fa-solid fa-xmark"></i>
                                     </button>
                                 </div>
-                             : 
-                                <div ${canEdit ? onclick="startInlineEdit(${item.id})" class="cursor-pointer flex items-baseline gap-1 group/price" : class="flex items-baseline gap-1"}>
+                            ` : `
+                                <div ${canEdit ? `onclick="startInlineEdit(${item.id})" class="cursor-pointer flex items-baseline gap-1 group/price"` : `class="flex items-baseline gap-1"`}>
                                     <span class="text-2xl font-black text-blue-700 group-hover/price:text-blue-600 transition" dir="ltr">
                                         ${finalPrice.toFixed(2)}
                                     </span>
                                     <span class="text-xs font-bold text-slate-500">ج.م</span>
-                                    ${merchantDiscount > 0 ? <span class="text-[11px] text-slate-400 line-through mr-1" dir="ltr">${Number(item.price).toFixed(2)}</span> : ''}
+                                    ${merchantDiscount > 0 ? `<span class="text-[11px] text-slate-400 line-through mr-1" dir="ltr">${Number(item.price).toFixed(2)}</span>` : ''}
                                 </div>
 
-                                ${canEdit ? <button onclick="startInlineEdit(${item.id})" class="bg-slate-100 hover:bg-blue-600 text-slate-600 hover:text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-pen"></i><span>تعديل السعر</span></button> : ''}
-                            }
+                                ${canEdit ? `<button onclick="startInlineEdit(${item.id})" class="bg-slate-100 hover:bg-blue-600 text-slate-600 hover:text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-pen"></i><span>تعديل السعر</span></button>` : ''}
+                            `}
                         </div>
                     </div>
-                ;
+                `;
             }).join('');
 
             if (editingInlineId !== null) {
-                const inputEl = document.getElementById(inline-price-${editingInlineId}`);
+                const inputEl = document.getElementById(`inline-price-${editingInlineId}`);
                 if (inputEl) {
                     inputEl.focus();
                     inputEl.select();
@@ -920,7 +924,7 @@
         function getCategoryBadgeStyle(category) {
             switch(category) {
                 case 'فلتر زيت - سيارات': return 'bg-blue-50 text-blue-700 border border-blue-200/60';
-[12/13/2026 4:05 PM] Seif Osama: case 'فلتر زيت - معدات': return 'bg-amber-50 text-amber-800 border border-amber-200/60';
+                case 'فلتر زيت - معدات': return 'bg-amber-50 text-amber-800 border border-amber-200/60';
                 case 'فلتر وقود - سيارات جاز': return 'bg-emerald-50 text-emerald-700 border border-emerald-200/60';
                 case 'فلتر هواء': return 'bg-sky-50 text-sky-700 border border-sky-200/60';
                 case 'بروفيل (زيت وجاز)': return 'bg-purple-50 text-purple-700 border border-purple-200/60';
@@ -961,7 +965,7 @@
         }
 
         function saveInlinePrice(id) {
-            const input = document.getElementById(inline-price-${id});
+            const input = document.getElementById(`inline-price-${id}`);
             if (!input) return;
 
             const newPrice = parseFloat(input.value);
@@ -976,7 +980,7 @@
                 saveData();
                 editingInlineId = null;
                 renderItems();
-                showToast(تم تحديث سعر (${filtersData[index].code}) إلى ${newPrice.toFixed(2)} ج.م);
+                showToast(`تم تحديث سعر (${filtersData[index].code}) إلى ${newPrice.toFixed(2)} ج.م`);
             }
         }
 
@@ -1018,7 +1022,8 @@
             document.getElementById('deleteItemBtn').classList.remove('hidden');
             openModal('itemModal');
         }
-[12/13/2026 4:05 PM] Seif Osama: function saveItemForm(event) {
+
+        function saveItemForm(event) {
             event.preventDefault();
             if (isViewerMode || !adminUser) return;
             const idVal = document.getElementById('editItemId').value;
@@ -1027,7 +1032,7 @@
             const category = document.getElementById('itemCategory').value;
             const price = parseFloat(document.getElementById('itemPrice').value);
 
-            if (!code  !name  isNaN(price)) return;
+            if (!code || !name || isNaN(price)) return;
 
             if (idVal) {
                 const id = parseInt(idVal);
@@ -1057,7 +1062,7 @@
             closeModal('itemModal');
             showConfirmModal(
                 'حذف الصنف',
-                هل أنت متأكد من حذف الصنف "${item.code} - ${item.name}" نهائياً؟,
+                `هل أنت متأكد من حذف الصنف "${item.code} - ${item.name}" نهائياً؟`,
                 () => {
                     filtersData = filtersData.filter(i => i.id !== id);
                     saveData();
@@ -1105,8 +1110,8 @@
             saveData();
             renderItems();
             closeModal('bulkModal');
-            const actionWord = percent > 0 ? زيادة ${percent}% : خصم ${Math.abs(percent)}%;
-            showToast(تم تطبيق ${actionWord} على ${updatedCount} صنف بنجاح);
+            const actionWord = percent > 0 ? `زيادة ${percent}%` : `خصم ${Math.abs(percent)}%`;
+            showToast(`تم تطبيق ${actionWord} على ${updatedCount} صنف بنجاح`);
         }
 
         function openBackupModal() {
@@ -1114,13 +1119,13 @@
         }
 
         function exportToJSON() {
-[12/13/2026 4:05 PM] Seif Osama: const dataStr = JSON.stringify(filtersData, null, 2);
+            const dataStr = JSON.stringify(filtersData, null, 2);
             const blob = new Blob([dataStr], { type: "application/json" });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             const dateStr = new Date().toISOString().slice(0, 10);
             a.href = url;
-            a.download = قائمة_اسعار_الفلاتر_${dateStr}.json;
+            a.download = `قائمة_اسعار_الفلاتر_${dateStr}.json`;
             a.click();
             URL.revokeObjectURL(url);
             showToast('تم تحميل ملف النسخة الاحتياطية (JSON)');
@@ -1132,9 +1137,9 @@
 
             filtersData.forEach(item => {
                 const row = [
-                    "${item.code.replace(/"/g, '""')}",
-                    "${item.name.replace(/"/g, '""')}",
-                    "${item.category.replace(/"/g, '""')}",
+                    `"${item.code.replace(/"/g, '""')}"`,
+                    `"${item.name.replace(/"/g, '""')}"`,
+                    `"${item.category.replace(/"/g, '""')}"`,
                     Number(item.price || 0).toFixed(2)
                 ].join(",");
                 csvContent += row + "\n";
@@ -1145,7 +1150,7 @@
             const a = document.createElement('a');
             const dateStr = new Date().toISOString().slice(0, 10);
             a.href = url;
-            a.download = قائمة_اسعار_الفلاتر_${dateStr}.csv;
+            a.download = `قائمة_اسعار_الفلاتر_${dateStr}.csv`;
             a.click();
             URL.revokeObjectURL(url);
             showToast('تم تحميل ملف الإكسل (CSV) بنجاح');
@@ -1166,7 +1171,7 @@
                         renderCategoryTabs();
                         renderItems();
                         closeModal('backupModal');
-                        showToast(تم استرجاع ${imported.length} صنف بنجاح!);
+                        showToast(`تم استرجاع ${imported.length} صنف بنجاح!`);
                     } else {
                         showToast('صيغة الملف غير صحيحة', 'error');
                     }
@@ -1213,3 +1218,51 @@
 
             const newBtn = btn.cloneNode(true);
             btn.parentNode.replaceChild(newBtn, btn);
+
+            newBtn.addEventListener('click', () => {
+                closeModal('confirmModal');
+                onConfirmCallback();
+            });
+
+            openModal('confirmModal');
+        }
+
+        let toastTimeout;
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon');
+
+            msgEl.textContent = message;
+            if (type === 'error') {
+                iconEl.className = 'fa-solid fa-circle-exclamation text-rose-400 text-lg';
+            } else if (type === 'info') {
+                iconEl.className = 'fa-solid fa-circle-info text-blue-400 text-lg';
+            } else {
+                iconEl.className = 'fa-solid fa-circle-check text-emerald-400 text-lg';
+            }
+
+            toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+            }, 3000);
+        }
+
+        function updateCounters() {
+            document.getElementById('mobile-count').textContent = filtersData.length;
+        }
+
+        function escapeHtml(unsafe) {
+            return unsafe
+                .toString()
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>

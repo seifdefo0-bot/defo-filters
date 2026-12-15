@@ -136,6 +136,26 @@
         </div>
     </header>
 
+    <!-- شريط وضع تعديل أسعار ليستة عميل محددة بواسطة الإدارة -->
+    <div id="editingClientLinkBanner" class="hidden bg-amber-950 text-amber-100 border-b border-amber-600/80 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 py-3 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 text-xs sm:text-sm font-bold">
+                <span class="bg-amber-400 text-slate-950 px-3 py-1 rounded-xl font-black">
+                    تعديل ليستة عميل
+                </span>
+                <span id="editingClientLinkTitle">أنت الآن تعدّل أسعار هذا الرابط تحديداً. أي تغيير تحفظه يظهر للعميل في رابطه فوراً.</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="resetClientLinkCustomPrices()" class="bg-white/10 hover:bg-rose-500/30 text-rose-200 px-3 py-1.5 rounded-xl text-xs font-bold transition">
+                    إرجاع لأسعار القائمة العامة
+                </button>
+                <a id="exitClientLinkEditBtn" href="#" class="bg-white/15 hover:bg-white/25 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold transition">
+                    العودة للقائمة الرئيسية
+                </a>
+            </div>
+        </div>
+    </div>
+
     <!-- شريط وضع تحديد الأصناف المخصصة لعميل -->
     <div id="customSelectionBanner" class="hidden bg-violet-950 text-white border-b border-violet-700/80 shadow-md">
         <div class="max-w-7xl mx-auto px-4 py-3 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-3">
@@ -282,7 +302,7 @@
                     <i class="fa-solid fa-xmark text-xl"></i>
                 </button>
             </div>
-            <p class="text-xs text-slate-500">اكتب اسم العميل أو المحل عشان تفرّق الرابط ده عن باقي الروابط في "روابط العملاء"، وتقدر تضيف له خصم بعد الإرسال أو تمسحه في أي وقت.</p>
+            <p class="text-xs text-slate-500">اكتب اسم العميل أو المحل عشان تفرّق الرابط ده عن باقي الروابط في "روابط العملاء"، وتقدر تدخل على ليستته من جوا وتعدّل أسعارها في أي وقت أو تمسح الرابط.</p>
             <div>
                 <label class="block text-sm font-bold text-slate-700 mb-1">اسم العميل أو المحل <span class="text-rose-500">*</span></label>
                 <input type="text" id="shareClientNameInput" oninput="updateShareCustomerLink()" placeholder="مثال: أستاذ كريم - قطع غيار طنطا" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:border-emerald-600 focus:bg-white outline-none font-bold text-slate-800">
@@ -300,16 +320,16 @@
         </div>
     </div>
 
-    <!-- نافذة إدارة روابط العملاء وتعديل الخصم بعد الإرسال -->
+    <!-- نافذة إدارة روابط العملاء وتعديل الأسعار والخصم -->
     <div id="sharedLinksModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div>
                     <h3 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
                         <i class="fa-solid fa-link text-teal-600"></i>
-                        <span>روابط العملاء وتعديل الخصم بعد الإرسال</span>
+                        <span>روابط العملاء وتعديل الليستة والأسعار</span>
                     </h3>
-                    <p class="text-xs text-slate-500 mt-0.5">كل رابط يظهر باسم العميل الذي حددته عند المشاركة؛ يمكنك تعديل خصمه في أي وقت أو مسحه فوراً إذا لم يعد مناسباً.</p>
+                    <p class="text-xs text-slate-500 mt-0.5">اضغط على لينك <strong>"فتح الليستة وتعديل أسعارها"</strong> تحت اسم أي عميل للدخول على ليستته وتعديل الأسعار من جوا براحتك.</p>
                 </div>
                 <button onclick="closeModal('sharedLinksModal')" class="text-slate-400 hover:text-slate-600 p-1">
                     <i class="fa-solid fa-xmark text-xl"></i>
@@ -333,13 +353,13 @@
                     <i class="fa-solid fa-xmark text-xl"></i>
                 </button>
             </div>
-            <p class="text-xs text-slate-500">سيظهر للعميل فقط الأصناف التي اخترتها (<span id="customModalCount" class="font-extrabold text-violet-700">0</span> صنف) مع إمكانية إرسال طلبيته، ويمكنك إضافة أو تعديل خصمه في أي وقت من "روابط العملاء".</p>
+            <p class="text-xs text-slate-500">سيظهر للعميل فقط الأصناف التي اخترتها (<span id="customModalCount" class="font-extrabold text-violet-700">0</span> صنف)، ويمكنك الدخول على ليستته من "روابط العملاء" وتعديل أسعارها من جوا في أي وقت.</p>
             <div>
                 <label class="block text-sm font-bold text-slate-700 mb-1">اسم العميل أو المحل (لتمييز الرابط) <span class="text-rose-500">*</span></label>
                 <input type="text" id="customClientLabelInput" oninput="buildCustomSelectionLink()" placeholder="مثال: عميل ميتسوبيشي وهيونداي - المنصورة" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl outline-none font-semibold">
             </div>
             <div>
-                <label class="block text-sm font-bold text-slate-700 mb-1">نسبة خصم للرابط % (اختياري - يمكن تعديلها لاحقاً)</label>
+                <label class="block text-sm font-bold text-slate-700 mb-1">نسبة خصم للرابط % (اختياري)</label>
                 <input type="number" step="0.5" min="0" max="90" id="customDiscountInput" oninput="buildCustomSelectionLink()" value="0" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl outline-none font-extrabold text-center" dir="ltr">
             </div>
             <div>
@@ -450,7 +470,7 @@
                     <i class="fa-solid fa-xmark text-xl"></i>
                 </button>
             </div>
-            <p class="text-xs text-slate-500">يطبق الخصم على الليستة كلها في رابط هذا التاجر فقط ويمكنك تعديله لاحقاً من "روابط العملاء" دون تغيير الرابط.</p>
+            <p class="text-xs text-slate-500">يطبق الخصم على الليستة كلها في رابط هذا التاجر فقط ويمكنك أيضاً الدخول على ليستته من "روابط العملاء" وتعديل الأسعار من جوا.</p>
             <div>
                 <label class="block text-sm font-bold text-slate-700 mb-1">اسم التاجر (لتمييز الرابط) <span class="text-rose-500">*</span></label>
                 <input type="text" id="merchantNameInput" oninput="buildMerchantLink()" placeholder="مثال: الحاج محمود" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl outline-none font-semibold">
@@ -552,7 +572,7 @@
             </div>
 
             <form onsubmit="applyBulkPercentage(event)" class="space-y-4">
-                <p class="text-xs text-slate-500 bg-amber-50 p-3 rounded-xl border border-amber-200/60">
+                <p id="bulkModalHint" class="text-xs text-slate-500 bg-amber-50 p-3 rounded-xl border border-amber-200/60">
                     استخدم هذه الأداة لزيادة أو تخفيض الأسعار دفعة واحدة عند صدور تسعيرة جديدة. (مثال: اكتب <b>10</b> لزيادة 10%، أو <b>-5</b> لخصم 5%).
                 </p>
 
@@ -969,7 +989,8 @@
 
         const urlParams = new URLSearchParams(location.search);
         const linkIdFromUrl = (urlParams.get('lid') || '').trim();
-        const isViewerMode = urlParams.get('view') === '1' || Boolean(linkIdFromUrl);
+        const isAdminEditingLink = urlParams.get('edit_link') === '1' && Boolean(linkIdFromUrl);
+        const isViewerMode = !isAdminEditingLink && (urlParams.get('view') === '1' || Boolean(linkIdFromUrl));
         const urlRawDiscount = parseFloat(urlParams.get('discount') || '0');
         const urlDiscount = (!isNaN(urlRawDiscount) && urlRawDiscount > 0 && urlRawDiscount < 100) ? urlRawDiscount : 0;
         const urlMerchantName = (urlParams.get('merchant') || '').trim();
@@ -1011,6 +1032,39 @@
             return 'lnk_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
         }
 
+        function getClientListManageUrl(linkId) {
+            const url = new URL(location.href);
+            url.search = '';
+            url.searchParams.set('lid', linkId);
+            url.searchParams.set('edit_link', '1');
+            return url.toString();
+        }
+
+        function getClientShareUrl(record) {
+            if (record && record.url) return record.url;
+            const url = new URL(location.href);
+            url.search = '';
+            url.searchParams.set('view', '1');
+            if (record && record.id) url.searchParams.set('lid', record.id);
+            if (record && Array.isArray(record.itemIds) && record.itemIds.length > 0) {
+                url.searchParams.set('items', record.itemIds.join(','));
+            }
+            if (record && Number(record.discount) > 0) {
+                url.searchParams.set('discount', Number(record.discount));
+            }
+            if (record && record.label) {
+                url.searchParams.set('merchant', record.label);
+            }
+            return url.toString();
+        }
+
+        function getLinkCustomPricesMap() {
+            const map = activeLinkRecord && activeLinkRecord.customPrices && typeof activeLinkRecord.customPrices === 'object'
+                ? activeLinkRecord.customPrices
+                : {};
+            return map;
+        }
+
         function getEffectiveDiscount() {
             if (isLinkRevoked) return 0;
             if (activeLinkRecord && activeLinkRecord.discount !== undefined && activeLinkRecord.discount !== null) {
@@ -1027,6 +1081,21 @@
             return urlMerchantName;
         }
 
+        function getItemBasePriceForCurrentContext(item) {
+            if (!item) return 0;
+            const customMap = getLinkCustomPricesMap();
+            if (Object.prototype.hasOwnProperty.call(customMap, String(item.id))) {
+                const customVal = parseFloat(customMap[String(item.id)]);
+                if (!isNaN(customVal) && customVal >= 0) return customVal;
+            }
+            return Number(item.price) || 0;
+        }
+
+        function hasCustomPriceForItem(itemId) {
+            const customMap = getLinkCustomPricesMap();
+            return Object.prototype.hasOwnProperty.call(customMap, String(itemId));
+        }
+
         function applyRevokedLinkViewState() {
             const revoked = Boolean(linkIdFromUrl && isLinkRevoked);
             document.getElementById('revokedLinkNotice').classList.toggle('hidden', !revoked);
@@ -1041,7 +1110,26 @@
             }
         }
 
+        function updateClientLinkEditingBanner() {
+            const banner = document.getElementById('editingClientLinkBanner');
+            const show = isAdminEditingLink && Boolean(adminUser) && !isLinkRevoked;
+            banner.classList.toggle('hidden', !show);
+            if (show) {
+                const label = getEffectiveClientLabel() || linkIdFromUrl;
+                const customCount = Object.keys(getLinkCustomPricesMap()).length;
+                document.getElementById('editingClientLinkTitle').textContent =
+                    `تعديل ليستة العميل: (${label}) — أصناف مسعّرة خصيصاً لهذا الرابط: ${customCount}`;
+                const cleanHomeUrl = new URL(location.href);
+                cleanHomeUrl.search = '';
+                document.getElementById('exitClientLinkEditBtn').href = cleanHomeUrl.toString();
+            }
+        }
+
         function updateCustomerHeaderBanner() {
+            if (isAdminEditingLink) {
+                updateClientLinkEditingBanner();
+                return;
+            }
             if (!isViewerMode && urlDiscount === 0 && !isCustomSubsetLink && !linkIdFromUrl) return;
             if (linkIdFromUrl && isLinkRevoked) {
                 applyRevokedLinkViewState();
@@ -1079,6 +1167,7 @@
                 }
                 applyRevokedLinkViewState();
                 updateCustomerHeaderBanner();
+                renderCategoryTabs();
                 renderItems();
                 renderOrderBar();
             }, err => {
@@ -1104,12 +1193,21 @@
                             label: val.label || '',
                             revoked: Boolean(val.revoked),
                             itemIds: Array.isArray(val.itemIds) ? val.itemIds : [],
+                            customPrices: (val.customPrices && typeof val.customPrices === 'object') ? val.customPrices : {},
                             url: val.url || '',
                             createdAt: val.createdAt || '',
                             updatedAt: val.updatedAt || ''
                         }))
                         .filter(item => !item.revoked)
                         .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+                }
+                if (linkIdFromUrl && isAdminEditingLink) {
+                    const matched = sharedLinksData.find(x => x.id === linkIdFromUrl);
+                    if (matched) {
+                        activeLinkRecord = matched;
+                        updateClientLinkEditingBanner();
+                        renderItems();
+                    }
                 }
                 const badge = document.getElementById('sharedLinksCountBadge');
                 if (badge) badge.textContent = sharedLinksData.length;
@@ -1127,6 +1225,7 @@
                 discount: safeDiscount,
                 revoked: false,
                 itemIds: Array.isArray(itemIds) ? itemIds.map(String) : [],
+                customPrices: {},
                 url: fullUrl || '',
                 createdAt: new Date().toISOString(),
                 updatedAt: new Date().toISOString()
@@ -1135,6 +1234,7 @@
             const localMap = JSON.parse(localStorage.getItem('defo_local_shared_links') || '{}');
             if (localMap[linkId]) {
                 record.createdAt = localMap[linkId].createdAt || record.createdAt;
+                record.customPrices = localMap[linkId].customPrices || {};
             }
             localMap[linkId] = record;
             localStorage.setItem('defo_local_shared_links', JSON.stringify(localMap));
@@ -1155,13 +1255,86 @@
                 if (existing) {
                     record.createdAt = existing.createdAt || record.createdAt;
                     record.url = existing.url || record.url;
+                    record.customPrices = existing.customPrices || {};
                     if (!label && existing.label) record.label = existing.label;
                 }
                 await firebase.database().ref(`sharedLinks/${linkId}`).set(record);
             } catch (err) {
                 console.error(err);
-                showToast('تم إنشاء الرابط؛ تأكد من صلاحيات الكتابة في Firebase لتعديل الخصم لاحقاً', 'info');
+                showToast('تم إنشاء الرابط؛ تأكد من صلاحيات الكتابة في Firebase لحفظ التعديلات لاحقاً', 'info');
             }
+        }
+
+        async function saveCustomPriceForCurrentClientLink(itemId, newPrice) {
+            if (!isAdminEditingLink || !linkIdFromUrl || !isAdminLoggedIn()) return false;
+            const rounded = Math.max(0, Math.round(Number(newPrice) * 100) / 100);
+            const currentMap = { ...getLinkCustomPricesMap(), [String(itemId)]: rounded };
+            const nowIso = new Date().toISOString();
+
+            activeLinkRecord = {
+                ...(activeLinkRecord || { id: linkIdFromUrl, discount: 0, itemIds: [] }),
+                customPrices: currentMap,
+                updatedAt: nowIso
+            };
+
+            try {
+                if (firebaseReady) {
+                    await firebase.database().ref(`sharedLinks/${linkIdFromUrl}`).update({
+                        customPrices: currentMap,
+                        updatedAt: nowIso
+                    });
+                } else {
+                    const localMap = JSON.parse(localStorage.getItem('defo_local_shared_links') || '{}');
+                    if (localMap[linkIdFromUrl]) {
+                        localMap[linkIdFromUrl].customPrices = currentMap;
+                        localMap[linkIdFromUrl].updatedAt = nowIso;
+                        localStorage.setItem('defo_local_shared_links', JSON.stringify(localMap));
+                    }
+                }
+                updateClientLinkEditingBanner();
+                return true;
+            } catch (err) {
+                console.error(err);
+                showToast('تعذر حفظ السعر على ليستة العميل', 'error');
+                return false;
+            }
+        }
+
+        async function resetClientLinkCustomPrices() {
+            if (!isAdminEditingLink || !linkIdFromUrl || !isAdminLoggedIn()) return;
+            showConfirmModal(
+                'إرجاع أسعار ليستة العميل',
+                'سيتم إزالة الأسعار الخاصة بهذا الرابط والعودة لأسعار القائمة العامة. هل أنت متأكد؟',
+                async () => {
+                    const nowIso = new Date().toISOString();
+                    activeLinkRecord = {
+                        ...(activeLinkRecord || { id: linkIdFromUrl }),
+                        customPrices: {},
+                        updatedAt: nowIso
+                    };
+                    try {
+                        if (firebaseReady) {
+                            await firebase.database().ref(`sharedLinks/${linkIdFromUrl}`).update({
+                                customPrices: {},
+                                updatedAt: nowIso
+                            });
+                        } else {
+                            const localMap = JSON.parse(localStorage.getItem('defo_local_shared_links') || '{}');
+                            if (localMap[linkIdFromUrl]) {
+                                localMap[linkIdFromUrl].customPrices = {};
+                                localMap[linkIdFromUrl].updatedAt = nowIso;
+                                localStorage.setItem('defo_local_shared_links', JSON.stringify(localMap));
+                            }
+                        }
+                        updateClientLinkEditingBanner();
+                        renderItems();
+                        showToast('تم إرجاع ليستة العميل إلى أسعار القائمة العامة');
+                    } catch (err) {
+                        console.error(err);
+                        showToast('تعذر إرجاع الأسعار', 'error');
+                    }
+                }
+            );
         }
 
         async function saveLinkDiscountFromAdmin(linkId) {
@@ -1267,30 +1440,46 @@
 
             container.innerHTML = sharedLinksData.map(lnk => {
                 const isSubset = Array.isArray(lnk.itemIds) && lnk.itemIds.length > 0;
+                const customPricesCount = (lnk.customPrices && typeof lnk.customPrices === 'object')
+                    ? Object.keys(lnk.customPrices).length
+                    : 0;
                 const scopeBadge = isSubset
                     ? `<span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-800 border border-violet-200">${lnk.itemIds.length} صنف محدد</span>`
                     : `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200">القائمة كاملة</span>`;
+                const customPriceBadge = customPricesCount > 0
+                    ? `<span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">${customPricesCount} سعر معدل للعميل</span>`
+                    : '';
                 const clientTitleBadge = lnk.label
                     ? `<span class="text-xs font-black px-3 py-0.5 rounded-full bg-amber-100 text-amber-950 border border-amber-300"><i class="fa-solid fa-user ml-1"></i>${escapeHtml(lnk.label)}</span>`
                     : `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-200/80 text-slate-600">بدون اسم محدد</span>`;
                 const dt = lnk.updatedAt ? new Date(lnk.updatedAt).toLocaleString('ar-EG') : '';
-                const safeUrl = lnk.url || '';
+                const safeShareUrl = getClientShareUrl(lnk);
+                const manageListUrl = getClientListManageUrl(lnk.id);
 
                 return `
                     <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div class="flex items-center gap-2 flex-wrap">
-                                ${clientTitleBadge}
-                                ${scopeBadge}
-                                <span class="text-xs font-black px-2.5 py-0.5 rounded-full ${Number(lnk.discount) > 0 ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-slate-200 text-slate-700'}">
-                                    الخصم الحالي: ${Number(lnk.discount || 0)}%
-                                </span>
-                                ${dt ? `<span class="text-[11px] text-slate-400"><i class="fa-regular fa-clock ml-1"></i>${dt}</span>` : ''}
+                            <div class="space-y-1.5">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    ${clientTitleBadge}
+                                    ${scopeBadge}
+                                    ${customPriceBadge}
+                                    <span class="text-xs font-black px-2.5 py-0.5 rounded-full ${Number(lnk.discount) > 0 ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-slate-200 text-slate-700'}">
+                                        الخصم الحالي: ${Number(lnk.discount || 0)}%
+                                    </span>
+                                    ${dt ? `<span class="text-[11px] text-slate-400"><i class="fa-regular fa-clock ml-1"></i>${dt}</span>` : ''}
+                                </div>
+                                <div>
+                                    <a href="${escapeHtml(manageListUrl)}" class="inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-3 py-1 rounded-xl transition">
+                                        <i class="fa-solid fa-pen-to-square"></i>
+                                        <span>فتح ليستة العميل وتعديل أسعارها</span>
+                                    </a>
+                                </div>
                             </div>
                             <div class="flex items-center gap-1.5">
-                                <button type="button" onclick="copyLinkString('${escapeHtml(safeUrl)}')" class="bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1 transition">
+                                <button type="button" onclick="copyLinkString('${escapeHtml(safeShareUrl)}')" class="bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1 transition">
                                     <i class="fa-regular fa-copy"></i>
-                                    <span>نسخ الرابط</span>
+                                    <span>نسخ رابط العميل</span>
                                 </button>
                                 <button type="button" onclick="deleteSharedLink('${lnk.id}')" class="bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 px-3 py-1.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-1 transition" title="مسح الرابط">
                                     <i class="fa-solid fa-trash-can"></i>
@@ -1316,7 +1505,7 @@
                         </div>
 
                         <div class="text-[11px] text-slate-500 bg-white border border-slate-200/80 rounded-xl px-3 py-1.5 truncate" dir="ltr">
-                            ${escapeHtml(safeUrl)}
+                            ${escapeHtml(safeShareUrl)}
                         </div>
                     </div>
                 `;
@@ -1371,8 +1560,12 @@
 
         function getActiveCatalog() {
             if (linkIdFromUrl && isLinkRevoked) return [];
-            if (!isCustomSubsetLink) return filtersData;
-            return filtersData.filter(item => allowedItemIds.has(String(item.id)));
+            const linkSubsetIds = (activeLinkRecord && Array.isArray(activeLinkRecord.itemIds) && activeLinkRecord.itemIds.length > 0)
+                ? new Set(activeLinkRecord.itemIds.map(String))
+                : null;
+            const effectiveSubset = linkSubsetIds || (isCustomSubsetLink ? allowedItemIds : null);
+            if (!effectiveSubset) return filtersData;
+            return filtersData.filter(item => effectiveSubset.has(String(item.id)));
         }
 
         function toggleCustomSelectionMode() {
@@ -1483,7 +1676,7 @@
             const input = document.getElementById('generatedCustomLink');
             if (!input.value) return;
             buildCustomSelectionLink();
-            navigator.clipboard?.writeText(input.value).then(() => showToast('تم نسخ الرابط وحفظه باسم العميل لتعديل خصمه في أي وقت'));
+            navigator.clipboard?.writeText(input.value).then(() => showToast('تم نسخ الرابط وحفظه باسم العميل لتعديل أسعاره من جوا في أي وقت'));
         }
 
         function deleteOrder(orderId) {
@@ -1518,19 +1711,22 @@
 
         function canCustomerOrder() {
             if (linkIdFromUrl && isLinkRevoked) return false;
+            if (isAdminEditingLink && adminUser) return false;
             if (isViewerMode || urlDiscount > 0 || isCustomSubsetLink || linkIdFromUrl) return true;
             return !adminUser;
         }
 
         function isAdminLoggedIn() {
-            return !!adminUser && !isViewerMode && urlDiscount === 0 && !isCustomSubsetLink && !linkIdFromUrl;
+            return !!adminUser && !isViewerMode && urlDiscount === 0 && (!isCustomSubsetLink || isAdminEditingLink);
         }
 
-        function getDisplayedPrice(basePrice) {
-            const num = Number(basePrice) || 0;
+        function getDisplayedPrice(itemOrBasePrice) {
+            const base = (typeof itemOrBasePrice === 'object' && itemOrBasePrice !== null)
+                ? getItemBasePriceForCurrentContext(itemOrBasePrice)
+                : (Number(itemOrBasePrice) || 0);
             const disc = getEffectiveDiscount();
-            if (!disc) return num;
-            const discounted = num * (1 - disc / 100);
+            if (!disc) return base;
+            const discounted = base * (1 - disc / 100);
             return Math.max(0, Math.round(discounted * 100) / 100);
         }
 
@@ -1562,7 +1758,7 @@
                 firebaseReady = true;
                 listenToActiveLinkDiscount();
                 firebase.auth().onAuthStateChanged(async user => {
-                    adminUser = (isViewerMode || urlDiscount > 0 || isCustomSubsetLink || linkIdFromUrl) ? null : user;
+                    adminUser = (isViewerMode || urlDiscount > 0) ? null : user;
                     if (adminUser) {
                         orderCart = {};
                     } else {
@@ -1578,6 +1774,7 @@
                         closeModal('shareCustomerModal');
                     }
                     updateAdminControls();
+                    updateClientLinkEditingBanner();
                     renderOrderBar();
                     if (isAdminLoggedIn()) {
                         const firstSnapshot = await firebase.database().ref('filters').once('value');
@@ -1685,7 +1882,7 @@
             for (const [idStr, qty] of Object.entries(orderCart)) {
                 const item = catalog.find(f => String(f.id) === String(idStr));
                 if (!item || qty <= 0) continue;
-                const unitPrice = getDisplayedPrice(item.price);
+                const unitPrice = getDisplayedPrice(item);
                 const subtotal = Math.round(unitPrice * qty * 100) / 100;
                 totalQty += qty;
                 totalAmount += subtotal;
@@ -2015,11 +2212,11 @@
             const input = document.getElementById('generatedMerchantLink');
             if (!input.value) return;
             buildMerchantLink();
-            navigator.clipboard?.writeText(input.value).then(() => showToast('تم نسخ الرابط وحفظه باسم التاجر لتعديل خصمه في أي وقت'));
+            navigator.clipboard?.writeText(input.value).then(() => showToast('تم نسخ الرابط وحفظه باسم التاجر لتعديل أسعاره من جوا في أي وقت'));
         }
 
         function updateAdminControls() {
-            const hideAdminBar = isViewerMode || urlDiscount > 0 || isCustomSubsetLink || Boolean(linkIdFromUrl);
+            const hideAdminBar = !isAdminEditingLink && (isViewerMode || urlDiscount > 0 || isCustomSubsetLink);
             const loggedIn = !!adminUser && !hideAdminBar;
             document.getElementById('adminToolbar').classList.toggle('hidden', hideAdminBar);
             document.getElementById('adminLoginBtn').classList.toggle('hidden', loggedIn || hideAdminBar);
@@ -2097,7 +2294,7 @@
             navigator.clipboard?.writeText(link).then(() => {
                 showToast(
                     clientLabel
-                        ? `تم نسخ رابط (${clientLabel}) وحفظه لإضافة خصم له أو مسحه لاحقاً`
+                        ? `تم نسخ رابط (${clientLabel}) وحفظه لتعديل أسعاره من جوا أو مسحه لاحقاً`
                         : 'تم نسخ الرابط وحفظه في روابط العملاء'
                 );
             }).catch(() => prompt('انسخ الرابط:', link));
@@ -2206,27 +2403,33 @@
             emptyState.classList.add('hidden');
 
             const allowOrder = canCustomerOrder();
-            const showCustomCheckbox = isAdminLoggedIn() && customSelectionMode;
+            const showCustomCheckbox = isAdminLoggedIn() && customSelectionMode && !isAdminEditingLink;
             const activeDisc = getEffectiveDiscount();
 
             grid.innerHTML = filtered.map(item => {
                 const canEdit = isAdminLoggedIn() && !customSelectionMode;
                 const isEditingPrice = canEdit && editingInlineId === item.id;
                 const badgeColor = getCategoryBadgeStyle(item.category);
-                const finalPrice = getDisplayedPrice(item.price);
+                const baseForContext = getItemBasePriceForCurrentContext(item);
+                const finalPrice = getDisplayedPrice(item);
+                const isCustomPriced = isAdminEditingLink && hasCustomPriceForItem(item.id);
                 const qtyInCart = allowOrder ? (orderCart[item.id] || 0) : 0;
                 const isCustomChecked = showCustomCheckbox && selectedCustomIds.has(String(item.id));
                 const available = isItemAvailable(item);
 
                 const cardBorderClass = isCustomChecked
                     ? 'border-violet-500 ring-2 ring-violet-500/25 bg-violet-50/20'
-                    : (qtyInCart > 0 ? 'border-emerald-400 ring-2 ring-emerald-500/20' : 'border-slate-200/90');
+                    : (isCustomPriced ? 'border-amber-400 ring-2 ring-amber-400/20' : (qtyInCart > 0 ? 'border-emerald-400 ring-2 ring-emerald-500/20' : 'border-slate-200/90'));
 
                 const statusBadgeHtml = available
                     ? `<span class="inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>متوفر</span>`
                     : `<span class="inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-200"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>غير متوفر حالياً</span>`;
 
-                const adminAvailControlsHtml = canEdit ? `
+                const customPriceTagHtml = isCustomPriced
+                    ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">سعر مخصص للعميل</span>`
+                    : '';
+
+                const adminAvailControlsHtml = (canEdit && !isAdminEditingLink) ? `
                     <div class="flex items-center gap-1.5 pt-1">
                         <button type="button" onclick="setItemAvailability(${item.id}, true)" class="flex-1 py-1 px-2 rounded-lg text-[11px] font-extrabold border transition flex items-center justify-center gap-1 ${available ? 'bg-emerald-600 text-white border-emerald-600 shadow-2xs' : 'bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50'}">
                             <i class="fa-solid fa-check text-[10px]"></i>
@@ -2259,12 +2462,13 @@
                                     <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg ${badgeColor}">
                                         ${getShortCategoryName(item.category)}
                                     </span>
-                                    ${canEdit ? `<button onclick="openEditModal(${item.id})" class="text-slate-400 hover:text-blue-600 p-1.5 rounded-lg hover:bg-blue-50 transition" title="تعديل بيانات الصنف"><i class="fa-solid fa-sliders text-sm"></i></button>` : ''}
+                                    ${(canEdit && !isAdminEditingLink) ? `<button onclick="openEditModal(${item.id})" class="text-slate-400 hover:text-blue-600 p-1.5 rounded-lg hover:bg-blue-50 transition" title="تعديل بيانات الصنف"><i class="fa-solid fa-sliders text-sm"></i></button>` : ''}
                                 </div>
                             </div>
 
-                            <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center justify-between gap-2 flex-wrap">
                                 ${statusBadgeHtml}
+                                ${customPriceTagHtml}
                             </div>
                             ${adminAvailControlsHtml}
                         </div>
@@ -2284,7 +2488,7 @@
                                         type="number"
                                         step="0.01"
                                         id="inline-price-${item.id}"
-                                        value="${item.price}"
+                                        value="${baseForContext}"
                                         onkeydown="handleInlineKey(event, ${item.id})"
                                         class="w-full px-3 py-1.5 bg-blue-50 border-2 border-blue-600 rounded-xl font-extrabold text-lg text-blue-900 outline-none text-left"
                                         dir="ltr"
@@ -2303,7 +2507,7 @@
                                         ${finalPrice.toFixed(2)}
                                     </span>
                                     <span class="text-xs font-bold text-slate-500">ج.م</span>
-                                    ${activeDisc > 0 ? `<span class="text-[11px] text-slate-400 line-through mr-1" dir="ltr">${Number(item.price).toFixed(2)}</span>` : ''}
+                                    ${activeDisc > 0 ? `<span class="text-[11px] text-slate-400 line-through mr-1" dir="ltr">${baseForContext.toFixed(2)}</span>` : ''}
                                 </div>
 
                                 <div class="flex items-center gap-1.5">
@@ -2379,13 +2583,24 @@
             }
         }
 
-        function saveInlinePrice(id) {
+        async function saveInlinePrice(id) {
             const input = document.getElementById(`inline-price-${id}`);
             if (!input) return;
 
             const newPrice = parseFloat(input.value);
             if (isNaN(newPrice) || newPrice < 0) {
                 showToast('يرجى إدخال سعر صحيح', 'error');
+                return;
+            }
+
+            if (isAdminEditingLink && linkIdFromUrl) {
+                const targetItem = filtersData.find(item => item.id === id);
+                const saved = await saveCustomPriceForCurrentClientLink(id, newPrice);
+                if (saved) {
+                    editingInlineId = null;
+                    renderItems();
+                    showToast(`تم حفظ سعر (${targetItem ? targetItem.code : id}) على ليستة العميل إلى ${newPrice.toFixed(2)} ج.م`);
+                }
                 return;
             }
 
@@ -2497,10 +2712,17 @@
 
         function openBulkModal() {
             document.getElementById('bulkPercent').value = '';
+            const hintEl = document.getElementById('bulkModalHint');
+            if (isAdminEditingLink && linkIdFromUrl) {
+                const label = getEffectiveClientLabel() || linkIdFromUrl;
+                hintEl.innerHTML = `سيتم تطبيق هذه النسبة على <strong>ليستة العميل (${escapeHtml(label)})</strong> فقط وحفظها لرابطه دون التأثير على القائمة العامة.`;
+            } else {
+                hintEl.innerHTML = `استخدم هذه الأداة لزيادة أو تخفيض الأسعار دفعة واحدة عند صدور تسعيرة جديدة. (مثال: اكتب <b>10</b> لزيادة 10%، أو <b>-5</b> لخصم 5%).`;
+            }
             openModal('bulkModal');
         }
 
-        function applyBulkPercentage(event) {
+        async function applyBulkPercentage(event) {
             event.preventDefault();
             if (!isAdminLoggedIn()) return;
             const targetCat = document.getElementById('bulkCategory').value;
@@ -2514,6 +2736,50 @@
 
             const multiplier = 1 + (percent / 100);
             let updatedCount = 0;
+
+            if (isAdminEditingLink && linkIdFromUrl) {
+                const catalog = getActiveCatalog();
+                const currentMap = { ...getLinkCustomPricesMap() };
+                catalog.forEach(item => {
+                    if (targetCat === 'ALL' || item.category === targetCat) {
+                        const baseVal = getItemBasePriceForCurrentContext(item);
+                        let newPrice = baseVal * multiplier;
+                        newPrice = shouldRound ? (Math.round(newPrice * 2) / 2) : (Math.round(newPrice * 100) / 100);
+                        currentMap[String(item.id)] = Math.max(0, newPrice);
+                        updatedCount++;
+                    }
+                });
+                const nowIso = new Date().toISOString();
+                activeLinkRecord = {
+                    ...(activeLinkRecord || { id: linkIdFromUrl }),
+                    customPrices: currentMap,
+                    updatedAt: nowIso
+                };
+                try {
+                    if (firebaseReady) {
+                        await firebase.database().ref(`sharedLinks/${linkIdFromUrl}`).update({
+                            customPrices: currentMap,
+                            updatedAt: nowIso
+                        });
+                    } else {
+                        const localMap = JSON.parse(localStorage.getItem('defo_local_shared_links') || '{}');
+                        if (localMap[linkIdFromUrl]) {
+                            localMap[linkIdFromUrl].customPrices = currentMap;
+                            localMap[linkIdFromUrl].updatedAt = nowIso;
+                            localStorage.setItem('defo_local_shared_links', JSON.stringify(localMap));
+                        }
+                    }
+                    updateClientLinkEditingBanner();
+                    renderItems();
+                    closeModal('bulkModal');
+                    const actionWord = percent > 0 ? `زيادة ${percent}%` : `خصم ${Math.abs(percent)}%`;
+                    showToast(`تم تطبيق ${actionWord} على ${updatedCount} صنف في ليستة العميل`);
+                } catch (err) {
+                    console.error(err);
+                    showToast('تعذر حفظ النسبة على ليستة العميل', 'error');
+                }
+                return;
+            }
 
             filtersData = filtersData.map(item => {
                 if (targetCat === 'ALL' || item.category === targetCat) {

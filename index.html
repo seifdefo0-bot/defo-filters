@@ -106,6 +106,16 @@
                         <span>رابط خصم لتاجر</span>
                     </button>
 
+                    <button onclick="toggleCustomSelectionMode()" id="customSelectionBtn" class="hidden flex-1 sm:flex-none bg-violet-500 hover:bg-violet-600 active:scale-95 transition text-white px-4 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-md">
+                        <i class="fa-solid fa-list-check"></i>
+                        <span>تحديد أصناف لعميل</span>
+                    </button>
+
+                    <button onclick="openSharedLinksModal()" id="sharedLinksBtn" class="hidden flex-1 sm:flex-none bg-teal-500 hover:bg-teal-600 active:scale-95 transition text-slate-950 px-4 py-2.5 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 shadow-md">
+                        <i class="fa-solid fa-link"></i>
+                        <span>روابط العملاء (<span id="sharedLinksCountBadge">0</span>)</span>
+                    </button>
+
                     <button onclick="openOrdersModal()" id="ordersBtn" class="hidden flex-1 sm:flex-none bg-cyan-500 hover:bg-cyan-600 active:scale-95 transition text-slate-950 px-4 py-2.5 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 shadow-md">
                         <i class="fa-solid fa-clipboard-list"></i>
                         <span>الطلبات (<span id="ordersCountBadge">0</span>)</span>
@@ -126,11 +136,47 @@
         </div>
     </header>
 
+    <!-- شريط وضع تحديد الأصناف المخصصة لعميل -->
+    <div id="customSelectionBanner" class="hidden bg-violet-950 text-white border-b border-violet-700/80 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 py-3 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 text-xs sm:text-sm font-bold">
+                <span class="bg-violet-500 text-white px-3 py-1 rounded-xl font-black">
+                    محدد: <span id="selectedCustomCount">0</span> صنف
+                </span>
+                <span class="text-violet-200">اختر الأصناف المطلوبة للعميل من القائمة أو بالبحث، ثم اضغط إنشاء الرابط.</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="selectAllVisibleCustom()" class="bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-xl text-xs font-bold transition">
+                    تحديد الظاهر
+                </button>
+                <button type="button" onclick="clearCustomSelection()" class="bg-white/10 hover:bg-rose-500/30 text-rose-200 px-3 py-1.5 rounded-xl text-xs font-bold transition">
+                    إلغاء التحديد
+                </button>
+                <button type="button" onclick="openCustomLinkModal()" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 px-4 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 shadow transition">
+                    <i class="fa-solid fa-link"></i>
+                    <span>إنشاء رابط للأصناف المختارة</span>
+                </button>
+                <button type="button" onclick="toggleCustomSelectionMode()" class="bg-white/10 hover:bg-white/20 text-white px-3 py-2 rounded-xl text-xs font-bold transition">
+                    إنهاء
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- المحتوى الرئيسي -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 sm:px-6 lg:px-8 space-y-6">
 
+        <!-- إشعار رابط ملغي / غير متاح للعميل -->
+        <div id="revokedLinkNotice" class="hidden bg-rose-50 border-2 border-rose-200 rounded-2xl p-8 text-center space-y-2 shadow-sm">
+            <div class="w-14 h-14 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto text-2xl">
+                <i class="fa-solid fa-link-slash"></i>
+            </div>
+            <h2 class="text-lg font-extrabold text-rose-900">هذا الرابط لم يعد متاحاً</h2>
+            <p class="text-sm text-rose-700">تم إيقاف أو مسح هذا الرابط من قِبل الإدارة. تواصل مع المسؤول للحصول على رابط محدث.</p>
+        </div>
+
         <!-- قسم البحث والتصفية -->
-        <section class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200/80 space-y-4">
+        <section id="filterSection" class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200/80 space-y-4">
             <!-- شريط البحث -->
             <div class="relative">
                 <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
@@ -161,7 +207,7 @@
         </section>
 
         <!-- شريط الإحصائيات والنتائج -->
-        <div class="flex items-center justify-between px-1">
+        <div id="resultsBar" class="flex items-center justify-between px-1">
             <div class="text-sm text-slate-600 font-semibold">
                 عرض <span id="resultsCount" class="text-blue-700 font-extrabold text-base">0</span> صنف
                 <span id="activeCategoryLabel" class="text-slate-400 font-normal"></span>
@@ -223,6 +269,91 @@
     </footer>
 
     <!-- ================= النوافذ المنبثقة (Modals) ================= -->
+
+    <!-- نافذة مشاركة رابط للعميل مع تحديد اسم العميل لتمييزه -->
+    <div id="shareCustomerModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-share-nodes text-emerald-600"></i>
+                    <span>مشاركة القائمة للعميل</span>
+                </h3>
+                <button onclick="closeModal('shareCustomerModal')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500">اكتب اسم العميل أو المحل عشان تفرّق الرابط ده عن باقي الروابط في "روابط العملاء"، وتقدر تضيف له خصم بعد الإرسال أو تمسحه في أي وقت.</p>
+            <div>
+                <label class="block text-sm font-bold text-slate-700 mb-1">اسم العميل أو المحل <span class="text-rose-500">*</span></label>
+                <input type="text" id="shareClientNameInput" oninput="updateShareCustomerLink()" placeholder="مثال: أستاذ كريم - قطع غيار طنطا" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:border-emerald-600 focus:bg-white outline-none font-bold text-slate-800">
+            </div>
+            <div>
+                <label class="block text-sm font-bold text-slate-700 mb-1">الرابط المخصص للعميل</label>
+                <div class="flex gap-2">
+                    <input type="text" id="generatedShareCustomerLink" readonly class="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-xl text-xs text-slate-700" dir="ltr">
+                    <button type="button" onclick="copyShareCustomerLink()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap">نسخ وحفظ</button>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeModal('shareCustomerModal')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة إدارة روابط العملاء وتعديل الخصم بعد الإرسال -->
+    <div id="sharedLinksModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                    <h3 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-link text-teal-600"></i>
+                        <span>روابط العملاء وتعديل الخصم بعد الإرسال</span>
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-0.5">كل رابط يظهر باسم العميل الذي حددته عند المشاركة؛ يمكنك تعديل خصمه في أي وقت أو مسحه فوراً إذا لم يعد مناسباً.</p>
+                </div>
+                <button onclick="closeModal('sharedLinksModal')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <div id="sharedLinksContainer" class="space-y-3">
+                <p class="text-sm text-slate-500 text-center py-6">لا توجد روابط مسجلة للعملاء حتى الآن.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة توليد رابط لأصناف محددة لعميل -->
+    <div id="customLinkModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-list-check text-violet-600"></i>
+                    <span>رابط أصناف مخصصة للعميل</span>
+                </h3>
+                <button onclick="closeModal('customLinkModal')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500">سيظهر للعميل فقط الأصناف التي اخترتها (<span id="customModalCount" class="font-extrabold text-violet-700">0</span> صنف) مع إمكانية إرسال طلبيته، ويمكنك إضافة أو تعديل خصمه في أي وقت من "روابط العملاء".</p>
+            <div>
+                <label class="block text-sm font-bold text-slate-700 mb-1">اسم العميل أو المحل (لتمييز الرابط) <span class="text-rose-500">*</span></label>
+                <input type="text" id="customClientLabelInput" oninput="buildCustomSelectionLink()" placeholder="مثال: عميل ميتسوبيشي وهيونداي - المنصورة" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl outline-none font-semibold">
+            </div>
+            <div>
+                <label class="block text-sm font-bold text-slate-700 mb-1">نسبة خصم للرابط % (اختياري - يمكن تعديلها لاحقاً)</label>
+                <input type="number" step="0.5" min="0" max="90" id="customDiscountInput" oninput="buildCustomSelectionLink()" value="0" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl outline-none font-extrabold text-center" dir="ltr">
+            </div>
+            <div>
+                <label class="block text-sm font-bold text-slate-700 mb-1">الرابط الجاهز للإرسال للعميل</label>
+                <div class="flex gap-2">
+                    <input type="text" id="generatedCustomLink" readonly class="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-xl text-xs text-slate-700" dir="ltr">
+                    <button type="button" onclick="copyGeneratedCustomLink()" class="bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap">نسخ وحفظ</button>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeModal('customLinkModal')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold">إغلاق</button>
+            </div>
+        </div>
+    </div>
 
     <!-- نافذة عمل وإرسال الطلبية للعميل -->
     <div id="orderModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
@@ -319,9 +450,9 @@
                     <i class="fa-solid fa-xmark text-xl"></i>
                 </button>
             </div>
-            <p class="text-xs text-slate-500">يطبق الخصم على الليستة كلها في رابط هذا التاجر فقط دون تعديل الأسعار لباقي العملاء.</p>
+            <p class="text-xs text-slate-500">يطبق الخصم على الليستة كلها في رابط هذا التاجر فقط ويمكنك تعديله لاحقاً من "روابط العملاء" دون تغيير الرابط.</p>
             <div>
-                <label class="block text-sm font-bold text-slate-700 mb-1">اسم التاجر (اختياري)</label>
+                <label class="block text-sm font-bold text-slate-700 mb-1">اسم التاجر (لتمييز الرابط) <span class="text-rose-500">*</span></label>
                 <input type="text" id="merchantNameInput" oninput="buildMerchantLink()" placeholder="مثال: الحاج محمود" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl outline-none font-semibold">
             </div>
             <div>
@@ -332,7 +463,7 @@
                 <label class="block text-sm font-bold text-slate-700 mb-1">الرابط الجاهز للتاجر</label>
                 <div class="flex gap-2">
                     <input type="text" id="generatedMerchantLink" readonly class="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-xl text-xs text-slate-700" dir="ltr">
-                    <button onclick="copyGeneratedMerchantLink()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap">نسخ</button>
+                    <button onclick="copyGeneratedMerchantLink()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap">نسخ وحفظ</button>
                 </div>
             </div>
             <div class="flex justify-end gap-2 pt-2">
@@ -379,6 +510,20 @@
                     <div>
                         <label class="block text-sm font-bold text-slate-700 mb-1">السعر (ج.م) <span class="text-rose-500">*</span></label>
                         <input type="number" step="0.01" id="itemPrice" required placeholder="0.00" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:border-blue-600 focus:bg-white outline-none font-extrabold text-blue-700 text-lg text-left" dir="ltr">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">حالة التوفر للتاجر والعميل</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="cursor-pointer flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50/70 text-emerald-800 font-bold text-xs">
+                            <input type="radio" name="itemAvailabilityRadio" id="modalAvailTrue" value="true" checked class="accent-emerald-600">
+                            <span>متوفر</span>
+                        </label>
+                        <label class="cursor-pointer flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-rose-200 bg-rose-50/70 text-rose-800 font-bold text-xs">
+                            <input type="radio" name="itemAvailabilityRadio" id="modalAvailFalse" value="false" class="accent-rose-600">
+                            <span>غير متوفر حالياً</span>
+                        </label>
                     </div>
                 </div>
 
@@ -823,11 +968,21 @@
         };
 
         const urlParams = new URLSearchParams(location.search);
-        const isViewerMode = urlParams.get('view') === '1';
-        const rawDiscount = parseFloat(urlParams.get('discount') || '0');
-        const merchantDiscount = (!isNaN(rawDiscount) && rawDiscount > 0 && rawDiscount < 100) ? rawDiscount : 0;
-        const merchantName = (urlParams.get('merchant') || '').trim();
+        const linkIdFromUrl = (urlParams.get('lid') || '').trim();
+        const isViewerMode = urlParams.get('view') === '1' || Boolean(linkIdFromUrl);
+        const urlRawDiscount = parseFloat(urlParams.get('discount') || '0');
+        const urlDiscount = (!isNaN(urlRawDiscount) && urlRawDiscount > 0 && urlRawDiscount < 100) ? urlRawDiscount : 0;
+        const urlMerchantName = (urlParams.get('merchant') || '').trim();
+        const rawAllowedIds = (urlParams.get('items') || '')
+            .split(',')
+            .map(s => s.trim())
+            .filter(Boolean);
+        const allowedItemIds = new Set(rawAllowedIds);
+        const isCustomSubsetLink = allowedItemIds.size > 0;
 
+        let activeLinkRecord = null;
+        let isLinkRevoked = false;
+        let sharedLinksData = [];
         let firebaseReady = false;
         let adminUser = null;
         let filtersData = [];
@@ -837,6 +992,9 @@
         let searchQuery = '';
         let editingInlineId = null;
         let activePhoneMenuOrderId = null;
+        let customSelectionMode = false;
+        let selectedCustomIds = new Set();
+        let pendingShareCustomerLinkId = null;
 
         const CATEGORIES = [
             { id: 'الكل', label: 'الكل', icon: 'fa-layer-group' },
@@ -848,6 +1006,343 @@
         ];
 
         const ORDER_STATUSES = ['جديد', 'تم التجهيز', 'تم التسليم'];
+
+        function generateLinkId() {
+            return 'lnk_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+        }
+
+        function getEffectiveDiscount() {
+            if (isLinkRevoked) return 0;
+            if (activeLinkRecord && activeLinkRecord.discount !== undefined && activeLinkRecord.discount !== null) {
+                const d = parseFloat(activeLinkRecord.discount);
+                if (!isNaN(d) && d >= 0 && d < 100) return d;
+            }
+            return urlDiscount;
+        }
+
+        function getEffectiveClientLabel() {
+            if (activeLinkRecord && typeof activeLinkRecord.label === 'string' && activeLinkRecord.label.trim()) {
+                return activeLinkRecord.label.trim();
+            }
+            return urlMerchantName;
+        }
+
+        function applyRevokedLinkViewState() {
+            const revoked = Boolean(linkIdFromUrl && isLinkRevoked);
+            document.getElementById('revokedLinkNotice').classList.toggle('hidden', !revoked);
+            document.getElementById('filterSection').classList.toggle('hidden', revoked);
+            document.getElementById('resultsBar').classList.toggle('hidden', revoked);
+            document.getElementById('itemsGrid').classList.toggle('hidden', revoked);
+            document.getElementById('emptyState').classList.toggle('hidden', true);
+            if (revoked) {
+                document.getElementById('orderFloatingBar').classList.add('hidden');
+                document.getElementById('headerSubtitle').textContent = 'الرابط غير متاح';
+                document.getElementById('syncStatus').textContent = 'تم إيقاف هذا الرابط من قِبل الإدارة';
+            }
+        }
+
+        function updateCustomerHeaderBanner() {
+            if (!isViewerMode && urlDiscount === 0 && !isCustomSubsetLink && !linkIdFromUrl) return;
+            if (linkIdFromUrl && isLinkRevoked) {
+                applyRevokedLinkViewState();
+                return;
+            }
+            const parts = [];
+            if (isCustomSubsetLink) parts.push(`قائمة أصناف محددة (${allowedItemIds.size} صنف)`);
+            const label = getEffectiveClientLabel();
+            const disc = getEffectiveDiscount();
+            if (label) parts.push(label);
+            if (disc > 0) parts.push(`خصم ${disc}%`);
+
+            if (parts.length > 0) {
+                const labelText = parts.join(' • ');
+                document.getElementById('headerSubtitle').textContent = labelText;
+                const badge = document.getElementById('merchantBadge');
+                badge.textContent = labelText;
+                badge.classList.remove('hidden');
+            } else {
+                document.getElementById('headerSubtitle').textContent = 'قائمة أسعار للعرض والطلب';
+                document.getElementById('merchantBadge').classList.add('hidden');
+            }
+        }
+
+        function listenToActiveLinkDiscount() {
+            if (!firebaseReady || !linkIdFromUrl) return;
+            firebase.database().ref(`sharedLinks/${linkIdFromUrl}`).on('value', snapshot => {
+                const val = snapshot.val();
+                if (!val || val.revoked === true) {
+                    activeLinkRecord = null;
+                    isLinkRevoked = true;
+                } else {
+                    activeLinkRecord = { id: linkIdFromUrl, ...val };
+                    isLinkRevoked = false;
+                }
+                applyRevokedLinkViewState();
+                updateCustomerHeaderBanner();
+                renderItems();
+                renderOrderBar();
+            }, err => {
+                console.error(err);
+            });
+        }
+
+        function listenToSharedLinks() {
+            if (!firebaseReady || !isAdminLoggedIn()) return;
+            firebase.database().ref('sharedLinks').on('value', snapshot => {
+                if (!isAdminLoggedIn()) {
+                    sharedLinksData = [];
+                    return;
+                }
+                const raw = snapshot.val();
+                if (!raw) {
+                    sharedLinksData = [];
+                } else {
+                    sharedLinksData = Object.entries(raw)
+                        .map(([key, val]) => ({
+                            id: key,
+                            discount: Number(val.discount) || 0,
+                            label: val.label || '',
+                            revoked: Boolean(val.revoked),
+                            itemIds: Array.isArray(val.itemIds) ? val.itemIds : [],
+                            url: val.url || '',
+                            createdAt: val.createdAt || '',
+                            updatedAt: val.updatedAt || ''
+                        }))
+                        .filter(item => !item.revoked)
+                        .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+                }
+                const badge = document.getElementById('sharedLinksCountBadge');
+                if (badge) badge.textContent = sharedLinksData.length;
+                renderSharedLinksList();
+            });
+        }
+
+        async function registerOrUpdateSharedLink({ linkId, label, discount, itemIds, fullUrl }) {
+            const safeDiscount = (!isNaN(parseFloat(discount)) && parseFloat(discount) >= 0 && parseFloat(discount) < 100)
+                ? Math.round(parseFloat(discount) * 100) / 100
+                : 0;
+            const record = {
+                id: linkId,
+                label: (label || '').trim(),
+                discount: safeDiscount,
+                revoked: false,
+                itemIds: Array.isArray(itemIds) ? itemIds.map(String) : [],
+                url: fullUrl || '',
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+            };
+
+            const localMap = JSON.parse(localStorage.getItem('defo_local_shared_links') || '{}');
+            if (localMap[linkId]) {
+                record.createdAt = localMap[linkId].createdAt || record.createdAt;
+            }
+            localMap[linkId] = record;
+            localStorage.setItem('defo_local_shared_links', JSON.stringify(localMap));
+
+            if (!firebaseReady) {
+                sharedLinksData = Object.values(localMap)
+                    .filter(item => !item.revoked)
+                    .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+                const badge = document.getElementById('sharedLinksCountBadge');
+                if (badge) badge.textContent = sharedLinksData.length;
+                renderSharedLinksList();
+                return;
+            }
+
+            try {
+                const snap = await firebase.database().ref(`sharedLinks/${linkId}`).once('value');
+                const existing = snap.val();
+                if (existing) {
+                    record.createdAt = existing.createdAt || record.createdAt;
+                    record.url = existing.url || record.url;
+                    if (!label && existing.label) record.label = existing.label;
+                }
+                await firebase.database().ref(`sharedLinks/${linkId}`).set(record);
+            } catch (err) {
+                console.error(err);
+                showToast('تم إنشاء الرابط؛ تأكد من صلاحيات الكتابة في Firebase لتعديل الخصم لاحقاً', 'info');
+            }
+        }
+
+        async function saveLinkDiscountFromAdmin(linkId) {
+            if (!isAdminLoggedIn() || !linkId) return;
+            const discountInput = document.getElementById(`link-disc-${linkId}`);
+            const labelInput = document.getElementById(`link-label-${linkId}`);
+            if (!discountInput) return;
+
+            const discVal = parseFloat(discountInput.value);
+            if (isNaN(discVal) || discVal < 0 || discVal >= 100) {
+                showToast('أدخل نسبة خصم صحيحة بين 0 وأقل من 100', 'error');
+                return;
+            }
+
+            const roundedDisc = Math.round(discVal * 100) / 100;
+            const newLabel = labelInput ? labelInput.value.trim() : '';
+            const nowIso = new Date().toISOString();
+
+            try {
+                if (firebaseReady) {
+                    const updates = {
+                        discount: roundedDisc,
+                        revoked: false,
+                        updatedAt: nowIso
+                    };
+                    if (labelInput) updates.label = newLabel;
+                    await firebase.database().ref(`sharedLinks/${linkId}`).update(updates);
+                } else {
+                    const localMap = JSON.parse(localStorage.getItem('defo_local_shared_links') || '{}');
+                    if (localMap[linkId]) {
+                        localMap[linkId].discount = roundedDisc;
+                        localMap[linkId].label = newLabel;
+                        localMap[linkId].revoked = false;
+                        localMap[linkId].updatedAt = nowIso;
+                        localStorage.setItem('defo_local_shared_links', JSON.stringify(localMap));
+                    }
+                    sharedLinksData = sharedLinksData.map(item =>
+                        item.id === linkId ? { ...item, discount: roundedDisc, label: newLabel, revoked: false, updatedAt: nowIso } : item
+                    );
+                    renderSharedLinksList();
+                }
+                showToast(`تم حفظ خصم (${roundedDisc}%) على نفس الرابط؛ سيظهر للعميل فوراً`);
+            } catch (err) {
+                console.error(err);
+                showToast('تعذر حفظ الخصم، راجع اتصال Firebase', 'error');
+            }
+        }
+
+        async function deleteSharedLink(linkId) {
+            if (!isAdminLoggedIn() || !linkId) return;
+            const target = sharedLinksData.find(l => l.id === linkId);
+            const clientDesc = target && target.label ? `الخاص بـ "${target.label}"` : 'هذا الرابط';
+            showConfirmModal(
+                'مسح الرابط',
+                `هل أنت متأكد من مسح ${clientDesc}؟ سيتم إزالته من القائمة وإيقاف عمله عند العميل.`,
+                async () => {
+                    try {
+                        if (firebaseReady) {
+                            await firebase.database().ref(`sharedLinks/${linkId}`).update({
+                                revoked: true,
+                                updatedAt: new Date().toISOString()
+                            });
+                        } else {
+                            const localMap = JSON.parse(localStorage.getItem('defo_local_shared_links') || '{}');
+                            delete localMap[linkId];
+                            localStorage.setItem('defo_local_shared_links', JSON.stringify(localMap));
+                            sharedLinksData = sharedLinksData.filter(l => l.id !== linkId);
+                            const badge = document.getElementById('sharedLinksCountBadge');
+                            if (badge) badge.textContent = sharedLinksData.length;
+                            renderSharedLinksList();
+                        }
+                        showToast('تم مسح الرابط وإيقافه', 'info');
+                    } catch (err) {
+                        console.error(err);
+                        showToast('تعذر مسح الرابط', 'error');
+                    }
+                }
+            );
+        }
+
+        function openSharedLinksModal() {
+            if (!isAdminLoggedIn()) return;
+            renderSharedLinksList();
+            openModal('sharedLinksModal');
+        }
+
+        function copyLinkString(urlText) {
+            if (!urlText) return;
+            navigator.clipboard?.writeText(urlText).then(() => showToast('تم نسخ الرابط'));
+        }
+
+        function renderSharedLinksList() {
+            const container = document.getElementById('sharedLinksContainer');
+            if (!container) return;
+            if (!isAdminLoggedIn()) {
+                container.innerHTML = '';
+                return;
+            }
+            if (!sharedLinksData || sharedLinksData.length === 0) {
+                container.innerHTML = '<p class="text-sm text-slate-500 text-center py-6">لا توجد روابط مسجلة للعملاء حتى الآن. أنشئ رابطاً من "مشاركة للعميل" أو "تحديد أصناف لعميل" أو "رابط خصم لتاجر".</p>';
+                return;
+            }
+
+            container.innerHTML = sharedLinksData.map(lnk => {
+                const isSubset = Array.isArray(lnk.itemIds) && lnk.itemIds.length > 0;
+                const scopeBadge = isSubset
+                    ? `<span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-800 border border-violet-200">${lnk.itemIds.length} صنف محدد</span>`
+                    : `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200">القائمة كاملة</span>`;
+                const clientTitleBadge = lnk.label
+                    ? `<span class="text-xs font-black px-3 py-0.5 rounded-full bg-amber-100 text-amber-950 border border-amber-300"><i class="fa-solid fa-user ml-1"></i>${escapeHtml(lnk.label)}</span>`
+                    : `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-200/80 text-slate-600">بدون اسم محدد</span>`;
+                const dt = lnk.updatedAt ? new Date(lnk.updatedAt).toLocaleString('ar-EG') : '';
+                const safeUrl = lnk.url || '';
+
+                return `
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                ${clientTitleBadge}
+                                ${scopeBadge}
+                                <span class="text-xs font-black px-2.5 py-0.5 rounded-full ${Number(lnk.discount) > 0 ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-slate-200 text-slate-700'}">
+                                    الخصم الحالي: ${Number(lnk.discount || 0)}%
+                                </span>
+                                ${dt ? `<span class="text-[11px] text-slate-400"><i class="fa-regular fa-clock ml-1"></i>${dt}</span>` : ''}
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="copyLinkString('${escapeHtml(safeUrl)}')" class="bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1 transition">
+                                    <i class="fa-regular fa-copy"></i>
+                                    <span>نسخ الرابط</span>
+                                </button>
+                                <button type="button" onclick="deleteSharedLink('${lnk.id}')" class="bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 px-3 py-1.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-1 transition" title="مسح الرابط">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                    <span>مسح</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
+                            <div class="sm:col-span-2">
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">اسم العميل / المحل (لتمييز الرابط)</label>
+                                <input type="text" id="link-label-${lnk.id}" value="${escapeHtml(lnk.label || '')}" placeholder="مثال: محمود - قطع غيار" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-800 outline-none focus:border-teal-600">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">خصم خاص بالرابط (%)</label>
+                                <div class="flex gap-1.5">
+                                    <input type="number" step="0.5" min="0" max="90" id="link-disc-${lnk.id}" value="${Number(lnk.discount || 0)}" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-black text-emerald-700 text-center outline-none focus:border-teal-600" dir="ltr">
+                                    <button type="button" onclick="saveLinkDiscountFromAdmin('${lnk.id}')" class="bg-teal-600 hover:bg-teal-700 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap shadow-2xs transition">
+                                        حفظ الخصم
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-[11px] text-slate-500 bg-white border border-slate-200/80 rounded-xl px-3 py-1.5 truncate" dir="ltr">
+                            ${escapeHtml(safeUrl)}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function isItemAvailable(item) {
+            return item && item.available !== false;
+        }
+
+        function setItemAvailability(id, isAvailable) {
+            if (!isAdminLoggedIn()) return;
+            const index = filtersData.findIndex(item => item.id === id);
+            if (index === -1) return;
+            const nextVal = Boolean(isAvailable);
+            if (filtersData[index].available === nextVal) return;
+            filtersData[index] = { ...filtersData[index], available: nextVal };
+            saveData();
+            renderItems();
+            showToast(
+                nextVal
+                    ? `تم تعيين (${filtersData[index].code}) كـ متوفر`
+                    : `تم تعيين (${filtersData[index].code}) كـ غير متوفر حالياً`,
+                nextVal ? 'success' : 'info'
+            );
+        }
 
         function getOrderStatusBadge(status) {
             if (status === 'تم التجهيز') return 'bg-amber-100 text-amber-800 border border-amber-200';
@@ -872,6 +1367,123 @@
         function togglePhoneMenu(orderId) {
             activePhoneMenuOrderId = activePhoneMenuOrderId === orderId ? null : orderId;
             renderOrdersHistory();
+        }
+
+        function getActiveCatalog() {
+            if (linkIdFromUrl && isLinkRevoked) return [];
+            if (!isCustomSubsetLink) return filtersData;
+            return filtersData.filter(item => allowedItemIds.has(String(item.id)));
+        }
+
+        function toggleCustomSelectionMode() {
+            if (!isAdminLoggedIn()) return;
+            customSelectionMode = !customSelectionMode;
+            editingInlineId = null;
+            document.getElementById('customSelectionBanner').classList.toggle('hidden', !customSelectionMode);
+            updateCustomSelectionCounter();
+            renderItems();
+        }
+
+        function toggleCustomItemId(itemId) {
+            if (!isAdminLoggedIn() || !customSelectionMode) return;
+            const key = String(itemId);
+            if (selectedCustomIds.has(key)) selectedCustomIds.delete(key);
+            else selectedCustomIds.add(key);
+            updateCustomSelectionCounter();
+            renderItems();
+        }
+
+        function getFilteredItemsList() {
+            const normalizedQuery = normalizeArabic(searchQuery);
+            const catalog = getActiveCatalog();
+            return catalog.filter(item => {
+                const matchCategory = currentCategory === 'الكل' || item.category === currentCategory;
+                if (!matchCategory) return false;
+                if (!normalizedQuery) return true;
+
+                const codeNorm = normalizeArabic(item.code);
+                const nameNorm = normalizeArabic(item.name);
+                const catNorm = normalizeArabic(item.category);
+
+                const codeNoSpace = codeNorm.replace(/\s+/g, '');
+                const queryNoSpace = normalizedQuery.replace(/\s+/g, '');
+
+                return codeNorm.includes(normalizedQuery) ||
+                       codeNoSpace.includes(queryNoSpace) ||
+                       nameNorm.includes(normalizedQuery) ||
+                       catNorm.includes(normalizedQuery);
+            });
+        }
+
+        function selectAllVisibleCustom() {
+            if (!isAdminLoggedIn() || !customSelectionMode) return;
+            const visible = getFilteredItemsList();
+            visible.forEach(item => selectedCustomIds.add(String(item.id)));
+            updateCustomSelectionCounter();
+            renderItems();
+            showToast(`تم تحديد ${visible.length} صنف ظاهر`);
+        }
+
+        function clearCustomSelection() {
+            selectedCustomIds.clear();
+            updateCustomSelectionCounter();
+            renderItems();
+            showToast('تم إلغاء تحديد الأصناف', 'info');
+        }
+
+        function updateCustomSelectionCounter() {
+            const count = selectedCustomIds.size;
+            const el = document.getElementById('selectedCustomCount');
+            if (el) el.textContent = count;
+            const modalCountEl = document.getElementById('customModalCount');
+            if (modalCountEl) modalCountEl.textContent = count;
+        }
+
+        let pendingCustomLinkId = null;
+
+        function openCustomLinkModal() {
+            if (!isAdminLoggedIn()) return;
+            if (selectedCustomIds.size === 0) {
+                showToast('اختر صنفاً واحداً على الأقل أولاً', 'error');
+                return;
+            }
+            pendingCustomLinkId = generateLinkId();
+            document.getElementById('customClientLabelInput').value = '';
+            document.getElementById('customDiscountInput').value = '0';
+            updateCustomSelectionCounter();
+            buildCustomSelectionLink();
+            openModal('customLinkModal');
+            setTimeout(() => document.getElementById('customClientLabelInput').focus(), 80);
+        }
+
+        function buildCustomSelectionLink() {
+            if (!pendingCustomLinkId) pendingCustomLinkId = generateLinkId();
+            const label = document.getElementById('customClientLabelInput').value.trim();
+            const disc = parseFloat(document.getElementById('customDiscountInput').value);
+            const safeDisc = (!isNaN(disc) && disc > 0 && disc < 100) ? disc : 0;
+            const url = new URL(location.href);
+            url.search = '';
+            url.searchParams.set('view', '1');
+            url.searchParams.set('lid', pendingCustomLinkId);
+            url.searchParams.set('items', Array.from(selectedCustomIds).join(','));
+            if (safeDisc > 0) url.searchParams.set('discount', safeDisc);
+            if (label) url.searchParams.set('merchant', label);
+            const finalUrl = url.toString();
+            document.getElementById('generatedCustomLink').value = finalUrl;
+            registerOrUpdateSharedLink({
+                linkId: pendingCustomLinkId,
+                label,
+                discount: safeDisc,
+                itemIds: Array.from(selectedCustomIds),
+                fullUrl: finalUrl
+            });
+        }
+
+        function copyGeneratedCustomLink() {
+            const input = document.getElementById('generatedCustomLink');
+            if (!input.value) return;
+            buildCustomSelectionLink();
+            navigator.clipboard?.writeText(input.value).then(() => showToast('تم نسخ الرابط وحفظه باسم العميل لتعديل خصمه في أي وقت'));
         }
 
         function deleteOrder(orderId) {
@@ -905,34 +1517,28 @@
         }
 
         function canCustomerOrder() {
-            if (isViewerMode || merchantDiscount > 0) return true;
+            if (linkIdFromUrl && isLinkRevoked) return false;
+            if (isViewerMode || urlDiscount > 0 || isCustomSubsetLink || linkIdFromUrl) return true;
             return !adminUser;
         }
 
         function isAdminLoggedIn() {
-            return !!adminUser && !isViewerMode && merchantDiscount === 0;
+            return !!adminUser && !isViewerMode && urlDiscount === 0 && !isCustomSubsetLink && !linkIdFromUrl;
         }
 
         function getDisplayedPrice(basePrice) {
             const num = Number(basePrice) || 0;
-            if (!merchantDiscount) return num;
-            const discounted = num * (1 - merchantDiscount / 100);
+            const disc = getEffectiveDiscount();
+            if (!disc) return num;
+            const discounted = num * (1 - disc / 100);
             return Math.max(0, Math.round(discounted * 100) / 100);
         }
 
         window.onload = function() {
             renderCategoryTabs();
-            if (isViewerMode || merchantDiscount > 0) {
+            if (isViewerMode || urlDiscount > 0 || isCustomSubsetLink || linkIdFromUrl) {
                 document.getElementById('adminToolbar').classList.add('hidden');
-                if (merchantDiscount > 0) {
-                    const labelText = merchantName ? `قائمة أسعار خاصة (${merchantName}) - خصم ${merchantDiscount}%` : `قائمة أسعار خاصة - خصم ${merchantDiscount}%`;
-                    document.getElementById('headerSubtitle').textContent = labelText;
-                    const badge = document.getElementById('merchantBadge');
-                    badge.textContent = labelText;
-                    badge.classList.remove('hidden');
-                } else {
-                    document.getElementById('headerSubtitle').textContent = 'قائمة أسعار للعرض والطلب';
-                }
+                updateCustomerHeaderBanner();
                 document.getElementById('syncStatus').textContent = 'يمكنك إضافة الأصناف وإرسال طلبيتك مباشرة';
             }
             loadData();
@@ -954,14 +1560,22 @@
             try {
                 if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
                 firebaseReady = true;
+                listenToActiveLinkDiscount();
                 firebase.auth().onAuthStateChanged(async user => {
-                    adminUser = (isViewerMode || merchantDiscount > 0) ? null : user;
+                    adminUser = (isViewerMode || urlDiscount > 0 || isCustomSubsetLink || linkIdFromUrl) ? null : user;
                     if (adminUser) {
                         orderCart = {};
                     } else {
                         ordersData = [];
+                        sharedLinksData = [];
                         activePhoneMenuOrderId = null;
+                        customSelectionMode = false;
+                        selectedCustomIds.clear();
+                        document.getElementById('customSelectionBanner').classList.add('hidden');
                         closeModal('ordersHistoryModal');
+                        closeModal('customLinkModal');
+                        closeModal('sharedLinksModal');
+                        closeModal('shareCustomerModal');
                     }
                     updateAdminControls();
                     renderOrderBar();
@@ -971,6 +1585,7 @@
                             await firebase.database().ref('filters').set(filtersData);
                         }
                         listenToOrders();
+                        listenToSharedLinks();
                     }
                 });
                 firebase.database().ref('filters').on('value', snapshot => {
@@ -980,7 +1595,9 @@
                         filtersData = normalizedCloud;
                         localStorage.setItem('filters_price_list_v3_oct2026', JSON.stringify(filtersData));
                         renderCategoryTabs(); renderItems(); renderOrderBar();
-                        document.getElementById('syncStatus').textContent = 'متصل - الأسعار متزامنة مباشرة';
+                        if (!(linkIdFromUrl && isLinkRevoked)) {
+                            document.getElementById('syncStatus').textContent = 'متصل - الأسعار متزامنة مباشرة';
+                        }
                     } else {
                         document.getElementById('syncStatus').textContent = 'بانتظار تحميل قائمة الأسعار لأول مرة من حساب الإدارة.';
                         if (isAdminLoggedIn()) firebase.database().ref('filters').set(filtersData);
@@ -1064,8 +1681,9 @@
             const list = [];
             let totalQty = 0;
             let totalAmount = 0;
+            const catalog = getActiveCatalog();
             for (const [idStr, qty] of Object.entries(orderCart)) {
-                const item = filtersData.find(f => String(f.id) === String(idStr));
+                const item = catalog.find(f => String(f.id) === String(idStr));
                 if (!item || qty <= 0) continue;
                 const unitPrice = getDisplayedPrice(item.price);
                 const subtotal = Math.round(unitPrice * qty * 100) / 100;
@@ -1138,14 +1756,18 @@
                 return;
             }
 
+            const effectiveDisc = getEffectiveDiscount();
+            const effectiveLabel = getEffectiveClientLabel();
+
             const orderPayload = {
                 customerName: name,
                 shopName: shop,
                 phone: phone,
                 notes: notes,
                 status: 'جديد',
-                discountPercent: merchantDiscount || 0,
-                merchantTag: merchantName || '',
+                linkId: linkIdFromUrl || '',
+                discountPercent: effectiveDisc || 0,
+                merchantTag: effectiveLabel || (isCustomSubsetLink ? `قائمة محددة (${allowedItemIds.size} صنف)` : ''),
                 totalQty: totalQty,
                 totalAmount: totalAmount,
                 createdAt: new Date().toISOString(),
@@ -1177,7 +1799,7 @@
                     `الاسم: ${name}\n` +
                     `المحل: ${shop}\n` +
                     `التليفون: ${phone}\n` +
-                    (merchantDiscount > 0 ? `خصم الرابط: ${merchantDiscount}%\n` : ``) +
+                    (effectiveDisc > 0 ? `خصم الرابط: ${effectiveDisc}%\n` : ``) +
                     `--------------------\n` +
                     list.map(({ item, qty, subtotal }) => `• [${item.code}] ${item.name} — عدد: ${qty} (${subtotal.toFixed(2)} ج.م)`).join('\n') +
                     `\n--------------------\n` +
@@ -1233,8 +1855,11 @@
                     `<option value="${st}" ${st === currentStatus ? 'selected' : ''}>${st}</option>`
                 ).join('');
 
-                const discountBadge = Number(ord.discountPercent) > 0
-                    ? `<span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200">خصم ${Number(ord.discountPercent)}%${ord.merchantTag ? ` - ${escapeHtml(ord.merchantTag)}` : ''}</span>`
+                const tagParts = [];
+                if (Number(ord.discountPercent) > 0) tagParts.push(`خصم ${Number(ord.discountPercent)}%`);
+                if (ord.merchantTag) tagParts.push(escapeHtml(ord.merchantTag));
+                const discountBadge = tagParts.length > 0
+                    ? `<span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200">${tagParts.join(' - ')}</span>`
                     : `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">طلب عميل</span>`;
 
                 const callPhone = formatPhoneForCall(ord.phone);
@@ -1353,39 +1978,57 @@
             }).join('');
         }
 
+        let pendingMerchantLinkId = null;
+
         function openMerchantDiscountModal() {
+            pendingMerchantLinkId = generateLinkId();
             document.getElementById('merchantDiscountInput').value = '5';
             document.getElementById('merchantNameInput').value = '';
             buildMerchantLink();
             openModal('merchantModal');
+            setTimeout(() => document.getElementById('merchantNameInput').focus(), 80);
         }
 
         function buildMerchantLink() {
+            if (!pendingMerchantLinkId) pendingMerchantLinkId = generateLinkId();
             const disc = parseFloat(document.getElementById('merchantDiscountInput').value);
+            const safeDisc = (!isNaN(disc) && disc > 0 && disc < 100) ? disc : 0;
             const name = document.getElementById('merchantNameInput').value.trim();
             const url = new URL(location.href);
             url.search = '';
             url.searchParams.set('view', '1');
-            if (!isNaN(disc) && disc > 0 && disc < 100) url.searchParams.set('discount', disc);
+            url.searchParams.set('lid', pendingMerchantLinkId);
+            if (safeDisc > 0) url.searchParams.set('discount', safeDisc);
             if (name) url.searchParams.set('merchant', name);
-            document.getElementById('generatedMerchantLink').value = url.toString();
+            const finalUrl = url.toString();
+            document.getElementById('generatedMerchantLink').value = finalUrl;
+            registerOrUpdateSharedLink({
+                linkId: pendingMerchantLinkId,
+                label: name,
+                discount: safeDisc,
+                itemIds: [],
+                fullUrl: finalUrl
+            });
         }
 
         function copyGeneratedMerchantLink() {
             const input = document.getElementById('generatedMerchantLink');
             if (!input.value) return;
-            navigator.clipboard?.writeText(input.value).then(() => showToast('تم نسخ رابط الخصم الخاص بالتاجر'));
+            buildMerchantLink();
+            navigator.clipboard?.writeText(input.value).then(() => showToast('تم نسخ الرابط وحفظه باسم التاجر لتعديل خصمه في أي وقت'));
         }
 
         function updateAdminControls() {
-            const hideAdminBar = isViewerMode || merchantDiscount > 0;
+            const hideAdminBar = isViewerMode || urlDiscount > 0 || isCustomSubsetLink || Boolean(linkIdFromUrl);
             const loggedIn = !!adminUser && !hideAdminBar;
             document.getElementById('adminToolbar').classList.toggle('hidden', hideAdminBar);
             document.getElementById('adminLoginBtn').classList.toggle('hidden', loggedIn || hideAdminBar);
             document.getElementById('adminLogoutBtn').classList.toggle('hidden', !loggedIn || hideAdminBar);
             document.getElementById('ordersBtn').classList.toggle('hidden', !isAdminLoggedIn());
+            document.getElementById('customSelectionBtn').classList.toggle('hidden', !isAdminLoggedIn());
+            document.getElementById('sharedLinksBtn').classList.toggle('hidden', !isAdminLoggedIn());
             document.getElementById('adminToolbar').querySelectorAll('button').forEach(btn => {
-                if (btn.id !== 'adminLoginBtn' && btn.id !== 'adminLogoutBtn' && btn.id !== 'ordersBtn' && !btn.textContent.includes('مشاركة')) {
+                if (btn.id !== 'adminLoginBtn' && btn.id !== 'adminLogoutBtn' && btn.id !== 'ordersBtn' && btn.id !== 'customSelectionBtn' && btn.id !== 'sharedLinksBtn' && !btn.textContent.includes('مشاركة')) {
                     btn.classList.toggle('hidden', hideAdminBar || !loggedIn);
                 }
             });
@@ -1410,13 +2053,54 @@
         }
 
         function shareReadOnlyLink() {
+            if (!isAdminLoggedIn()) {
+                const url = new URL(location.href);
+                url.search = '';
+                url.searchParams.set('view', '1');
+                const link = url.toString();
+                if (navigator.share) navigator.share({title:'قائمة أسعار الفلاتر', text:'رابط عرض قائمة الأسعار وطلب طلبيتك', url:link}).catch(()=>{});
+                else if (navigator.clipboard) navigator.clipboard.writeText(link).then(()=>showToast('تم نسخ رابط العميل')).catch(()=>prompt('انسخ الرابط:',link));
+                else prompt('انسخ الرابط:', link);
+                return;
+            }
+            pendingShareCustomerLinkId = generateLinkId();
+            document.getElementById('shareClientNameInput').value = '';
+            updateShareCustomerLink();
+            openModal('shareCustomerModal');
+            setTimeout(() => document.getElementById('shareClientNameInput').focus(), 80);
+        }
+
+        function updateShareCustomerLink() {
+            if (!pendingShareCustomerLinkId) pendingShareCustomerLinkId = generateLinkId();
+            const clientLabel = document.getElementById('shareClientNameInput').value.trim();
             const url = new URL(location.href);
             url.search = '';
             url.searchParams.set('view', '1');
-            const link = url.toString();
-            if (navigator.share) navigator.share({title:'قائمة أسعار الفلاتر', text:'رابط عرض قائمة الأسعار وطلب طلبيتك', url:link}).catch(()=>{});
-            else if (navigator.clipboard) navigator.clipboard.writeText(link).then(()=>showToast('تم نسخ رابط العميل')).catch(()=>prompt('انسخ الرابط:',link));
-            else prompt('انسخ الرابط:', link);
+            url.searchParams.set('lid', pendingShareCustomerLinkId);
+            if (clientLabel) url.searchParams.set('merchant', clientLabel);
+            const finalUrl = url.toString();
+            document.getElementById('generatedShareCustomerLink').value = finalUrl;
+            registerOrUpdateSharedLink({
+                linkId: pendingShareCustomerLinkId,
+                label: clientLabel,
+                discount: 0,
+                itemIds: [],
+                fullUrl: finalUrl
+            });
+        }
+
+        function copyShareCustomerLink() {
+            const clientLabel = document.getElementById('shareClientNameInput').value.trim();
+            updateShareCustomerLink();
+            const link = document.getElementById('generatedShareCustomerLink').value;
+            if (!link) return;
+            navigator.clipboard?.writeText(link).then(() => {
+                showToast(
+                    clientLabel
+                        ? `تم نسخ رابط (${clientLabel}) وحفظه لإضافة خصم له أو مسحه لاحقاً`
+                        : 'تم نسخ الرابط وحفظه في روابط العملاء'
+                );
+            }).catch(() => prompt('انسخ الرابط:', link));
         }
 
         function saveData() {
@@ -1427,7 +2111,7 @@
                 updateCounters();
                 if (firebaseReady && isAdminLoggedIn()) {
                     firebase.database().ref('filters').set(filtersData).catch(e => showToast('تعذر حفظ البيانات على السحابة', 'error'));
-                } else if (!isViewerMode && merchantDiscount === 0) {
+                } else if (!isViewerMode && urlDiscount === 0 && !isCustomSubsetLink && !linkIdFromUrl) {
                     showToast('سجل دخول الإدارة لحفظ التعديلات ومزامنتها', 'error');
                 }
             } catch (e) { showToast('حدث خطأ أثناء الحفظ', 'error'); }
@@ -1435,11 +2119,12 @@
 
         function renderCategoryTabs() {
             const container = document.getElementById('categoryTabs');
+            const catalog = getActiveCatalog();
             container.innerHTML = CATEGORIES.map(cat => {
                 const isActive = currentCategory === cat.id;
                 const count = cat.id === 'الكل'
-                    ? filtersData.length
-                    : filtersData.filter(item => item.category === cat.id).length;
+                    ? catalog.length
+                    : catalog.filter(item => item.category === cat.id).length;
 
                 return `
                     <button
@@ -1499,31 +2184,17 @@
         }
 
         function renderItems() {
+            if (linkIdFromUrl && isLinkRevoked) {
+                applyRevokedLinkViewState();
+                return;
+            }
             const grid = document.getElementById('itemsGrid');
             const emptyState = document.getElementById('emptyState');
-            const normalizedQuery = normalizeArabic(searchQuery);
-
-            const filtered = filtersData.filter(item => {
-                const matchCategory = currentCategory === 'الكل' || item.category === currentCategory;
-                if (!matchCategory) return false;
-
-                if (!normalizedQuery) return true;
-
-                const codeNorm = normalizeArabic(item.code);
-                const nameNorm = normalizeArabic(item.name);
-                const catNorm = normalizeArabic(item.category);
-
-                const codeNoSpace = codeNorm.replace(/\s+/g, '');
-                const queryNoSpace = normalizedQuery.replace(/\s+/g, '');
-
-                return codeNorm.includes(normalizedQuery) ||
-                       codeNoSpace.includes(queryNoSpace) ||
-                       nameNorm.includes(normalizedQuery) ||
-                       catNorm.includes(normalizedQuery);
-            });
+            const catalog = getActiveCatalog();
+            const filtered = getFilteredItemsList();
 
             document.getElementById('resultsCount').textContent = filtered.length;
-            document.getElementById('mobile-count').textContent = filtersData.length;
+            document.getElementById('mobile-count').textContent = catalog.length;
             document.getElementById('activeCategoryLabel').textContent = currentCategory !== 'الكل' ? `(في قسم: ${currentCategory})` : '';
 
             if (filtered.length === 0) {
@@ -1535,32 +2206,71 @@
             emptyState.classList.add('hidden');
 
             const allowOrder = canCustomerOrder();
+            const showCustomCheckbox = isAdminLoggedIn() && customSelectionMode;
+            const activeDisc = getEffectiveDiscount();
 
             grid.innerHTML = filtered.map(item => {
-                const canEdit = isAdminLoggedIn();
+                const canEdit = isAdminLoggedIn() && !customSelectionMode;
                 const isEditingPrice = canEdit && editingInlineId === item.id;
                 const badgeColor = getCategoryBadgeStyle(item.category);
                 const finalPrice = getDisplayedPrice(item.price);
                 const qtyInCart = allowOrder ? (orderCart[item.id] || 0) : 0;
+                const isCustomChecked = showCustomCheckbox && selectedCustomIds.has(String(item.id));
+                const available = isItemAvailable(item);
+
+                const cardBorderClass = isCustomChecked
+                    ? 'border-violet-500 ring-2 ring-violet-500/25 bg-violet-50/20'
+                    : (qtyInCart > 0 ? 'border-emerald-400 ring-2 ring-emerald-500/20' : 'border-slate-200/90');
+
+                const statusBadgeHtml = available
+                    ? `<span class="inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>متوفر</span>`
+                    : `<span class="inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-200"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>غير متوفر حالياً</span>`;
+
+                const adminAvailControlsHtml = canEdit ? `
+                    <div class="flex items-center gap-1.5 pt-1">
+                        <button type="button" onclick="setItemAvailability(${item.id}, true)" class="flex-1 py-1 px-2 rounded-lg text-[11px] font-extrabold border transition flex items-center justify-center gap-1 ${available ? 'bg-emerald-600 text-white border-emerald-600 shadow-2xs' : 'bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50'}">
+                            <i class="fa-solid fa-check text-[10px]"></i>
+                            <span>متوفر</span>
+                        </button>
+                        <button type="button" onclick="setItemAvailability(${item.id}, false)" class="flex-1 py-1 px-2 rounded-lg text-[11px] font-extrabold border transition flex items-center justify-center gap-1 ${!available ? 'bg-rose-600 text-white border-rose-600 shadow-2xs' : 'bg-white text-rose-700 border-rose-200 hover:bg-rose-50'}">
+                            <i class="fa-solid fa-xmark text-[10px]"></i>
+                            <span>غير متوفر حالياً</span>
+                        </button>
+                    </div>
+                ` : '';
 
                 return `
-                    <div class="bg-white rounded-2xl p-4 border ${qtyInCart > 0 ? 'border-emerald-400 ring-2 ring-emerald-500/20' : 'border-slate-200/90'} shadow-sm hover:shadow-md hover:border-blue-300 transition flex flex-col justify-between gap-3 relative group">
+                    <div class="bg-white rounded-2xl p-4 border ${cardBorderClass} shadow-sm hover:shadow-md hover:border-blue-300 transition flex flex-col justify-between gap-3 relative group">
                         <!-- الصف العلوي: الكود والقسم -->
-                        <div class="flex items-start justify-between gap-2">
-                            <span class="bg-slate-900 text-amber-400 font-extrabold text-sm px-3 py-1 rounded-lg tracking-wider shadow-sm select-all" dir="ltr">
-                                ${escapeHtml(item.code)}
-                            </span>
+                        <div class="space-y-2">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    ${showCustomCheckbox ? `
+                                        <button type="button" onclick="toggleCustomItemId(${item.id})" class="w-6 h-6 rounded-lg border-2 flex items-center justify-center transition ${isCustomChecked ? 'bg-violet-600 border-violet-600 text-white' : 'bg-white border-slate-300 text-transparent hover:border-violet-400'}" title="تحديد الصنف للعميل">
+                                            <i class="fa-solid fa-check text-xs"></i>
+                                        </button>
+                                    ` : ''}
+                                    <span class="bg-slate-900 text-amber-400 font-extrabold text-sm px-3 py-1 rounded-lg tracking-wider shadow-sm select-all" dir="ltr">
+                                        ${escapeHtml(item.code)}
+                                    </span>
+                                </div>
 
-                            <div class="flex items-center gap-1.5">
-                                <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg ${badgeColor}">
-                                    ${getShortCategoryName(item.category)}
-                                </span>
-                                ${canEdit ? `<button onclick="openEditModal(${item.id})" class="text-slate-400 hover:text-blue-600 p-1.5 rounded-lg hover:bg-blue-50 transition" title="تعديل بيانات الصنف"><i class="fa-solid fa-sliders text-sm"></i></button>` : ''}
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg ${badgeColor}">
+                                        ${getShortCategoryName(item.category)}
+                                    </span>
+                                    ${canEdit ? `<button onclick="openEditModal(${item.id})" class="text-slate-400 hover:text-blue-600 p-1.5 rounded-lg hover:bg-blue-50 transition" title="تعديل بيانات الصنف"><i class="fa-solid fa-sliders text-sm"></i></button>` : ''}
+                                </div>
                             </div>
+
+                            <div class="flex items-center justify-between gap-2">
+                                ${statusBadgeHtml}
+                            </div>
+                            ${adminAvailControlsHtml}
                         </div>
 
                         <!-- اسم الصنف -->
-                        <div class="my-1">
+                        <div class="my-1 ${showCustomCheckbox ? 'cursor-pointer' : ''}" ${showCustomCheckbox ? `onclick="toggleCustomItemId(${item.id})"` : ''}>
                             <h3 class="font-bold text-slate-800 text-base leading-snug">
                                 ${escapeHtml(item.name)}
                             </h3>
@@ -1593,7 +2303,7 @@
                                         ${finalPrice.toFixed(2)}
                                     </span>
                                     <span class="text-xs font-bold text-slate-500">ج.م</span>
-                                    ${merchantDiscount > 0 ? `<span class="text-[11px] text-slate-400 line-through mr-1" dir="ltr">${Number(item.price).toFixed(2)}</span>` : ''}
+                                    ${activeDisc > 0 ? `<span class="text-[11px] text-slate-400 line-through mr-1" dir="ltr">${Number(item.price).toFixed(2)}</span>` : ''}
                                 </div>
 
                                 <div class="flex items-center gap-1.5">
@@ -1696,6 +2406,7 @@
             document.getElementById('itemCode').value = '';
             document.getElementById('itemName').value = '';
             document.getElementById('itemPrice').value = '';
+            document.getElementById('modalAvailTrue').checked = true;
             if (currentCategory !== 'الكل') {
                 document.getElementById('itemCategory').value = currentCategory;
             }
@@ -1724,6 +2435,11 @@
             document.getElementById('itemName').value = item.name;
             document.getElementById('itemCategory').value = item.category;
             document.getElementById('itemPrice').value = item.price;
+            if (isItemAvailable(item)) {
+                document.getElementById('modalAvailTrue').checked = true;
+            } else {
+                document.getElementById('modalAvailFalse').checked = true;
+            }
             document.getElementById('deleteItemBtn').classList.remove('hidden');
             openModal('itemModal');
         }
@@ -1736,6 +2452,7 @@
             const name = document.getElementById('itemName').value.trim();
             const category = document.getElementById('itemCategory').value;
             const price = parseFloat(document.getElementById('itemPrice').value);
+            const available = document.getElementById('modalAvailFalse').checked ? false : true;
 
             if (!code || !name || isNaN(price)) return;
 
@@ -1743,12 +2460,12 @@
                 const id = parseInt(idVal);
                 const index = filtersData.findIndex(i => i.id === id);
                 if (index !== -1) {
-                    filtersData[index] = { id, code, name, category, price };
+                    filtersData[index] = { id, code, name, category, price, available };
                     showToast('تم حفظ تعديلات الصنف بنجاح');
                 }
             } else {
                 const newId = filtersData.length > 0 ? Math.max(...filtersData.map(i => i.id)) + 1 : 1;
-                filtersData.unshift({ id: newId, code, name, category, price });
+                filtersData.unshift({ id: newId, code, name, category, price, available });
                 showToast('تمت إضافة الصنف الجديد بنجاح');
             }
 
@@ -1906,6 +2623,9 @@
 
         function openModal(id) {
             if (id === 'ordersHistoryModal' && !isAdminLoggedIn()) return;
+            if (id === 'customLinkModal' && !isAdminLoggedIn()) return;
+            if (id === 'sharedLinksModal' && !isAdminLoggedIn()) return;
+            if (id === 'shareCustomerModal' && !isAdminLoggedIn()) return;
             const modal = document.getElementById(id);
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -1957,7 +2677,7 @@
         }
 
         function updateCounters() {
-            document.getElementById('mobile-count').textContent = filtersData.length;
+            document.getElementById('mobile-count').textContent = getActiveCatalog().length;
         }
 
         function escapeHtml(unsafe) {

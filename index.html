@@ -189,7 +189,7 @@
 
     </main>
 
-    <!-- شريط الطلبية العائم للعميل فقط -->
+    <!-- شريط الطلبية العائم للعميل والتاجر -->
     <div id="orderFloatingBar" class="fixed bottom-0 inset-x-0 z-40 hidden bg-slate-900/95 backdrop-blur-md text-white border-t border-slate-700 shadow-2xl">
         <div class="max-w-7xl mx-auto px-4 py-3 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
@@ -855,11 +855,12 @@
         }
 
         function canCustomerOrder() {
+            if (isViewerMode || merchantDiscount > 0) return true;
             return !adminUser;
         }
 
         function isAdminLoggedIn() {
-            return !!adminUser && !isViewerMode;
+            return !!adminUser && !isViewerMode && merchantDiscount === 0;
         }
 
         function getDisplayedPrice(basePrice) {
@@ -871,7 +872,7 @@
 
         window.onload = function() {
             renderCategoryTabs();
-            if (isViewerMode) {
+            if (isViewerMode || merchantDiscount > 0) {
                 document.getElementById('adminToolbar').classList.add('hidden');
                 if (merchantDiscount > 0) {
                     const labelText = merchantName ? `قائمة أسعار خاصة (${merchantName}) - خصم ${merchantDiscount}%` : `قائمة أسعار خاصة - خصم ${merchantDiscount}%`;
@@ -904,7 +905,7 @@
                 if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
                 firebaseReady = true;
                 firebase.auth().onAuthStateChanged(async user => {
-                    adminUser = user;
+                    adminUser = (isViewerMode || merchantDiscount > 0) ? null : user;
                     if (adminUser) {
                         orderCart = {};
                     } else {
@@ -913,7 +914,7 @@
                     }
                     updateAdminControls();
                     renderOrderBar();
-                    if (user) {
+                    if (isAdminLoggedIn()) {
                         const firstSnapshot = await firebase.database().ref('filters').once('value');
                         if (firstSnapshot.val() === null) {
                             await firebase.database().ref('filters').set(filtersData);
@@ -931,7 +932,7 @@
                         document.getElementById('syncStatus').textContent = 'متصل - الأسعار متزامنة مباشرة';
                     } else {
                         document.getElementById('syncStatus').textContent = 'بانتظار تحميل قائمة الأسعار لأول مرة من حساب الإدارة.';
-                        if (adminUser) firebase.database().ref('filters').set(filtersData);
+                        if (isAdminLoggedIn()) firebase.database().ref('filters').set(filtersData);
                     }
                 }, error => {
                     console.error(error);
@@ -1238,17 +1239,19 @@
         }
 
         function updateAdminControls() {
-            const loggedIn = !!adminUser;
-            document.getElementById('adminLoginBtn').classList.toggle('hidden', loggedIn || isViewerMode);
-            document.getElementById('adminLogoutBtn').classList.toggle('hidden', !loggedIn || isViewerMode);
+            const hideAdminBar = isViewerMode || merchantDiscount > 0;
+            const loggedIn = !!adminUser && !hideAdminBar;
+            document.getElementById('adminToolbar').classList.toggle('hidden', hideAdminBar);
+            document.getElementById('adminLoginBtn').classList.toggle('hidden', loggedIn || hideAdminBar);
+            document.getElementById('adminLogoutBtn').classList.toggle('hidden', !loggedIn || hideAdminBar);
             document.getElementById('ordersBtn').classList.toggle('hidden', !isAdminLoggedIn());
             document.getElementById('adminToolbar').querySelectorAll('button').forEach(btn => {
                 if (btn.id !== 'adminLoginBtn' && btn.id !== 'adminLogoutBtn' && btn.id !== 'ordersBtn' && !btn.textContent.includes('مشاركة')) {
-                    btn.classList.toggle('hidden', isViewerMode || !loggedIn);
+                    btn.classList.toggle('hidden', hideAdminBar || !loggedIn);
                 }
             });
             const emptyAdd = document.getElementById('emptyAddBtn');
-            if (emptyAdd) emptyAdd.classList.toggle('hidden', isViewerMode || !loggedIn);
+            if (emptyAdd) emptyAdd.classList.toggle('hidden', hideAdminBar || !loggedIn);
             renderItems();
         }
 
@@ -1283,9 +1286,9 @@
                 filtersData = cleanList;
                 localStorage.setItem('filters_price_list_v3_oct2026', JSON.stringify(filtersData));
                 updateCounters();
-                if (firebaseReady && adminUser) {
+                if (firebaseReady && isAdminLoggedIn()) {
                     firebase.database().ref('filters').set(filtersData).catch(e => showToast('تعذر حفظ البيانات على السحابة', 'error'));
-                } else if (!isViewerMode) {
+                } else if (!isViewerMode && merchantDiscount === 0) {
                     showToast('سجل دخول الإدارة لحفظ التعديلات ومزامنتها', 'error');
                 }
             } catch (e) { showToast('حدث خطأ أثناء الحفظ', 'error'); }
@@ -1395,7 +1398,7 @@
             const allowOrder = canCustomerOrder();
 
             grid.innerHTML = filtered.map(item => {
-                const canEdit = !isViewerMode && !!adminUser;
+                const canEdit = isAdminLoggedIn();
                 const isEditingPrice = canEdit && editingInlineId === item.id;
                 const badgeColor = getCategoryBadgeStyle(item.category);
                 const finalPrice = getDisplayedPrice(item.price);
@@ -1507,7 +1510,7 @@
         }
 
         function startInlineEdit(id) {
-            if (!isViewerMode && adminUser) {
+            if (isAdminLoggedIn()) {
                 editingInlineId = id;
                 renderItems();
             }
@@ -1548,7 +1551,7 @@
         }
 
         function openAddModal() {
-            if (isViewerMode || !adminUser) return;
+            if (!isAdminLoggedIn()) return;
             document.getElementById('modalTitle').textContent = 'إضافة صنف جديد';
             document.getElementById('editItemId').value = '';
             document.getElementById('itemCode').value = '';
@@ -1572,7 +1575,7 @@
         }
 
         function openEditModal(id) {
-            if (isViewerMode || !adminUser) return;
+            if (!isAdminLoggedIn()) return;
             const item = filtersData.find(i => i.id === id);
             if (!item) return;
 
@@ -1588,7 +1591,7 @@
 
         function saveItemForm(event) {
             event.preventDefault();
-            if (isViewerMode || !adminUser) return;
+            if (!isAdminLoggedIn()) return;
             const idVal = document.getElementById('editItemId').value;
             const code = document.getElementById('itemCode').value.trim();
             const name = document.getElementById('itemName').value.trim();
@@ -1617,7 +1620,7 @@
         }
 
         function deleteCurrentItem() {
-            if (isViewerMode || !adminUser) return;
+            if (!isAdminLoggedIn()) return;
             const id = parseInt(document.getElementById('editItemId').value);
             const item = filtersData.find(i => i.id === id);
             if (!item) return;
@@ -1643,7 +1646,7 @@
 
         function applyBulkPercentage(event) {
             event.preventDefault();
-            if (isViewerMode || !adminUser) return;
+            if (!isAdminLoggedIn()) return;
             const targetCat = document.getElementById('bulkCategory').value;
             const percent = parseFloat(document.getElementById('bulkPercent').value);
             const shouldRound = document.getElementById('roundPrices').checked;
@@ -1720,7 +1723,7 @@
         }
 
         function importFromJSON(event) {
-            if (isViewerMode || !adminUser) return;
+            if (!isAdminLoggedIn()) return;
             const file = event.target.files[0];
             if (!file) return;
 
@@ -1747,7 +1750,7 @@
         }
 
         function confirmResetData() {
-            if (isViewerMode || !adminUser) return;
+            if (!isAdminLoggedIn()) return;
             closeModal('backupModal');
             showConfirmModal(
                 'استعادة القائمة الأساسية',

@@ -189,7 +189,7 @@
 
     </main>
 
-    <!-- شريط الطلبية العائم للزبون / التاجر -->
+    <!-- شريط الطلبية العائم للعميل فقط -->
     <div id="orderFloatingBar" class="fixed bottom-0 inset-x-0 z-40 hidden bg-slate-900/95 backdrop-blur-md text-white border-t border-slate-700 shadow-2xl">
         <div class="max-w-7xl mx-auto px-4 py-3 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
@@ -224,7 +224,7 @@
 
     <!-- ================= النوافذ المنبثقة (Modals) ================= -->
 
-    <!-- نافذة عمل وإرسال الطلبية للزبون -->
+    <!-- نافذة عمل وإرسال الطلبية للعميل -->
     <div id="orderModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -276,10 +276,23 @@
                     </button>
                 </div>
             </form>
+
+            <!-- خيار فتح واتساب مباشرة بعد إرسال الطلبية -->
+            <div id="orderSentWhatsappBox" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-center space-y-3">
+                <div class="text-sm font-extrabold text-emerald-900">تم تسجيل طلبيتك ونسخ ملخصها!</div>
+                <p class="text-xs text-slate-600">يمكنك إرسال تفاصيل الطلبية مباشرة عبر واتساب الآن:</p>
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                    <a id="whatsappDirectLink" href="#" target="_blank" rel="noopener noreferrer" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-2 shadow-sm">
+                        <i class="fa-brands fa-whatsapp text-base"></i>
+                        <span>فتح واتساب وإرسال الطلبية</span>
+                    </a>
+                    <button type="button" onclick="closeModal('orderModal')" class="bg-white border border-slate-300 text-slate-700 px-4 py-2.5 rounded-xl text-xs font-bold">إغلاق</button>
+                </div>
+            </div>
         </div>
     </div>
 
-    <!-- نافذة عرض الطلبات الواردة للإدارة -->
+    <!-- نافذة عرض الطلبات الواردة للإدارة فقط -->
     <div id="ordersHistoryModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -494,6 +507,9 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
     <script>
+        // رقم الواتساب الخاص بك بصيغة دولية بدون أصفار بادئة أو +
+        const WHATSAPP_ADMIN_PHONE = "201552560165";
+
         // البيانات المحدثة من ملف الإكسل (15 أكتوبر 2026 - 298 صنف)
         const INITIAL_FILTERS_DATA = [
             { id: 1, code: "dfo 5101", name: "فلتر زيت تويوتا  2L/ 2L معدل", category: "فلتر زيت - سيارات", price: 94.00 },
@@ -830,6 +846,22 @@
             { id: 'بروفيل (زيت وجاز)', label: 'بروفيل', icon: 'fa-shield-halved' }
         ];
 
+        const ORDER_STATUSES = ['جديد', 'تم التجهيز', 'تم التسليم'];
+
+        function getOrderStatusBadge(status) {
+            if (status === 'تم التجهيز') return 'bg-amber-100 text-amber-800 border border-amber-200';
+            if (status === 'تم التسليم') return 'bg-emerald-100 text-emerald-800 border border-emerald-200';
+            return 'bg-blue-100 text-blue-800 border border-blue-200';
+        }
+
+        function canCustomerOrder() {
+            return !adminUser;
+        }
+
+        function isAdminLoggedIn() {
+            return !!adminUser && !isViewerMode;
+        }
+
         function getDisplayedPrice(basePrice) {
             const num = Number(basePrice) || 0;
             if (!merchantDiscount) return num;
@@ -873,7 +905,14 @@
                 firebaseReady = true;
                 firebase.auth().onAuthStateChanged(async user => {
                     adminUser = user;
+                    if (adminUser) {
+                        orderCart = {};
+                    } else {
+                        ordersData = [];
+                        closeModal('ordersHistoryModal');
+                    }
                     updateAdminControls();
+                    renderOrderBar();
                     if (user) {
                         const firstSnapshot = await firebase.database().ref('filters').once('value');
                         if (firstSnapshot.val() === null) {
@@ -905,20 +944,46 @@
         }
 
         function listenToOrders() {
-            if (!firebaseReady || !adminUser) return;
+            if (!firebaseReady || !isAdminLoggedIn()) return;
             firebase.database().ref('orders').on('value', snapshot => {
+                if (!isAdminLoggedIn()) {
+                    ordersData = [];
+                    return;
+                }
                 const raw = snapshot.val();
                 if (!raw) {
                     ordersData = [];
                 } else {
-                    ordersData = Object.entries(raw).map(([key, val]) => ({ id: key, ...val })).reverse();
+                    ordersData = Object.entries(raw).map(([key, val]) => ({
+                        id: key,
+                        status: val.status || 'جديد',
+                        ...val
+                    })).reverse();
                 }
                 document.getElementById('ordersCountBadge').textContent = ordersData.length;
                 renderOrdersHistory();
             });
         }
 
+        async function updateOrderStatus(orderId, newStatus) {
+            if (!isAdminLoggedIn() || !ORDER_STATUSES.includes(newStatus)) return;
+            try {
+                if (firebaseReady) {
+                    await firebase.database().ref(`orders/${orderId}/status`).set(newStatus);
+                } else {
+                    ordersData = ordersData.map(o => o.id === orderId ? { ...o, status: newStatus } : o);
+                    localStorage.setItem('defo_local_orders', JSON.stringify(ordersData));
+                    renderOrdersHistory();
+                }
+                showToast(`تم تحديث حالة الطلب إلى: ${newStatus}`);
+            } catch (err) {
+                console.error(err);
+                showToast('تعذر تحديث حالة الطلب', 'error');
+            }
+        }
+
         function updateCartQty(itemId, delta) {
+            if (!canCustomerOrder()) return;
             const current = orderCart[itemId] || 0;
             const next = Math.max(0, current + delta);
             if (next === 0) delete orderCart[itemId];
@@ -928,6 +993,7 @@
         }
 
         function setCartQty(itemId, value) {
+            if (!canCustomerOrder()) return;
             const qty = parseInt(value, 10);
             if (isNaN(qty) || qty <= 0) delete orderCart[itemId];
             else orderCart[itemId] = qty;
@@ -959,8 +1025,12 @@
         }
 
         function renderOrderBar() {
-            const { list, totalQty, totalAmount } = getCartDetails();
             const bar = document.getElementById('orderFloatingBar');
+            if (!canCustomerOrder()) {
+                bar.classList.add('hidden');
+                return;
+            }
+            const { list, totalQty, totalAmount } = getCartDetails();
             if (list.length === 0) {
                 bar.classList.add('hidden');
                 return;
@@ -972,11 +1042,14 @@
         }
 
         function openOrderModal() {
+            if (!canCustomerOrder()) return;
             const { list, totalAmount } = getCartDetails();
             if (list.length === 0) {
                 showToast('أضف صنفاً واحداً على الأقل للطلبية', 'error');
                 return;
             }
+            document.getElementById('orderForm').classList.remove('hidden');
+            document.getElementById('orderSentWhatsappBox').classList.add('hidden');
             const summaryEl = document.getElementById('orderSummaryList');
             summaryEl.innerHTML = list.map(({ item, qty, unitPrice, subtotal }) => `
                 <div class="flex items-center justify-between text-xs bg-white p-2.5 rounded-lg border border-slate-200 gap-2">
@@ -996,6 +1069,7 @@
 
         async function submitCustomerOrder(event) {
             event.preventDefault();
+            if (!canCustomerOrder()) return;
             const name = document.getElementById('customerName').value.trim();
             const shop = document.getElementById('customerShop').value.trim();
             const phone = document.getElementById('customerPhone').value.trim();
@@ -1017,6 +1091,7 @@
                 shopName: shop,
                 phone: phone,
                 notes: notes,
+                status: 'جديد',
                 discountPercent: merchantDiscount || 0,
                 merchantTag: merchantName || '',
                 totalQty: totalQty,
@@ -1059,10 +1134,19 @@
 
                 navigator.clipboard?.writeText(summaryText).catch(() => {});
 
+                const cleanPhone = WHATSAPP_ADMIN_PHONE.replace(/\D/g, '');
+                const waUrl = cleanPhone
+                    ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(summaryText)}`
+                    : `https://wa.me/?text=${encodeURIComponent(summaryText)}`;
+
+                const waLinkEl = document.getElementById('whatsappDirectLink');
+                waLinkEl.href = waUrl;
+
                 orderCart = {};
                 renderItems();
                 renderOrderBar();
-                closeModal('orderModal');
+                document.getElementById('orderForm').classList.add('hidden');
+                document.getElementById('orderSentWhatsappBox').classList.remove('hidden');
                 document.getElementById('orderForm').reset();
                 showToast('تم إرسال طلبيتك بنجاح ونسخ ملخصها');
             } catch (err) {
@@ -1074,7 +1158,7 @@
         }
 
         function openOrdersModal() {
-            if (!adminUser) return;
+            if (!isAdminLoggedIn()) return;
             renderOrdersHistory();
             openModal('ordersHistoryModal');
         }
@@ -1082,12 +1166,20 @@
         function renderOrdersHistory() {
             const container = document.getElementById('ordersListContainer');
             if (!container) return;
+            if (!isAdminLoggedIn()) {
+                container.innerHTML = '';
+                return;
+            }
             if (!ordersData || ordersData.length === 0) {
                 container.innerHTML = '<p class="text-sm text-slate-500 text-center py-6">لا توجد طلبات واردة حالياً.</p>';
                 return;
             }
             container.innerHTML = ordersData.map(ord => {
                 const dt = ord.createdAt ? new Date(ord.createdAt).toLocaleString('ar-EG') : '';
+                const currentStatus = ORDER_STATUSES.includes(ord.status) ? ord.status : 'جديد';
+                const statusOptions = ORDER_STATUSES.map(st =>
+                    `<option value="${st}" ${st === currentStatus ? 'selected' : ''}>${st}</option>`
+                ).join('');
                 const itemsHtml = (ord.items || []).map(i => `
                     <li class="flex justify-between text-xs py-1 border-b border-slate-100 last:border-0">
                         <span><strong dir="ltr">${escapeHtml(i.code || '')}</strong> - ${escapeHtml(i.name || '')}</span>
@@ -1098,12 +1190,20 @@
                     <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
                         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
                             <div>
-                                <div class="font-extrabold text-slate-800 text-sm">${escapeHtml(ord.shopName || '')} <span class="text-slate-500 font-semibold">(${escapeHtml(ord.customerName || '')})</span></div>
-                                <div class="text-xs font-bold text-blue-700" dir="ltr">${escapeHtml(ord.phone || '')}</div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="font-extrabold text-slate-800 text-sm">${escapeHtml(ord.shopName || '')} <span class="text-slate-500 font-semibold">(${escapeHtml(ord.customerName || '')})</span></span>
+                                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${getOrderStatusBadge(currentStatus)}">${currentStatus}</span>
+                                </div>
+                                <div class="text-xs font-bold text-blue-700 mt-0.5" dir="ltr">${escapeHtml(ord.phone || '')}</div>
                             </div>
-                            <div class="text-left">
-                                <div class="text-sm font-black text-emerald-700" dir="ltr">${Number(ord.totalAmount || 0).toFixed(2)} ج.م</div>
-                                <div class="text-[11px] text-slate-400">${dt}</div>
+                            <div class="flex items-center gap-2">
+                                <select onchange="updateOrderStatus('${ord.id}', this.value)" class="text-xs font-bold bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-700 outline-none focus:border-blue-600">
+                                    ${statusOptions}
+                                </select>
+                                <div class="text-left">
+                                    <div class="text-sm font-black text-emerald-700" dir="ltr">${Number(ord.totalAmount || 0).toFixed(2)} ج.م</div>
+                                    <div class="text-[11px] text-slate-400">${dt}</div>
+                                </div>
                             </div>
                         </div>
                         <ul class="space-y-0.5">${itemsHtml}</ul>
@@ -1141,7 +1241,7 @@
             const loggedIn = !!adminUser;
             document.getElementById('adminLoginBtn').classList.toggle('hidden', loggedIn || isViewerMode);
             document.getElementById('adminLogoutBtn').classList.toggle('hidden', !loggedIn || isViewerMode);
-            document.getElementById('ordersBtn').classList.toggle('hidden', !loggedIn || isViewerMode);
+            document.getElementById('ordersBtn').classList.toggle('hidden', !isAdminLoggedIn());
             document.getElementById('adminToolbar').querySelectorAll('button').forEach(btn => {
                 if (btn.id !== 'adminLoginBtn' && btn.id !== 'adminLogoutBtn' && btn.id !== 'ordersBtn' && !btn.textContent.includes('مشاركة')) {
                     btn.classList.toggle('hidden', isViewerMode || !loggedIn);
@@ -1292,12 +1392,14 @@
 
             emptyState.classList.add('hidden');
 
+            const allowOrder = canCustomerOrder();
+
             grid.innerHTML = filtered.map(item => {
                 const canEdit = !isViewerMode && !!adminUser;
                 const isEditingPrice = canEdit && editingInlineId === item.id;
                 const badgeColor = getCategoryBadgeStyle(item.category);
                 const finalPrice = getDisplayedPrice(item.price);
-                const qtyInCart = orderCart[item.id] || 0;
+                const qtyInCart = allowOrder ? (orderCart[item.id] || 0) : 0;
 
                 return `
                     <div class="bg-white rounded-2xl p-4 border ${qtyInCart > 0 ? 'border-emerald-400 ring-2 ring-emerald-500/20' : 'border-slate-200/90'} shadow-sm hover:shadow-md hover:border-blue-300 transition flex flex-col justify-between gap-3 relative group">
@@ -1353,8 +1455,8 @@
                                 </div>
 
                                 <div class="flex items-center gap-1.5">
-                                    ${canEdit ? `<button onclick="startInlineEdit(${item.id})" class="bg-slate-100 hover:bg-blue-600 text-slate-600 hover:text-white px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition" title="تعديل السعر"><i class="fa-solid fa-pen"></i></button>` : ''}
-                                    ${qtyInCart > 0 ? `
+                                    ${canEdit ? `<button onclick="startInlineEdit(${item.id})" class="bg-slate-100 hover:bg-blue-600 text-slate-600 hover:text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition" title="تعديل السعر"><i class="fa-solid fa-pen"></i><span>تعديل السعر</span></button>` : ''}
+                                    ${allowOrder ? (qtyInCart > 0 ? `
                                         <div class="flex items-center bg-emerald-50 border border-emerald-300 rounded-xl overflow-hidden">
                                             <button onclick="updateCartQty(${item.id}, -1)" class="px-2.5 py-1 text-emerald-800 hover:bg-emerald-200 font-black text-sm">-</button>
                                             <input type="number" min="0" value="${qtyInCart}" onchange="setCartQty(${item.id}, this.value)" class="w-10 text-center bg-transparent font-extrabold text-xs text-emerald-900 outline-none" dir="ltr">
@@ -1365,7 +1467,7 @@
                                             <i class="fa-solid fa-plus"></i>
                                             <span>اطلب</span>
                                         </button>
-                                    `}
+                                    `) : ''}
                                 </div>
                             `}
                         </div>
@@ -1661,6 +1763,7 @@
         }
 
         function openModal(id) {
+            if (id === 'ordersHistoryModal' && !isAdminLoggedIn()) return;
             const modal = document.getElementById(id);
             modal.classList.remove('hidden');
             modal.classList.add('flex');

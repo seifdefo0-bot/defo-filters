@@ -4,10 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>دليل أسعار الفلاتر الذكي - إدارة وبحث</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script>
         tailwind.config = {
@@ -54,6 +57,7 @@
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
 
+    <!-- إشعار عائم (Toast Notification) -->
     <div id="toast" class="fixed bottom-5 left-1/2 transform -translate-x-1/2 z-50 transition-all duration-300 opacity-0 pointer-events-none translate-y-4">
         <div class="bg-slate-900 text-white px-6 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-semibold">
             <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
@@ -61,9 +65,11 @@
         </div>
     </div>
 
+    <!-- الهيدر العلوي -->
     <header class="bg-gradient-to-l from-blue-900 via-blue-800 to-indigo-900 text-white shadow-lg sticky top-0 z-30">
         <div class="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8">
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <!-- الشعار والعنوان -->
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-3">
                         <div class="bg-white/15 p-2.5 rounded-xl backdrop-blur-sm border border-white/20">
@@ -73,15 +79,17 @@
                             <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">دليل أسعار الفلاتر</h1>
                             <p id="headerSubtitle" class="text-xs text-blue-200 flex items-center gap-1">
                                 <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
-                                محفظة الأسعار الخاصة (حفظ تلقائي)
+                                قائمة الأسعار المحدثة - 15 أكتوبر 2026
                             </p>
                         </div>
                     </div>
+                    <!-- عداد سريع للموبايل -->
                     <div class="md:hidden bg-white/10 px-3 py-1.5 rounded-xl text-xs font-bold">
                         <span id="mobile-count">0</span> صنف
                     </div>
                 </div>
 
+                <!-- أزرار التحكم السريعة -->
                 <div class="flex flex-wrap items-center gap-2" id="adminToolbar">
                     <button onclick="openAddModal()" class="flex-1 sm:flex-none bg-emerald-500 hover:bg-emerald-600 active:scale-95 transition text-white px-4 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-md">
                         <i class="fa-solid fa-plus"></i>
@@ -113,8 +121,12 @@
         </div>
     </header>
 
+    <!-- المحتوى الرئيسي -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 sm:px-6 lg:px-8 space-y-6">
+
+        <!-- قسم البحث والتصفية -->
         <section class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200/80 space-y-4">
+            <!-- شريط البحث -->
             <div class="relative">
                 <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
                     <i class="fa-solid fa-magnifying-glass text-slate-400 text-lg"></i>
@@ -137,9 +149,13 @@
                 </button>
             </div>
 
-            <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar" id="categoryTabs"></div>
+            <!-- أزرار الأقسام (Tabs) -->
+            <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar" id="categoryTabs">
+                <!-- يتم توليدها بالجافاسكريبت -->
+            </div>
         </section>
 
+        <!-- شريط الإحصائيات والنتائج -->
         <div class="flex items-center justify-between px-1">
             <div class="text-sm text-slate-600 font-semibold">
                 عرض <span id="resultsCount" class="text-blue-700 font-extrabold text-base">0</span> صنف
@@ -148,8 +164,12 @@
             <div id="merchantBadge" class="hidden text-xs font-bold bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full"></div>
         </div>
 
-        <div id="itemsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+        <!-- شبكة عرض الأصناف (Cards Grid) -->
+        <div id="itemsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            <!-- يتم توليد البطاقات هنا -->
+        </div>
 
+        <!-- حالة عدم وجود نتائج -->
         <div id="emptyState" class="hidden bg-white rounded-2xl p-10 text-center border border-slate-200 shadow-sm">
             <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
                 <i class="fa-solid fa-box-open"></i>
@@ -161,14 +181,18 @@
                 <span>إضافة كصنف جديد</span>
             </button>
         </div>
+
     </main>
 
+    <!-- الفوتر -->
     <footer class="bg-white border-t border-slate-200 py-4 mt-8">
         <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
             <p id="syncStatus">جاري الاتصال بقاعدة البيانات المشتركة...</p>
-            <p class="font-semibold text-slate-600">قائمة أسعار الفلاتر - 2026</p>
+            <p class="font-semibold text-slate-600">قائمة أسعار الفلاتر - 15 أكتوبر 2026</p>
         </div>
     </footer>
+
+    <!-- ================= النوافذ المنبثقة (Modals) ================= -->
 
     <!-- نافذة توليد رابط خصم لتاجر بعينه -->
     <div id="merchantModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
@@ -303,7 +327,7 @@
         </div>
     </div>
 
-    <!-- 3. نافذة إدارة البيانات -->
+    <!-- 3. نافذة إدارة البيانات (تصدير / استيراد / إعادة ضبط) -->
     <div id="backupModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
@@ -337,7 +361,7 @@
                 </div>
 
                 <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
-                    <span class="text-xs text-slate-500">هل تريد مسح التعديلات والعودة للقائمة الأساسية؟</span>
+                    <span class="text-xs text-slate-500">هل تريد اعتماد القائمة الجديدة (298 صنف) على الموقع؟</span>
                     <button onclick="confirmResetData()" class="text-rose-600 hover:bg-rose-50 px-3 py-1.5 rounded-lg text-xs font-bold transition">
                         استعادة الافتراضي
                     </button>
@@ -346,7 +370,7 @@
         </div>
     </div>
 
-    <!-- نافذة تأكيد -->
+    <!-- نافذة تأكيد مخصصة -->
     <div id="confirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl text-center">
             <div class="w-12 h-12 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-3 text-xl">
@@ -361,56 +385,59 @@
         </div>
     </div>
 
+    <!-- ================= كود الجافاسكريبت والبيانات ================= -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
     <script>
+        // البيانات المحدثة من ملف الإكسل (15 أكتوبر 2026 - 298 صنف)
         const INITIAL_FILTERS_DATA = [
-            { id: 1, code: "dfo 5101", name: "فلتر زيت تويوتا L12L محمل", category: "فلتر زيت - سيارات", price: 94.00 },
-            { id: 2, code: "dfo 5102", name: "فلتر زيت تويوتا بارز", category: "فلتر زيت - سيارات", price: 88.50 },
-            { id: 3, code: "dfo 5115", name: "فلتر زيت تويوتا L3", category: "فلتر زيت - سيارات", price: 118.50 },
+            { id: 1, code: "dfo 5101", name: "فلتر زيت تويوتا  2L/ 2L معدل", category: "فلتر زيت - سيارات", price: 94.00 },
+            { id: 2, code: "dfo 5102", name: "فلتر زيت تويوتا  بنزين", category: "فلتر زيت - سيارات", price: 68.50 },
+            { id: 3, code: "dfo 5115", name: "فلتر زيت تويوتا L3", category: "فلتر زيت - سيارات", price: 118.00 },
             { id: 4, code: "dfo 202", name: "فلتر زيت نيسان / داتسون", category: "فلتر زيت - سيارات", price: 94.00 },
-            { id: 5, code: "dfo 302", name: "فلتر زيت ميتسوبيشي لانسر", category: "فلتر زيت - سيارات", price: 91.00 },
-            { id: 6, code: "dfo 304", name: "فلتر زيت هيونداي dfo 5303", category: "فلتر زيت - سيارات", price: 62.00 },
+            { id: 5, code: "dfo 302", name: "فلتر زيت دايهاتسو", category: "فلتر زيت - سيارات", price: 91.00 },
+            { id: 6, code: "dfo 304", name: "فلتز زيت هيونداي dfo 5303", category: "فلتر زيت - سيارات", price: 62.00 },
             { id: 7, code: "dfo 305", name: "فلتر زيت ميتسوبيشي كانتر", category: "فلتر زيت - سيارات", price: 86.00 },
             { id: 8, code: "dfo 306", name: "فلتر زيت ميتسوبيشي بيك اب", category: "فلتر زيت - سيارات", price: 121.00 },
-            { id: 9, code: "dfo 310", name: "فلتر زيت ميتسوبيشي كانتر / اتوبيس", category: "فلتر زيت - سيارات", price: 177.00 },
-            { id: 10, code: "dfo 401", name: "فلتر زيت ماري ١٠٠٠ - ١١٠٠", category: "فلتر زيت - سيارات", price: 72.25 },
-            { id: 11, code: "dfo 5X16", name: "فلتر زيت مميز ١٢٧ / ١٢٨ / رينو / اسكودا", category: "فلتر زيت - سيارات", price: 72.00 },
+            { id: 9, code: "dfo 310", name: "فلتز زيت ميتسوبيشي كانتر اوتوبيس", category: "فلتر زيت - سيارات", price: 177.00 },
+            { id: 10, code: "dfo 401", name: "فلتز زيت مازدا 1800 /1600", category: "فلتر زيت - سيارات", price: 72.25 },
+            { id: 11, code: "dfo 5X18", name: "فلتر زيت مميز 128/127 / ريتمو/ اسكودا", category: "فلتر زيت - سيارات", price: 72.00 },
             { id: 12, code: "dfo 404", name: "فلتر زيت مازدا طويل", category: "فلتر زيت - سيارات", price: 135.00 },
-            { id: 13, code: "dfo 407", name: "فلتر زيت فيات شهير X19", category: "فلتر زيت - سيارات", price: 88.00 },
-            { id: 14, code: "dfo 409", name: "فلتر زيت مازدا قصير", category: "فلتر زيت - سيارات", price: 132.00 },
+            { id: 13, code: "dfo 407", name: "فلتز زيت فيات كبير X19", category: "فلتر زيت - سيارات", price: 88.00 },
+            { id: 14, code: "dfo 409", name: "فلتز زيت مازدا قصير", category: "فلتر زيت - سيارات", price: 132.00 },
             { id: 15, code: "dfo 415", name: "فلتر زيت لانسر", category: "فلتر زيت - سيارات", price: 54.00 },
-            { id: 16, code: "dfo 420", name: "فلتر زيت بيجو ٥٠٤", category: "فلتر زيت - سيارات", price: 82.50 },
-            { id: 17, code: "dfo 505+506", name: "طقم زيت جامبو قديم", category: "فلتر زيت - سيارات", price: 157.00 },
-            { id: 18, code: "dfo 512", name: "فلتر زيت بيجو ٥٠٥ - ٩٤/٢٠٠٠", category: "فلتر زيت - سيارات", price: 92.00 },
-            { id: 19, code: "dfo 572", name: "فلتر زيت شاهين / اونو", category: "فلتر زيت - سيارات", price: 85.00 },
-            { id: 20, code: "dfo 585", name: "فلتر زيت بيجو ٥٠٥", category: "فلتر زيت - سيارات", price: 74.50 },
+            { id: 16, code: "dfo 420", name: "فلتر زيت بيجو504", category: "فلتر زيت - سيارات", price: 82.50 },
+            { id: 17, code: "dfo 505+506", name: "طقم  زيت جامبو قديم", category: "فلتر زيت - سيارات", price: 157.00 },
+            { id: 18, code: "dfo 512", name: "فلتز زيت دبابه  94/2005", category: "فلتر زيت - سيارات", price: 92.00 },
+            { id: 19, code: "dfo 572", name: "فلتز زيت شاهين/ اونو", category: "فلتر زيت - سيارات", price: 65.00 },
+            { id: 20, code: "dfo 585", name: "فلتر زيت بيجو 505", category: "فلتر زيت - سيارات", price: 74.50 },
             { id: 21, code: "dfo 503", name: "فلتر زيت شيفروليه", category: "فلتر زيت - سيارات", price: 124.00 },
             { id: 22, code: "dfo 931", name: "فلتر زيت ديمكس", category: "فلتر زيت - سيارات", price: 70.00 },
             { id: 23, code: "dfo 518", name: "فلتر زيت جامبو حديث", category: "فلتر زيت - سيارات", price: 223.00 },
-            { id: 24, code: "dfo 518/1", name: "فلتر زيت جامبو حديث حشوه واحده", category: "فلتر زيت - سيارات", price: 185.00 },
-            { id: 25, code: "dfo 428", name: "فلتر زيت دوبلس", category: "فلتر زيت - سيارات", price: 90.00 },
-            { id: 26, code: "dfo 427", name: "فلتر زيت ميجروس طويل", category: "فلتر زيت - سيارات", price: 105.00 },
-            { id: 27, code: "dfo 5424", name: "فلتر زيت بولو / فولفو / سباركات", category: "فلتر زيت - سيارات", price: 215.00 },
+            { id: 24, code: "dfo 518/1", name: "فلتر زيت جامبو حديث -حشوه واحده", category: "فلتر زيت - سيارات", price: 186.00 },
+            { id: 25, code: "dfo 428", name: "فلتر زيت دويتس", category: "فلتر زيت - سيارات", price: 90.00 },
+            { id: 26, code: "dfo 427", name: "فلتر زيت ماجروس طويل", category: "فلتر زيت - سيارات", price: 105.00 },
+            { id: 27, code: "dfo 5424", name: "فلتر زيت رينو/ فولفو أصفر كات", category: "فلتر زيت - سيارات", price: 215.00 },
             { id: 28, code: "dfo 5108", name: "فلتر زيت سويفت dfo 5932", category: "فلتر زيت - سيارات", price: 54.00 },
-            { id: 29, code: "dfo 51650", name: "فلتر زيت افيكو ٦ جون طويل", category: "فلتر زيت - سيارات", price: 257.00 },
-            { id: 30, code: "dfe 5224", name: "حشو فلتر زيت NBR", category: "فلتر زيت - سيارات", price: 56.00 },
-            { id: 31, code: "dfo 5150", name: "فلتر زيت كرولا dfo 5310", category: "فلتر زيت - سيارات", price: 54.00 },
+            { id: 29, code: "dfo 51650", name: "فلتر زيت ايفيكو2جوان طويل", category: "فلتر زيت - سيارات", price: 257.00 },
+            { id: 30, code: "dfe 5224", name: "حشو فلتر ز يت  NBR", category: "فلتر زيت - سيارات", price: 56.00 },
+            { id: 31, code: "dfo 5150", name: "فلتر زيت كرولا dfo 5110", category: "فلتر زيت - سيارات", price: 54.00 },
             { id: 32, code: "dfo 24H", name: "حشو فلتر هيدروليك", category: "فلتر زيت - سيارات", price: 126.00 },
             { id: 33, code: "dfo 5561", name: "فلتر زيت لادا", category: "فلتر زيت - سيارات", price: 78.50 },
-            { id: 34, code: "dfo 5409R", name: "فلتر زيت روماتي", category: "فلتر زيت - سيارات", price: 140.00 },
+            { id: 34, code: "dfo 5409R", name: "فلتر زيت روماني", category: "فلتر زيت - سيارات", price: 140.00 },
             { id: 35, code: "dfo 5529", name: "فلتر زيت دايو", category: "فلتر زيت - سيارات", price: 59.00 },
-            { id: 36, code: "dfe 5149", name: "حشو فلتر زيت ٨ سلندر", category: "فلتر زيت - سيارات", price: 207.00 },
-            { id: 37, code: "dfe 5139", name: "حشو فلتر زيت ١٠ سلندر", category: "فلتر زيت - سيارات", price: 224.00 },
+            { id: 36, code: "dfe 5149", name: "حشو فلتر زيت  8  سلندر", category: "فلتر زيت - سيارات", price: 207.00 },
+            { id: 37, code: "dfe 5139", name: "حشو فلتر زيت 10 سلندر", category: "فلتر زيت - سيارات", price: 224.00 },
             { id: 38, code: "dfo 5901", name: "فلتر زيت كيا", category: "فلتر زيت - سيارات", price: 54.00 },
             { id: 39, code: "dfo 561R", name: "فلتر زيت جولف زلمكه", category: "فلتر زيت - سيارات", price: 86.00 },
-            { id: 40, code: "dfo 5710", name: "فلتر زيت ديمكس كليبس", category: "فلتر زيت - سيارات", price: 81.00 },
+            { id: 40, code: "dfo 5710", name: "فلتر زيت ديمكس خليجي", category: "فلتر زيت - سيارات", price: 81.00 },
             { id: 41, code: "dfo 5408", name: "فلتر زيت رينو كليو", category: "فلتر زيت - سيارات", price: 55.00 },
-            { id: 42, code: "dfo 5151 D2", name: "فلتر زيت بخاخه تويوتا", category: "فلتر زيت - سيارات", price: 71.00 },
-            { id: 44, code: "dfo 5402 BK", name: "فلتر زيت ١٢٧ / ١٢٨ / رينو / اسكودا", category: "فلتر زيت - سيارات", price: 70.00 },
-            { id: 45, code: "N300-N200", name: "فلتر زيت شيفروليه شيفور", category: "فلتر زيت - سيارات", price: 53.00 },
+            { id: 42, code: "dfo 5151  D2", name: "فلتر زيت بخاخه تويوتا", category: "فلتر زيت - سيارات", price: 71.00 },
+            { id: 43, code: "224 مستورد", name: "حشو فلتر زيت NBR قديم", category: "فلتر زيت - سيارات", price: 64.00 },
+            { id: 44, code: "dfo 5402 BK", name: "فلتر زيت 128/127/ ريتمو/ اسكودا", category: "فلتر زيت - سيارات", price: 70.00 },
+            { id: 45, code: "N300-N200", name: "فلتر زيت شيفورلية شعبولا", category: "فلتر زيت - سيارات", price: 53.00 },
             { id: 46, code: "dfo 5885", name: "فلتر زيت توكتوك", category: "فلتر زيت - سيارات", price: 53.00 },
             { id: 47, code: "dfo 5224", name: "فلتر زيت نيسان", category: "فلتر زيت - سيارات", price: 54.00 },
             { id: 48, code: "dfe 500H", name: "حشو زيت اكتروس", category: "فلتر زيت - سيارات", price: 195.00 },
@@ -418,156 +445,252 @@
             { id: 50, code: "dfo 5132E", name: "حشو زيت دركسيون", category: "فلتر زيت - سيارات", price: 36.00 },
             { id: 51, code: "DL 3664", name: "فلتر زيت فولفو", category: "فلتر زيت - سيارات", price: 235.00 },
             { id: 52, code: "FS 19950", name: "فاصل فولفو ومرسيدس قصير", category: "فلتر زيت - سيارات", price: 290.00 },
-            { id: 53, code: "DL 691", name: "زيت كتر بيلر IR-716", category: "فلتر زيت - سيارات", price: 400.00 },
-            { id: 54, code: "LF654", name: "زيت كتر بيلر", category: "فلتر زيت - سيارات", price: 112.00 },
-            { id: 55, code: "LF3342", name: "فلتر زيت طلمبة بنزين بوصة وتمن اصفر CAT", category: "فلتر زيت - سيارات", price: 112.00 },
+            { id: 53, code: "DL 691", name: "زيت كاتر بيلر IR-716", category: "فلتر زيت - سيارات", price: 480.00 },
+            { id: 54, code: "LF654", name: "زيت كاتر بيلر", category: "فلتر زيت - سيارات", price: 112.00 },
+            { id: 55, code: "LF3342", name: "فلتر زيت طلمبة بنزين بوصة وتمن أصفر CAT", category: "فلتر زيت - سيارات", price: 112.00 },
             { id: 56, code: "LF 777", name: "زيت كامنز SP1505", category: "فلتر زيت - سيارات", price: 385.00 },
             { id: 57, code: "DL 3654", name: "زيت فولفو SP589", category: "فلتر زيت - سيارات", price: 360.00 },
             { id: 58, code: "dfe 5826", name: "حشو زيت نيسان", category: "فلتر زيت - سيارات", price: 295.00 },
             { id: 59, code: "dfe 5827", name: "حشو زيت نيسان", category: "فلتر زيت - سيارات", price: 275.00 },
             { id: 60, code: "dfe 161", name: "حشو زيت مرسيدس", category: "فلتر زيت - سيارات", price: 375.00 },
-            { id: 61, code: "DL 3977", name: "زيت ايفيكو حديث جوان واحد", category: "فلتر زيت - سيارات", price: 275.00 },
+            { id: 61, code: "DL 3977", name: "زيت إيفيكو حديث جوان واحد", category: "فلتر زيت - سيارات", price: 275.00 },
             { id: 62, code: "dfe 5779E", name: "حشو زيت جاردنر", category: "فلتر زيت - سيارات", price: 62.00 },
-            { id: 63, code: "dfe 5780", name: "حشو زيت جاردنر بطبق", category: "فلتر زيت - سيارات", price: 68.00 },
-
-            { id: 64, code: "LF 670", name: "فلتر زيت كوماتسو - كاتربيلر", category: "فلتر زيت - معدات", price: 315.00 },
-            { id: 65, code: "LF 667", name: "فلتر زيت كاتربيلر - رينو - فولفو R0739 - اسكانيا", category: "فلتر زيت - معدات", price: 257.00 },
-            { id: 66, code: "FF 185", name: "فلتر جاز كاتربيلر - كامنز - كوماتسو - مرسيدس ٢٨ راكب", category: "فلتر زيت - معدات", price: 133.00 },
-            { id: 67, code: "LF 3349", name: "فلتر زيت كاتربيلر - كوماتسو - باص افيكو ٢٨ راكب", category: "فلتر زيت - معدات", price: 130.00 },
+            { id: 63, code: "dfe 5780", name: "حشو زيت جاردنربطبق", category: "فلتر زيت - سيارات", price: 68.00 },
+            { id: 64, code: "LF 670", name: "فلتر زيت كوماتسو - كامنز", category: "فلتر زيت - معدات", price: 315.00 },
+            { id: 65, code: "LF 667", name: "فلتر زيت كاتر بيلر - رينو - فولفوR0739 - اسكانيا", category: "فلتر زيت - معدات", price: 257.00 },
+            { id: 66, code: "FF 185", name: "فلترجاز كاتر بيلر- كامنز- كوماتسو - مرسيدس 28 راكب", category: "فلتر زيت - معدات", price: 133.00 },
+            { id: 67, code: "LF 3349", name: "فلتر زيت كامنز - كوماتسو - باص صيني 33 راكب", category: "فلتر زيت - معدات", price: 130.00 },
             { id: 68, code: "FS 1280", name: "فلتر فاصل جاز كامنز بحنفية", category: "فلتر زيت - معدات", price: 141.00 },
-            { id: 69, code: "FF 5018", name: "فلتر جاز فولفو - اسكانيا - مان - مرسيدس ٢٨ راكب", category: "فلتر زيت - معدات", price: 74.00 },
-            { id: 70, code: "FF 5055", name: "فلتر جاز كوماتسو", category: "فلتر زيت - معدات", price: 83.00 },
+            { id: 69, code: "FF 5018", name: "فلتر جاز ماجروس--اسكانيا -مان-فولفو-باص صيني33 راكب", category: "فلتر زيت - معدات", price: 74.00 },
+            { id: 70, code: "FF 5058", name: "فلترجازكوماتسو", category: "فلتر زيت - معدات", price: 83.00 },
             { id: 71, code: "LF 3342", name: "فلتر زيت طلمبة بنزين بوصة وتمن", category: "فلتر زيت - معدات", price: 108.00 },
-            { id: 72, code: "LF 3313", name: "فلتر زيت بيركنز - كامنز", category: "فلتر زيت - معدات", price: 100.00 },
+            { id: 72, code: "LF 3313", name: "فلترزيت بركينز - كامنز", category: "فلتر زيت - معدات", price: 100.00 },
             { id: 73, code: "LF 5054", name: "فلتر زيت ماجروس - نصر", category: "فلتر زيت - معدات", price: 137.00 },
             { id: 74, code: "LF 5056", name: "فلتر زيت دويتس", category: "فلتر زيت - معدات", price: 117.00 },
-            { id: 75, code: "LF 3328", name: "فلتر زيت جرار فيات كوماتسو ٢٠٠", category: "فلتر زيت - معدات", price: 191.00 },
-            { id: 76, code: "LF 3666", name: "فلتر زيت مازدا نقل ٣٠٠٠", category: "فلتر زيت - معدات", price: 136.00 },
+            { id: 75, code: "LF 3328", name: "فلتر زيت جرار فيات كوماتسو 200", category: "فلتر زيت - معدات", price: 191.00 },
+            { id: 76, code: "LF 3666", name: "فلتر زيت مازدا نقل 3000", category: "فلتر زيت - معدات", price: 136.00 },
             { id: 77, code: "LF 3000", name: "فلتر زيت كامنز - سامسونج", category: "فلتر زيت - معدات", price: 440.00 },
             { id: 78, code: "LF 9009", name: "فلتر زيت كامنز", category: "فلتر زيت - معدات", price: 515.00 },
-            { id: 79, code: "dfo 51850", name: "فلتر معدات / فلتر زيت ايفيكو ٢ جوان قصير", category: "فلتر زيت - معدات", price: 195.00 },
-
-            { id: 80, code: "dff 1011", name: "فلتر جاز بديل ١٥٥ مقفول", category: "فلتر وقود - سيارات جاز", price: 94.00 },
-            { id: 81, code: "dff 158", name: "فلتر جاز تويوتا فيردا بفتحة", category: "فلتر وقود - سيارات جاز", price: 110.00 },
+            { id: 79, code: "dfo 51850", name: "فلتر معدات / فلتر زيت ايفيكو2جوان قصير", category: "فلتر زيت - معدات", price: 195.00 },
+            { id: 80, code: "dff 101f", name: "فلتر جاز بديل 158 مقفول", category: "فلتر وقود - سيارات جاز", price: 94.00 },
+            { id: 81, code: "dff 158", name: "فلتر جاز تويوتا  كهرباء بفيشه", category: "فلتر وقود - سيارات جاز", price: 110.00 },
             { id: 82, code: "dff 234", name: "فلتر جاز نيسان مقفول", category: "فلتر وقود - سيارات جاز", price: 105.00 },
-            { id: 83, code: "dff 235", name: "فلتر جاز نيسان طويل مفتوح بفتحة", category: "فلتر وقود - سيارات جاز", price: 122.00 },
-            { id: 84, code: "dff 5208", name: "فلتر جاز ديابة وجامبو جميع الموديلات", category: "فلتر وقود - سيارات جاز", price: 62.00 },
+            { id: 83, code: "dff 235", name: "فلتر جاز نيسان طويل مفتوح بفيشه", category: "فلتر وقود - سيارات جاز", price: 122.00 },
+            { id: 84, code: "dff 5208", name: "فلتر جاز دبابه وجامبو جميع الموديلات", category: "فلتر وقود - سيارات جاز", price: 62.00 },
             { id: 85, code: "dff 5208 B", name: "فلتر جاز ديمكس اسود", category: "فلتر وقود - سيارات جاز", price: 65.00 },
-            { id: 86, code: "dff 5208 S", name: "فلتر جاز جامبو قديم شفة اصلي", category: "فلتر وقود - سيارات جاز", price: 65.00 },
-            { id: 87, code: "dff f16", name: "فلتر جاز كوماتسو اصفر طويل", category: "فلتر وقود - سيارات جاز", price: 72.00 },
+            { id: 86, code: "dff 5208 S", name: "فلتر جاز جامبو خدمه شاقة فضي", category: "فلتر وقود - سيارات جاز", price: 65.00 },
+            { id: 87, code: "dff f16", name: "فلتر جاز  كوماتسو  اصفر طويل", category: "فلتر وقود - سيارات جاز", price: 72.00 },
             { id: 88, code: "dff 319", name: "فلتر جاز ميتسوبيشي طويل", category: "فلتر وقود - سيارات جاز", price: 96.00 },
             { id: 89, code: "dff 734", name: "فلتر جاز مازدا فضي", category: "فلتر وقود - سيارات جاز", price: 79.00 },
             { id: 90, code: "dff 0088", name: "فلتر جاز مازدا برتقالي جوان عالي", category: "فلتر وقود - سيارات جاز", price: 90.00 },
             { id: 91, code: "dff 5214", name: "فلتر جاز نيسان", category: "فلتر وقود - سيارات جاز", price: 72.00 },
             { id: 92, code: "dff 707", name: "فلتر جاز دايهاتسو", category: "فلتر وقود - سيارات جاز", price: 62.00 },
-            { id: 93, code: "dfH 432 #", name: "حشو جاز كامنز مربع", category: "فلتر وقود - سيارات جاز", price: 57.00 },
-            { id: 94, code: "dff 406 cat", name: "فلتر جاز كاتربيلر", category: "فلتر وقود - سيارات جاز", price: 115.00 },
-            { id: 95, code: "dff 613", name: "فلتر جاز افيكو حديث", category: "فلتر وقود - سيارات جاز", price: 88.00 },
-            { id: 96, code: "dff 5910", name: "فلتر جاز اسكانيا ١١٢", category: "فلتر وقود - سيارات جاز", price: 111.00 },
-            { id: 97, code: "dff 321", name: "فلتر جاز هيونداي / ميتسوبيشي", category: "فلتر وقود - سيارات جاز", price: 108.00 },
+            { id: 93, code: "dff 432 #", name: "حشو جاز فاصل مربعه", category: "فلتر وقود - سيارات جاز", price: 57.00 },
+            { id: 94, code: "dff 406 cat", name: "فلتر جاز كاتر بيلر", category: "فلتر وقود - سيارات جاز", price: 115.00 },
+            { id: 95, code: "dff 613", name: "فلتر جاز ا فيكو حديث", category: "فلتر وقود - سيارات جاز", price: 88.00 },
+            { id: 96, code: "dff 5910", name: "فلتر جاز اسكانيا 114", category: "فلتر وقود - سيارات جاز", price: 111.00 },
+            { id: 97, code: "dff 321", name: "فلتر جاز هيونداي/ ميتسوبيشي", category: "فلتر وقود - سيارات جاز", price: 108.00 },
             { id: 98, code: "dff 301 cav", name: "حشو جرار روماني CAV", category: "فلتر وقود - سيارات جاز", price: 57.00 },
-            { id: 99, code: "dff 300 s", name: "حشو لتر مرسيدس سلك بريسبود", category: "فلتر وقود - سيارات جاز", price: 45.00 },
+            { id: 99, code: "dff 308 s", name: "حشو لتر مرسيدس سلك بريميوم", category: "فلتر وقود - سيارات جاز", price: 45.00 },
             { id: 100, code: "dff 430", name: "فلتر جاز اسكانيا", category: "فلتر وقود - سيارات جاز", price: 73.00 },
-            { id: 101, code: "dff 597 m", name: "فلتر جاز افيكو بحنفية", category: "فلتر وقود - سيارات جاز", price: 126.00 },
-            { id: 102, code: "dff 5420pl", name: "فلتر فاصل مرسيدس بدون كوباية", category: "فلتر وقود - سيارات جاز", price: 190.00 },
+            { id: 101, code: "dff 597 m", name: "فلتر جاز افيكو بحنفيه", category: "فلتر وقود - سيارات جاز", price: 126.00 },
+            { id: 102, code: "dff 5420pl", name: "فلتر فاصل مرسيدس بدون كوبايه", category: "فلتر وقود - سيارات جاز", price: 190.00 },
             { id: 103, code: "dff R90", name: "فلتر فاصل مرسيدس اكتروس", category: "فلتر وقود - سيارات جاز", price: 366.00 },
-            { id: 104, code: "dff 5947", name: "فلتر كوباية ديمكس", category: "فلتر وقود - سيارات جاز", price: 79.00 },
-            { id: 105, code: "dff ml125", name: "حشو فلتر جاز", category: "فلتر وقود - سيارات جاز", price: 95.30 },
+            { id: 104, code: "dff 5947", name: "فلتر كوبايه ديمكس", category: "فلتر وقود - سيارات جاز", price: 79.00 },
+            { id: 105, code: "dff ml125", name: "حشو", category: "فلتر وقود - سيارات جاز", price: 95.00 },
             { id: 106, code: "dff 5962", name: "فلتر جاز كهربا رينو", category: "فلتر وقود - سيارات جاز", price: 105.00 },
-            { id: 107, code: "R 2020", name: "حشو فاصل جاز ريكو", category: "فلتر وقود - سيارات جاز", price: 157.00 },
-            { id: 108, code: "R 2040", name: "حشو فاصل جاز ريكو", category: "فلتر وقود - سيارات جاز", price: 122.00 },
-            { id: 109, code: "dff 5930", name: "حشو فلتر جاز ديمكس / تويوتا", category: "فلتر وقود - سيارات جاز", price: 62.00 },
-            { id: 110, code: "dff 5158L", name: "فلتر جاز تويوتا كوستر كهرباء بفيشة", category: "فلتر وقود - سيارات جاز", price: 122.00 },
-            { id: 111, code: "dff 011", name: "فلتر جاز ميكروباص صيني كينج لونج", category: "فلتر وقود - سيارات جاز", price: 283.25 },
-            { id: 112, code: "dff ML 120", name: "حشو فلتر جاز", category: "فلتر وقود - سيارات جاز", price: 97.00 },
-            { id: 113, code: "dff 5732", name: "فلتر جاز ديمكس وش اصلي", category: "فلتر وقود - سيارات جاز", price: 62.00 },
+            { id: 107, code: "R 2020", name: "حشو فاصل جاز ريكور", category: "فلتر وقود - سيارات جاز", price: 157.00 },
+            { id: 108, code: "R 2040", name: "حشو فاصل جاز ريكور", category: "فلتر وقود - سيارات جاز", price: 122.00 },
+            { id: 109, code: "dff 5930", name: "حشوفلتر جاز ديمكس / تويوتا", category: "فلتر وقود - سيارات جاز", price: 62.00 },
+            { id: 110, code: "dff 5158L", name: "فلتر جاز تويوتا  كوستر كهرباء بفيشه", category: "فلتر وقود - سيارات جاز", price: 122.00 },
+            { id: 111, code: "dff 011", name: "فلتر جاز ميكروباص صينى كينج لونج", category: "فلتر وقود - سيارات جاز", price: 283.25 },
+            { id: 112, code: "dff  ML 120", name: "حشو فلتر جاز", category: "فلتر وقود - سيارات جاز", price: 97.00 },
+            { id: 113, code: "dff 5732", name: "فلتر جاز ديمكس وش اصلى", category: "فلتر وقود - سيارات جاز", price: 62.00 },
             { id: 114, code: "dff 5308 ost", name: "حشو لتر مرسيدس سلك", category: "فلتر وقود - سيارات جاز", price: 38.00 },
-            { id: 115, code: "dfe 500K", name: "حشو جاز اكتروس", category: "فلتر وقود - سيارات جاز", price: 195.00 },
+            { id: 115, code: "dfe 500K", name: "حشو جاز أكتروس", category: "فلتر وقود - سيارات جاز", price: 195.00 },
             { id: 116, code: "FF 183", name: "جاز معدات", category: "فلتر وقود - سيارات جاز", price: 128.00 },
-            { id: 117, code: "dff L070", name: "حشو جاز بخاخة تويوتا D4", category: "فلتر وقود - سيارات جاز", price: 103.00 },
+            { id: 117, code: "dff L070", name: "حشو جازبخاخه تويوتا D4", category: "فلتر وقود - سيارات جاز", price: 103.00 },
             { id: 118, code: "FS 1242", name: "جاز ميتسوبيشي", category: "فلتر وقود - سيارات جاز", price: 330.00 },
             { id: 119, code: "FF 5507", name: "جاز فولفو SP928M", category: "فلتر وقود - سيارات جاز", price: 350.00 },
             { id: 120, code: "FS 1212", name: "جاز كوماتسو SP470M", category: "فلتر وقود - سيارات جاز", price: 180.00 },
             { id: 121, code: "dff 5649", name: "فلتر بنزين دايو", category: "فلتر وقود - سيارات جاز", price: 75.00 },
-            { id: 122, code: "dfe 5765", name: "حشو جاز جاردنر", category: "فلتر وقود - سيارات جاز", price: 52.00 },
-
-            { id: 123, code: "dfa 52000", name: "فلتر هواء تويوتا ميكروباص", category: "فلتر هواء", price: 116.00 },
-            { id: 124, code: "dfa 52000 G", name: "فلتر هواء تويوتا ميكروباص جرين", category: "فلتر هواء", price: 116.00 },
-            { id: 125, code: "dfa 5441", name: "فلتر هواء ديابة ٩٤", category: "فلتر هواء", price: 115.00 },
-            { id: 126, code: "dfa 5061", name: "فلتر هواء شيفروليه لاف", category: "فلتر هواء", price: 77.00 },
-            { id: 127, code: "dfa 5082 L", name: "فلتر هواء كلارك ٥٠٨٢ قصير", category: "فلتر هواء", price: 110.00 },
-            { id: 128, code: "dfa 5465", name: "فلتر هواء جامبو", category: "فلتر هواء", price: 205.00 },
-            { id: 129, code: "dfa 5112", name: "عمة هواء اسكانيا ١١٢", category: "فلتر هواء", price: 920.00 },
-            { id: 130, code: "dfa 5113", name: "عمة هواء اسكانيا ١١٣", category: "فلتر هواء", price: 550.00 },
-            { id: 131, code: "dfa 5113 S", name: "عمة هواء اسكانيا ١١٣ صاج", category: "فلتر هواء", price: 690.00 },
-            { id: 132, code: "dfa 5225", name: "عمة هواء مرسيدس ٣٥", category: "فلتر هواء", price: 700.00 },
-            { id: 133, code: "dfa 5225 S", name: "عمة هواء مرسيدس ٣٥ صاج", category: "فلتر هواء", price: 850.00 },
-            { id: 134, code: "dfa 5325", name: "عمة هواء تربو", category: "فلتر هواء", price: 1065.00 },
-            { id: 135, code: "dfa 5303", name: "عمة هواء ١٠ سلندر", category: "فلتر هواء", price: 745.00 },
-            { id: 136, code: "dfa 54100", name: "فلتر هواء مازدا ٤١٠٠", category: "فلتر هواء", price: 210.00 },
-            { id: 137, code: "dfa 55060", name: "عمة هواء مان تيجا", category: "فلتر هواء", price: 690.00 },
-            { id: 138, code: "dfa 55061", name: "عمة هواء اكتروس غبور طويل", category: "فلتر هواء", price: 720.00 },
-            { id: 139, code: "dfa 5388", name: "عمة هواء مرسيدس ٢٩", category: "فلتر هواء", price: 515.00 },
-            { id: 140, code: "dfa 53500", name: "فلتر هواء ميتسوبيشي ٣٥٠٠", category: "فلتر هواء", price: 184.00 },
-            { id: 141, code: "dfa 5491", name: "عمة هواء مرسيدس ٤٤", category: "فلتر هواء", price: 733.00 },
-            { id: 142, code: "dfa 5460", name: "فلتر هواء سوزوكي ورق", category: "فلتر هواء", price: 83.00 },
-            { id: 143, code: "dfa 5454", name: "فلتر هواء دايهاتسو بمروحة", category: "فلتر هواء", price: 147.00 },
-            { id: 144, code: "dfa 57100", name: "فلتر هواء ديمكس", category: "فلتر هواء", price: 148.00 },
-            { id: 145, code: "dfa 5317", name: "فلتر هواء ايسوزو باص", category: "فلتر هواء", price: 119.00 },
-            { id: 146, code: "dfa 5590", name: "فلتر هواء داخلي مرسيدس ٢٢٥", category: "فلتر هواء", price: 259.00 },
-            { id: 147, code: "dfa 5155", name: "فلتر هواء كوماتسو ٥ طن - هيتاشي ٦٠", category: "فلتر هواء", price: 133.00 },
+            { id: 122, code: "dfa 52000", name: "فلتر هواء تويوتا ميكروباص", category: "فلتر هواء", price: 116.00 },
+            { id: 123, code: "dfa 52000 G", name: "فلتر هواء تويوتا ميكروباص جرين", category: "فلتر هواء", price: 116.00 },
+            { id: 124, code: "dfa 5441", name: "فلتر هواء دبابه 94", category: "فلتر هواء", price: 115.00 },
+            { id: 125, code: "dfa 5061", name: "فلتر هواء شيفروليه لاف", category: "فلتر هواء", price: 77.00 },
+            { id: 126, code: "dfa 5082 L", name: "فلتر هواء كلارك 5082 قصير", category: "فلتر هواء", price: 110.00 },
+            { id: 127, code: "dfa 5465", name: "فلتر هواء جامبو", category: "فلتر هواء", price: 205.00 },
+            { id: 128, code: "dfa 5112", name: "عمه هواء اسكانيا 112", category: "فلتر هواء", price: 920.00 },
+            { id: 129, code: "dfa 5113", name: "عمه هواء اسكانيا 113", category: "فلتر هواء", price: 550.00 },
+            { id: 130, code: "dfa 5113 S", name: "عمه هواء اسكانيا 113 صاج", category: "فلتر هواء", price: 690.00 },
+            { id: 131, code: "dfa 5225", name: "عمه هواء مرسيدس 35", category: "فلتر هواء", price: 700.00 },
+            { id: 132, code: "dfa 5225 S", name: "عمه هواء مرسيدس 35 صاج", category: "فلتر هواء", price: 850.00 },
+            { id: 133, code: "dfa 5325", name: "عمه هواء تربو", category: "فلتر هواء", price: 1065.00 },
+            { id: 134, code: "dfa 5303", name: "عمه هواء 10سلندر", category: "فلتر هواء", price: 745.00 },
+            { id: 135, code: "dfa 54100", name: "فلتر هواء مازدا 4100", category: "فلتر هواء", price: 210.00 },
+            { id: 136, code: "dfa 55060", name: "عمه هواء مان تيجا", category: "فلتر هواء", price: 690.00 },
+            { id: 137, code: "dfa 55061", name: "عمه هواء اكتروس غبور طويل", category: "فلتر هواء", price: 720.00 },
+            { id: 138, code: "dfa 5388", name: "عمه هواء مرسيدس 29", category: "فلتر هواء", price: 515.00 },
+            { id: 139, code: "dfa 53500", name: "فلتر هواء ميتسوبيشي 3500", category: "فلتر هواء", price: 184.00 },
+            { id: 140, code: "dfa 5491", name: "عمه هواء مرسيدس 44", category: "فلتر هواء", price: 733.00 },
+            { id: 141, code: "dfa 5460", name: "فلتر هواء سوزوكي ورق", category: "فلتر هواء", price: 83.00 },
+            { id: 142, code: "dfa 5454", name: "فلتر هواء ديهاتسو بمروحه", category: "فلتر هواء", price: 147.00 },
+            { id: 143, code: "dfa 57100", name: "فلتر هواء ديمكس", category: "فلتر هواء", price: 148.00 },
+            { id: 144, code: "dfa 5109", name: "فلتر هواء لانسر مدور", category: "فلتر هواء", price: 0.00 },
+            { id: 145, code: "dfa 5317", name: "فلتر هواء  ايسوزو  باص", category: "فلتر هواء", price: 119.00 },
+            { id: 146, code: "dfa 5590", name: "فلتر هواء داخلي مرسيدس225", category: "فلتر هواء", price: 259.00 },
+            { id: 147, code: "dfa 5155", name: "فلتر هواء كوماتسو 5 طن -هيتاشي 60", category: "فلتر هواء", price: 133.00 },
             { id: 148, code: "dfa 57110", name: "فلتر هواء تويوتا فيجو", category: "فلتر هواء", price: 272.00 },
-            { id: 149, code: "dfa 5F2000", name: "فلتر هواء مان نقل اف ٢٠٠٠", category: "فلتر هواء", price: 835.00 },
-            { id: 150, code: "dfa 51549", name: "فلتر هواء ايسوزو باص / هاشم باص", category: "فلتر هواء", price: 138.00 },
+            { id: 149, code: "dfa 5F2000", name: "فلتر هواء مان نقل اف 2000", category: "فلتر هواء", price: 835.00 },
+            { id: 150, code: "dfa 51549", name: "فلتر هواء ايسوزو باص/ هاشم باص", category: "فلتر هواء", price: 138.00 },
             { id: 151, code: "dfa 5940", name: "فلتر هواء جامبو حديث - حيطة", category: "فلتر هواء", price: 360.00 },
-            { id: 152, code: "dfa 52001", name: "فلتر هواء تويوتا ١٩٨٤", category: "فلتر هواء", price: 119.00 },
+            { id: 152, code: "dfa 52001", name: "فلتر هواء تويوتا 1984", category: "فلتر هواء", price: 119.00 },
             { id: 153, code: "dfa 51657", name: "فلتر هواء تويوتا ميكروباص سقف عالي", category: "فلتر هواء", price: 185.00 },
-            { id: 154, code: "dfa 5020", name: "فلتر هواء تويوتا كرولا", category: "فلتر هواء", price: 52.00 },
-            { id: 155, code: "dfa 5050", name: "فلتر هواء تويوتا يارس", category: "فلتر هواء", price: 52.00 },
-            { id: 156, code: "dfa 5266", name: "فلتر هواء ديمكس ٢٠١٧ مربع", category: "فلتر هواء", price: 129.00 },
-            { id: 157, code: "dfa 5267", name: "فلتر هواء مرسيدس ٨ سلندر", category: "فلتر هواء", price: 700.00 },
+            { id: 154, code: "dfa 5020", name: "فلتر هواء تويوتا  كرولا", category: "فلتر هواء", price: 52.00 },
+            { id: 155, code: "dfa 5050", name: "فلتر هواء تويوتا  يارس", category: "فلتر هواء", price: 52.00 },
+            { id: 156, code: "dfa 5266", name: "فلتر هواء ديمكس 2017 مربع", category: "فلتر هواء", price: 129.00 },
+            { id: 157, code: "dfa 5267", name: "فلتر هواء مرسيدس 8 سلندر", category: "فلتر هواء", price: 700.00 },
             { id: 158, code: "dfa 5600", name: "فلتر هواء فيرنا", category: "فلتر هواء", price: 72.00 },
-            { id: 159, code: "dfa 5226", name: "فلتر هواء اسكانيا ١١١", category: "فلتر هواء", price: 542.00 },
+            { id: 159, code: "dfa 5226", name: "فلتر هواء اسكانيا 111", category: "فلتر هواء", price: 542.00 },
             { id: 160, code: "dfa 5005", name: "فلتر هواء رينو نقل", category: "فلتر هواء", price: 700.00 },
-            { id: 161, code: "dfa 5H002", name: "فلتر هيونداي HD72 نص نقل", category: "فلتر هواء", price: 200.00 },
-            { id: 162, code: "dfa 5101", name: "فلتر هواء كوماتسو EX100 / هيتاشي بمروحة", category: "فلتر هواء", price: 189.00 },
-            { id: 163, code: "dfa 5338-5354", name: "فلتر هواء كوماتسو ٢٢٠", category: "فلتر هواء", price: 542.00 },
-            { id: 164, code: "dfa 5220", name: "هواء دايو لانوس", category: "فلتر هواء", price: 75.00 },
-            { id: 165, code: "dfa 5450", name: "هواء شيفروليه اوبترا", category: "فلتر هواء", price: 95.00 },
-            { id: 166, code: "dfa 5R100", name: "هواء هيونداي RB - كيا سول - كيا ريو", category: "فلتر هواء", price: 94.00 },
-            { id: 167, code: "dfa 5x000", name: "هواء هيونداي النترا - هيونداي i30 - كيا سيراتو", category: "فلتر هواء", price: 94.00 },
-            { id: 168, code: "dfa 5D3300", name: "هواء توسان - سبورتاج", category: "فلتر هواء", price: 136.00 },
-            { id: 169, code: "dfa 5H000", name: "هواء كيا سيراتو", category: "فلتر هواء", price: 87.00 },
-            { id: 170, code: "dfa 57500", name: "هواء هيونداي ماتريكس", category: "فلتر هواء", price: 94.00 },
-            { id: 171, code: "dfa 5951", name: "هواء لانسر بومة موديل ٢٠٠٧", category: "فلتر هواء", price: 102.00 },
-
-            { id: 172, code: "LF 667", name: "فلتر زيت كاتربيلر - رينو - فولفو R0739 - اسكانيا (بروفيل)", category: "بروفيل (زيت وجاز)", price: 257.00 },
-            { id: 173, code: "LF 3328", name: "فلتر زيت جرار فيات كوماتسو ٢٠٠ (بروفيل)", category: "بروفيل (زيت وجاز)", price: 185.00 },
-            { id: 174, code: "C 518", name: "فلتر زيت جامبو حديث حشوه واحده (بروفيل)", category: "بروفيل (زيت وجاز)", price: 200.00 },
-            { id: 175, code: "304", name: "فلتر زيت هيونداي (بروفيل)", category: "بروفيل (زيت وجاز)", price: 63.75 },
-            { id: 176, code: "415", name: "فلتر زيت لانسر (بروفيل)", category: "بروفيل (زيت وجاز)", price: 53.25 },
-            { id: 177, code: "110", name: "فلتر زيت كرولا (بروفيل)", category: "بروفيل (زيت وجاز)", price: 50.75 },
-            { id: 178, code: "529", name: "فلتر زيت دايو (بروفيل)", category: "بروفيل (زيت وجاز)", price: 59.00 },
-            { id: 179, code: "224", name: "فلتر زيت نيسان (بروفيل)", category: "بروفيل (زيت وجاز)", price: 49.75 },
-            { id: 180, code: "C115", name: "فلتر زيت تويوتا L3 (بروفيل)", category: "بروفيل (زيت وجاز)", price: 112.00 },
-            { id: 181, code: "YZZD2", name: "فلتر زيت بخاخه تويوتا (بروفيل)", category: "بروفيل (زيت وجاز)", price: 72.00 },
-            { id: 182, code: "YZZD4", name: "فلتر زيت بخاخه تويوتا D4 (بروفيل)", category: "بروفيل (زيت وجاز)", price: 76.00 },
-            { id: 183, code: "TB 9454", name: "زيت هيدروليك (بروفيل)", category: "بروفيل (زيت وجاز)", price: 1157.00 },
-            { id: 184, code: "HF 28885", name: "زيت هيدروليك (بروفيل)", category: "بروفيل (زيت وجاز)", price: 667.00 },
-            { id: 185, code: "LF 777", name: "زيت كامنز SP1505 (بروفيل)", category: "بروفيل (زيت وجاز)", price: 360.00 },
-            { id: 186, code: "LF 703", name: "زيت كاتربيلر (بروفيل)", category: "بروفيل (زيت وجاز)", price: 360.00 },
-            { id: 187, code: "LF 9027", name: "فلتر زيت بروفيل LF 9027", category: "بروفيل (زيت وجاز)", price: 283.25 },
-            { id: 188, code: "LF 9030", name: "فلتر زيت بروفيل LF 9030", category: "بروفيل (زيت وجاز)", price: 247.80 },
-            { id: 189, code: "8-97309927-0", name: "فلتر زيت ديمكس (بروفيل)", category: "بروفيل (زيت وجاز)", price: 70.00 },
-            { id: 190, code: "LF 3386", name: "حشو زيت نيسان (بروفيل)", category: "بروفيل (زيت وجاز)", price: 189.00 },
-            { id: 191, code: "LF 3629", name: "حشو زيت نيسان (بروفيل)", category: "بروفيل (زيت وجاز)", price: 240.00 },
-            { id: 192, code: "FF 185", name: "فلتر جاز كاتربيلر - كامنز - كوماتسو - مرسيدس ٢٨ راكب (بروفيل)", category: "بروفيل (زيت وجاز)", price: 125.00 },
-            { id: 193, code: "PL 420", name: "فلتر فاصل مرسيدس بالكوباية (بروفيل)", category: "بروفيل (زيت وجاز)", price: 315.00 },
-            { id: 194, code: "R 90", name: "فلتر فاصل مرسيدس اكتروس بالكوباية (بروفيل)", category: "بروفيل (زيت وجاز)", price: 365.00 },
-            { id: 195, code: "R 60P", name: "فلتر فاصل مياه (بروفيل)", category: "بروفيل (زيت وجاز)", price: 253.75 },
-            { id: 196, code: "FS 1251", name: "فلتر فاصل مياه (بروفيل)", category: "بروفيل (زيت وجاز)", price: 142.00 },
-            { id: 197, code: "FS 1212", name: "جاز كوماتسو SP470M (بروفيل)", category: "بروفيل (زيت وجاز)", price: 185.00 },
-            { id: 198, code: "FS 19580", name: "فلتر فاصل مياه (بروفيل)", category: "بروفيل (زيت وجاز)", price: 248.00 }
+            { id: 161, code: "dfa 5016", name: "فلتر هواء مولد بركينز", category: "فلتر هواء", price: 146.00 },
+            { id: 162, code: "dfa 5040", name: "فلتر هواء بيركينز/ كوبوتا / كومباين", category: "فلتر هواء", price: 244.00 },
+            { id: 163, code: "dfa 5131", name: "فلتر هواء ميتسوبيشي باص - رينو", category: "فلتر هواء", price: 615.00 },
+            { id: 164, code: "dfa 5486", name: "فلتر هواء معدات", category: "فلتر هواء", price: 980.00 },
+            { id: 165, code: "dfa 5628", name: "فلتر هواء معدات", category: "فلتر هواء", price: 785.00 },
+            { id: 166, code: "dfa 5460 L", name: "فلتر هواء سوزوكى لباد", category: "فلتر هواء", price: 82.00 },
+            { id: 167, code: "dfa  5460 OST", name: "فلتر هواء سوزوكى لباد OST", category: "فلتر هواء", price: 79.00 },
+            { id: 168, code: "dfa 6000", name: "فلتر هواء توكتوك مربع", category: "فلتر هواء", price: 68.00 },
+            { id: 169, code: "dfa 5611", name: "عمة هواء حفار", category: "فلتر هواء", price: 720.00 },
+            { id: 170, code: "dfa 5525", name: "فلتر هواء ميتسوبيشي كانتر", category: "فلتر هواء", price: 210.00 },
+            { id: 171, code: "dfa 5525 بدون سلك", name: "فلتر هواء ميتسوبيشي كانتر بدون سلك", category: "فلتر هواء", price: 200.00 },
+            { id: 172, code: "dfa 5143", name: "فلتر هواء رينو نقل + نيو مرسيدس", category: "فلتر هواء", price: 740.00 },
+            { id: 173, code: "dfa 5159", name: "فلتر هواء كوبوتا شبك - كوماتسو 3 طن", category: "فلتر هواء", price: 101.00 },
+            { id: 174, code: "dfa 5031/5032", name: "طقم فلتر  هواء جي 612503/612504", category: "فلتر هواء", price: 903.00 },
+            { id: 175, code: "dfa 5111/5112", name: "طقم فلتر هواء كاتر بللر 6", category: "فلتر هواء", price: 615.00 },
+            { id: 176, code: "dfa 5051", name: "فلتر هواء كلارك تويوتا DFA 5065", category: "فلتر هواء", price: 175.00 },
+            { id: 177, code: "dfa  5231", name: "فلتر هواء كوماتسو 100", category: "فلتر هواء", price: 205.00 },
+            { id: 178, code: "dfa 1609", name: "فلتر هواء نيسان ابو اسماعيل", category: "فلتر هواء", price: 165.00 },
+            { id: 179, code: "dfa 5114", name: "فلتر هواء اسكانيا 114", category: "فلتر هواء", price: 780.00 },
+            { id: 180, code: "dfa 5023/5024", name: "طقم فلتر هواء كاتر بللر8", category: "فلتر هواء", price: 780.00 },
+            { id: 181, code: "dfa 5110", name: "فلتر هواء نصر 256 ماجروس 10 سلندر", category: "فلتر هواء", price: 290.00 },
+            { id: 182, code: "dfa 5220", name: "هواء دايو لانوس", category: "فلتر هواء", price: 75.00 },
+            { id: 183, code: "dfa 5450", name: "هواء شفولية أوبترا", category: "فلتر هواء", price: 95.00 },
+            { id: 184, code: "dfa 5R100", name: "هواء هيونداي RB - كيا سول - كيا Rio", category: "فلتر هواء", price: 94.00 },
+            { id: 185, code: "dfa 5x000", name: "هواء هيونداي النترا- هيوندايi30 - كيا سيراتو", category: "فلتر هواء", price: 94.00 },
+            { id: 186, code: "dfa 5D3300", name: "هواء توسان - سبورتاج", category: "فلتر هواء", price: 136.00 },
+            { id: 187, code: "dfa 5H000", name: "هواء كيا سيراتو", category: "فلتر هواء", price: 87.00 },
+            { id: 188, code: "dfa 57500", name: "هواء هيونداي ماتريكس", category: "فلتر هواء", price: 94.00 },
+            { id: 189, code: "dfa 5951", name: "هواء لانسر بومة موديل 2007", category: "فلتر هواء", price: 102.00 },
+            { id: 190, code: "dfa 5115", name: "هواء داخلي 5114", category: "فلتر هواء", price: 265.00 },
+            { id: 191, code: "dfa 5293", name: "فلتر هواء نصر 190+ ماجروس 8 سلندر خارجي", category: "فلتر هواء", price: 250.00 },
+            { id: 192, code: "dfa 57003", name: "خارجي رينو حديث", category: "فلتر هواء", price: 920.00 },
+            { id: 193, code: "dfa 5085/5086", name: "طقم هواء لودر H966", category: "فلتر هواء", price: 1800.00 },
+            { id: 194, code: "dfa 5327 خارجي", name: "dfa 5327 خارجي", category: "فلتر هواء", price: 700.00 },
+            { id: 195, code: "dfa 51657 سلك +ورق", name: "فلتر هواء تويوتا ميكروباص سقف عالي", category: "فلتر هواء", price: 155.00 },
+            { id: 196, code: "dfa 5449", name: "فلتر هواء كلارك 25000 AF25353", category: "فلتر هواء", price: 140.00 },
+            { id: 197, code: "dfa 5177", name: "هواء كوماتسو - كوبوتا - كاتر بيلر- كاوازاكي داخلي 5176", category: "فلتر هواء", price: 180.00 },
+            { id: 198, code: "dfa 5784", name: "دايو كهربا حفار ودوسان", category: "فلتر هواء", price: 685.00 },
+            { id: 199, code: "dfa 1706", name: "مرسيدس شبل 240 جاموسة 30 راكب", category: "فلتر هواء", price: 455.00 },
+            { id: 200, code: "dfa 5109", name: "فلتر هواء خارجي حفار كوباكو", category: "فلتر هواء", price: 598.00 },
+            { id: 201, code: "dfa 5109 / 5351", name: "طقم هواء حفار كوبلكو", category: "فلتر هواء", price: 810.00 },
+            { id: 202, code: "dfa 5153", name: "فلتر هواء خارجي معدات والشاحنات والمحركات والأناش العملاقة", category: "فلتر هواء", price: 940.00 },
+            { id: 203, code: "dfa 5154", name: "فلتر هواء داخلي معدات والشاحنات والمحركات والأناش العملاقة", category: "فلتر هواء", price: 550.00 },
+            { id: 204, code: "dfa 5803", name: "هواء اسكانيا 114 حديث بأرجل", category: "فلتر هواء", price: 950.00 },
+            { id: 205, code: "dfa 5H002", name: "فلتر هيونداي HD72  نص نقل", category: "فلتر هواء", price: 200.00 },
+            { id: 206, code: "بمروحةdfa 5101", name: "فلتر هواء كوماتسو H 50/ هيتاشي EX100", category: "فلتر هواء", price: 189.00 },
+            { id: 207, code: "dfa 5338 - 5354", name: "فلتر هواء كوماتسو 220", category: "فلتر هواء", price: 542.00 },
+            { id: 208, code: "dfa 5296", name: "فلتر هواء معدات هيتاشى 200", category: "فلتر هواء", price: 325.00 },
+            { id: 209, code: "dfa  5418", name: "فلتر هواء هيتاشي 100", category: "فلتر هواء", price: 228.00 },
+            { id: 210, code: "dfa 5315", name: "طقم كوماتسو -كاواساكي 70", category: "فلتر هواء", price: 495.00 },
+            { id: 211, code: "dfa 5529", name: "فلتر هواء كوماتسو 120", category: "فلتر هواء", price: 240.00 },
+            { id: 212, code: "dfa 5158", name: "فلتر هواء بيركنز- كمنز - كات -جوندير", category: "فلتر هواء", price: 274.00 },
+            { id: 213, code: "ost 20000", name: "هواء تويوتا OST", category: "فلتر هواء", price: 100.00 },
+            { id: 214, code: "dfa 57003-57004", name: "طقم رينو حديث", category: "فلتر هواء", price: 1210.00 },
+            { id: 215, code: "dfa 5137", name: "فلتر هواء ميتسوبيشي", category: "فلتر هواء", price: 595.00 },
+            { id: 216, code: "dfa 57000", name: "فلتر هواء توكتوك", category: "فلتر هواء", price: 72.00 },
+            { id: 217, code: "dfa  57002", name: "فلتر هواء داخلي مان اف 2000", category: "فلتر هواء", price: 255.00 },
+            { id: 218, code: "dfa 57097", name: "فلتر هواء داخلى مرسيدس400", category: "فلتر هواء", price: 210.00 },
+            { id: 219, code: "dfa 5402", name: "فلتر هواء رينو البجعة", category: "فلتر هواء", price: 740.00 },
+            { id: 220, code: "dfa 5403", name: "فلتر هواء داخلي رينو البجعة", category: "فلتر هواء", price: 300.00 },
+            { id: 221, code: "dfa 5098 S", name: "فلتر هواء تويتا كوستر", category: "فلتر هواء", price: 188.00 },
+            { id: 222, code: "dfa 5160", name: "فلتر هواء فيات نقل خارجي", category: "فلتر هواء", price: 515.00 },
+            { id: 223, code: "dfa 5161", name: "فلتر هواء فيات داخلي", category: "فلتر هواء", price: 150.00 },
+            { id: 224, code: "dfa 5091", name: "فلتر هواء نيسان سلعوه", category: "فلتر هواء", price: 135.00 },
+            { id: 225, code: "dfa 5579", name: "فلتر هواء اكتروس 8 سلندر", category: "فلتر هواء", price: 975.00 },
+            { id: 226, code: "dfa 5580", name: "فلتر هواء اكتروس 6سلندر", category: "فلتر هواء", price: 840.00 },
+            { id: 227, code: "dfa MB2", name: "فلتر هواء اكتروس مرسيديس", category: "فلتر هواء", price: 1700.00 },
+            { id: 228, code: "dfa 159A", name: "فلتر هواء كوبوتا بطاسة", category: "فلتر هواء", price: 115.00 },
+            { id: 229, code: "dfa 155A", name: "فلتر هواء معدات كوبوتا طاسة", category: "فلتر هواء", price: 155.00 },
+            { id: 230, code: "SV0010", name: "فلتر هواء قاشقاى 010", category: "فلتر هواء", price: 96.00 },
+            { id: 231, code: "N17", name: "فلتر هواء نيسان جديد", category: "فلتر هواء", price: 95.00 },
+            { id: 232, code: "c73", name: "فلتر هواء سنترا", category: "فلتر هواء", price: 98.00 },
+            { id: 233, code: "dfa 5082", name: "فلتر هواء كلارك", category: "فلتر هواء", price: 115.00 },
+            { id: 234, code: "dfa 5228", name: "ماجروس - دويتس - مان - مرسيدس", category: "فلتر هواء", price: 470.00 },
+            { id: 235, code: "dfa 5026", name: "TOYOTA FORK LIFTطقم", category: "فلتر هواء", price: 265.00 },
+            { id: 236, code: "بسلك dfa 1609", name: "هواء نيسان أبو اسماعيل بسلك", category: "فلتر هواء", price: 180.00 },
+            { id: 237, code: "dfa 5026", name: "خارجي TOYOTA", category: "فلتر هواء", price: 168.00 },
+            { id: 238, code: "dfa 5012", name: "هواء كلارك", category: "فلتر هواء", price: 128.00 },
+            { id: 239, code: "dfa 5015", name: "هواء نيسان قصير", category: "فلتر هواء", price: 118.00 },
+            { id: 240, code: "dfa 5176", name: "هواء كوماتسو - كوبوتا - كاتر بيلر- كاوازاكي", category: "فلتر هواء", price: 330.00 },
+            { id: 241, code: "dfa 5360", name: "هواء كانتر قديم", category: "فلتر هواء", price: 170.00 },
+            { id: 242, code: "dfa 5074 S", name: "فلتر هواء شاهين", category: "فلتر هواء", price: 99.00 },
+            { id: 243, code: "dfa 5610", name: "فلتر هوار جامبو خليجى", category: "فلتر هواء", price: 285.00 },
+            { id: 244, code: "dfa 52000 free", name: "فلتر هواء تويوتا خفيف", category: "فلتر هواء", price: 95.00 },
+            { id: 245, code: "dfa 5527", name: "عمه فولفو", category: "فلتر هواء", price: 1250.00 },
+            { id: 246, code: "dfa 5677-5678", name: "عمه فولفو", category: "فلتر هواء", price: 1850.00 },
+            { id: 247, code: "dfa 465 Diesel", name: "هواء جامبو ديزل", category: "فلتر هواء", price: 189.00 },
+            { id: 248, code: "dfa 5021", name: "خارجي بركينز- حفار1340-1341", category: "فلتر هواء", price: 875.00 },
+            { id: 249, code: "dfa 5022", name: "داخلي بركينز- حفار1340-1341", category: "فلتر هواء", price: 285.00 },
+            { id: 250, code: "dfa 7097P", name: "داخلي مرسيدس ورق عادي+سلك", category: "فلتر هواء", price: 250.00 },
+            { id: 251, code: "dfa 5528", name: "داخلي فولفو طويل", category: "فلتر هواء", price: 300.00 },
+            { id: 252, code: "dfa 5530", name: "داخلي فولفو قصير", category: "فلتر هواء", price: 265.00 },
+            { id: 253, code: "dfa 5092", name: "فلتر هواء مرسيدس 400", category: "فلتر هواء", price: 725.00 },
+            { id: 254, code: "dfa 5342", name: "فلتر هواء كوبوتا بطاسة", category: "فلتر هواء", price: 170.00 },
+            { id: 255, code: "dfa 5117/5118", name: "طقم كاتر بيلر", category: "فلتر هواء", price: 1318.00 },
+            { id: 256, code: "dfa 5046", name: "داخلي فلتر الهواء 5016", category: "فلتر هواء", price: 110.00 },
+            { id: 257, code: "dfa 5H1", name: "فلتر هواء هيونداي H1", category: "فلتر هواء", price: 165.00 },
+            { id: 258, code: "dfa 2059 L", name: "فلتر هواء mb4", category: "فلتر هواء", price: 2100.00 },
+            { id: 259, code: "dfa 2060L", name: "فلتر هواء mb4", category: "فلتر هواء", price: 2040.00 },
+            { id: 260, code: "dfa 5157", name: "فلتر هواء كوبوتا بمروحة", category: "فلتر هواء", price: 80.00 },
+            { id: 261, code: "dfa 5535/5358", name: "طقم هواء جرار فيات 130F", category: "فلتر هواء", price: 575.00 },
+            { id: 262, code: "dfa 5537/5538", name: "طقم هواء كوماتسو PC210", category: "فلتر هواء", price: 605.00 },
+            { id: 263, code: "dfa 5304", name: "هواء كوماتسو خارجي فريكاوا AF1934M", category: "فلتر هواء", price: 525.00 },
+            { id: 264, code: "dfa 5305", name: "هواء كوماتسو داخلي فربكاوا   AF1935M", category: "فلتر هواء", price: 185.00 },
+            { id: 265, code: "dfa 52002", name: "هواء تويوتا قصراوي", category: "فلتر هواء", price: 175.00 },
+            { id: 266, code: "dfa 55062", name: "هواء داخلي مان تيجا", category: "فلتر هواء", price: 495.00 },
+            { id: 267, code: "LF 667", name: "فلتر زيت كاتر بيلر - رينو - فولفوR0739 - اسكانيا (بروفيل)", category: "بروفيل (زيت وجاز)", price: 257.00 },
+            { id: 268, code: "LF 3328", name: "فلتر زيت جرار فيات كوماتسو 200 (بروفيل)", category: "بروفيل (زيت وجاز)", price: 185.00 },
+            { id: 269, code: "C 518", name: "فلتر زيت جامبو حديث -حشوه واحده (بروفيل)", category: "بروفيل (زيت وجاز)", price: 200.00 },
+            { id: 270, code: "304", name: "فلتر زيت هيونداي (بروفيل)", category: "بروفيل (زيت وجاز)", price: 63.75 },
+            { id: 271, code: "415", name: "فلتر زيت لانسر (بروفيل)", category: "بروفيل (زيت وجاز)", price: 53.25 },
+            { id: 272, code: "110", name: "فلتر زيت كرولا (بروفيل)", category: "بروفيل (زيت وجاز)", price: 50.75 },
+            { id: 273, code: "529", name: "فلتر زيت دايو (بروفيل)", category: "بروفيل (زيت وجاز)", price: 59.00 },
+            { id: 274, code: "224", name: "فلتر زيت نيسان (بروفيل)", category: "بروفيل (زيت وجاز)", price: 49.75 },
+            { id: 275, code: "C115", name: "فلتر زيت تويوتا L3 (بروفيل)", category: "بروفيل (زيت وجاز)", price: 112.00 },
+            { id: 276, code: "YZZD2", name: "فلتر زيت بخاخه تويوتا (بروفيل)", category: "بروفيل (زيت وجاز)", price: 72.00 },
+            { id: 277, code: "YZZD4", name: "فلتر زيت بخاخه تويوتا D4 (بروفيل)", category: "بروفيل (زيت وجاز)", price: 76.00 },
+            { id: 278, code: "TB 9454", name: "زيت هيدروليك (بروفيل)", category: "بروفيل (زيت وجاز)", price: 1157.00 },
+            { id: 279, code: "HF 28885", name: "زيت هيدروليك (بروفيل)", category: "بروفيل (زيت وجاز)", price: 667.00 },
+            { id: 280, code: "LF 777", name: "زيت كامنز SP1505 (بروفيل)", category: "بروفيل (زيت وجاز)", price: 360.00 },
+            { id: 281, code: "LF 703", name: "زيت كاتر بيلر (بروفيل)", category: "بروفيل (زيت وجاز)", price: 360.00 },
+            { id: 282, code: "LF 9027", name: "LF 9027 (بروفيل)", category: "بروفيل (زيت وجاز)", price: 283.25 },
+            { id: 283, code: "LF 9030", name: "LF 9030 (بروفيل)", category: "بروفيل (زيت وجاز)", price: 247.80 },
+            { id: 284, code: "8-97309927-0", name: "فلتر زيت ديمكس (بروفيل)", category: "بروفيل (زيت وجاز)", price: 70.00 },
+            { id: 285, code: "LF 3386", name: "حشو زيت نيسان (بروفيل)", category: "بروفيل (زيت وجاز)", price: 189.00 },
+            { id: 286, code: "LF 3629", name: "حشو زيت نيسان (بروفيل)", category: "بروفيل (زيت وجاز)", price: 240.00 },
+            { id: 287, code: "LF 3000", name: "فلتر زيت كامنز - سامسونج (بروفيل)", category: "بروفيل (زيت وجاز)", price: 500.00 },
+            { id: 288, code: "LF 3666", name: "فلتز زيت مازدا قصير (بروفيل)", category: "بروفيل (زيت وجاز)", price: 183.00 },
+            { id: 289, code: "LF 3313", name: "فلترزيت بركينز - كامنز (بروفيل)", category: "بروفيل (زيت وجاز)", price: 105.00 },
+            { id: 290, code: "LF 670", name: "فلتر زيت كوماتسو - كامنز (بروفيل)", category: "بروفيل (زيت وجاز)", price: 335.00 },
+            { id: 291, code: "LF 9009", name: "فلتر زيت كامنز (بروفيل)", category: "بروفيل (زيت وجاز)", price: 515.00 },
+            { id: 292, code: "FF 185", name: "فلترجاز كاتر بيلر- كامنز- كوماتسو - مرسيدس 28 راكب (بروفيل)", category: "بروفيل (زيت وجاز)", price: 125.00 },
+            { id: 293, code: "PL 420", name: "فلتر فاصل مرسيدس بالكوباية (بروفيل)", category: "بروفيل (زيت وجاز)", price: 315.00 },
+            { id: 294, code: "R 90", name: "فلتر فاصل مرسيدس اكتروس بالكوباية (بروفيل)", category: "بروفيل (زيت وجاز)", price: 365.00 },
+            { id: 295, code: "R 60P", name: "فلتر فاصل مياة (بروفيل)", category: "بروفيل (زيت وجاز)", price: 253.75 },
+            { id: 296, code: "FS 1251", name: "فلتر فاصل مياة (بروفيل)", category: "بروفيل (زيت وجاز)", price: 142.00 },
+            { id: 297, code: "FS 1212", name: "جاز كوماتسو SP470M (بروفيل)", category: "بروفيل (زيت وجاز)", price: 185.00 },
+            { id: 298, code: "FS 19580", name: "فلتر فاصل مياة (بروفيل)", category: "بروفيل (زيت وجاز)", price: 248.00 }
         ];
 
         const firebaseConfig = {
@@ -628,7 +751,7 @@
         };
 
         function loadData() {
-            try { filtersData = JSON.parse(localStorage.getItem('filters_price_list_v1')) || [...INITIAL_FILTERS_DATA]; }
+            try { filtersData = JSON.parse(localStorage.getItem('filters_price_list_v3_oct2026')) || [...INITIAL_FILTERS_DATA]; }
             catch(e) { filtersData = [...INITIAL_FILTERS_DATA]; }
             renderCategoryTabs(); renderItems();
 
@@ -656,7 +779,7 @@
                     const normalizedCloud = Array.isArray(cloudData) ? cloudData.filter(Boolean) : (cloudData && typeof cloudData === 'object' ? Object.values(cloudData).filter(Boolean) : null);
                     if (normalizedCloud && normalizedCloud.length > 0) {
                         filtersData = normalizedCloud;
-                        localStorage.setItem('filters_price_list_v1', JSON.stringify(filtersData));
+                        localStorage.setItem('filters_price_list_v3_oct2026', JSON.stringify(filtersData));
                         renderCategoryTabs(); renderItems();
                         document.getElementById('syncStatus').textContent = 'متصل - الأسعار متزامنة مباشرة';
                     } else {
@@ -738,7 +861,7 @@
 
         function saveData() {
             try {
-                localStorage.setItem('filters_price_list_v1', JSON.stringify(filtersData));
+                localStorage.setItem('filters_price_list_v3_oct2026', JSON.stringify(filtersData));
                 updateCounters();
                 if (firebaseReady && adminUser) {
                     firebase.database().ref('filters').set(filtersData).catch(e => showToast('تعذر حفظ البيانات على السحابة', 'error'));
@@ -857,6 +980,7 @@
 
                 return `
                     <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm hover:shadow-md hover:border-blue-300 transition flex flex-col justify-between gap-3 relative group">
+                        <!-- الصف العلوي: الكود والقسم -->
                         <div class="flex items-start justify-between gap-2">
                             <span class="bg-slate-900 text-amber-400 font-extrabold text-sm px-3 py-1 rounded-lg tracking-wider shadow-sm select-all" dir="ltr">
                                 ${escapeHtml(item.code)}
@@ -870,12 +994,14 @@
                             </div>
                         </div>
 
+                        <!-- اسم الصنف -->
                         <div class="my-1">
                             <h3 class="font-bold text-slate-800 text-base leading-snug">
                                 ${escapeHtml(item.name)}
                             </h3>
                         </div>
 
+                        <!-- السعر وأزرار التعديل السريع -->
                         <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
                             ${isEditingPrice ? `
                                 <div class="flex items-center gap-1.5 w-full">
@@ -1188,13 +1314,13 @@
             closeModal('backupModal');
             showConfirmModal(
                 'استعادة القائمة الأساسية',
-                'سيتم مسح جميع التعديلات والأصناف التي أضفتها والعودة للقائمة الأصلية. هل أنت متأكد؟',
+                'سيتم تحديث القائمة بالكامل إلى القائمة الجديدة (298 صنف) وحفظها على الموقع للعملاء. هل أنت متأكد؟',
                 () => {
                     filtersData = [...INITIAL_FILTERS_DATA];
                     saveData();
                     renderCategoryTabs();
                     renderItems();
-                    showToast('تمت استعادة القائمة الأساسية بنجاح');
+                    showToast('تم تحديث القائمة وحفظ الـ 298 صنف بنجاح');
                 }
             );
         }
@@ -1265,4 +1391,4 @@
         }
     </script>
 </body>
-</html>
+    </html>

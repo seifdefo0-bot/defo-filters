@@ -1988,6 +1988,10 @@
             try {
                 if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
                 firebaseReady = true;
+                // صفحة العميل قد تحاول التحميل قبل تهيئة Firebase عند تحديث الصفحة؛ أعد تشغيل المتابعة بعد التهيئة.
+                if (typeof renderClientOrderTracker === "function") {
+                    renderClientOrderTracker();
+                }
                 listenToActiveLinkDiscount();
                 firebase.auth().onAuthStateChanged(async user => {
                     adminUser = (isViewerMode || urlDiscount > 0) ? null : user;

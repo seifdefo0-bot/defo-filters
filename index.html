@@ -2397,14 +2397,19 @@
 
                         <div class="mx-4 my-4 p-4 rounded-2xl border-2 border-emerald-300 bg-emerald-50">
                             <div class="font-black text-emerald-900 text-sm mb-3">حساب مدفوعات الطلبية</div>
-                            <div class="flex flex-wrap items-end gap-3">
-                                <div class="text-xs font-extrabold text-slate-700 bg-white border border-slate-200 rounded-xl px-3 py-2">إجمالي الطلب: <span class="text-emerald-700" dir="ltr">${Number(ord.totalAmount || 0).toFixed(2)} ج.م</span></div>
-                                <label class="flex flex-col gap-1 text-xs font-extrabold text-slate-800"><span>العميل دفع كام؟ اكتب المبلغ هنا</span>
-                                    <input id="paidAmount_${escapeHtml(String(ord.id))}" type="number" min="0" max="${Number(ord.totalAmount || 0)}" step="0.01" value="${Math.max(0, Number(ord.paidAmount || 0)).toFixed(2)}" class="w-44 border-2 border-emerald-400 bg-white rounded-xl px-3 py-2.5 text-left font-black text-base" dir="ltr" placeholder="مثال: 500">
+                            <div class="flex flex-wrap items-end gap-2.5">
+                                <label class="flex flex-col gap-1 text-xs font-extrabold text-slate-800">
+                                    <span>اكتب قيمة الدفعة الجديدة</span>
+                                    <span class="flex items-center gap-1.5">
+                                        <input id="paidAmount_${escapeHtml(String(ord.id))}" type="number" min="0.01" max="${Math.max(0, Number(ord.totalAmount || 0) - Number(ord.paidAmount || 0))}" step="0.01" value="" class="w-36 border-2 border-emerald-400 bg-white rounded-xl px-3 py-2 text-left font-black text-base" dir="ltr" placeholder="مبلغ الدفعة">
+                                        <button type="button" onclick="saveOrderPayment('${escapeHtml(String(ord.id))}')" class="bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-2 rounded-lg text-xs font-black">تم</button>
+                                    </span>
                                 </label>
-                                <div class="text-sm font-black text-amber-900 bg-amber-100 border border-amber-300 rounded-xl px-3 py-2.5">المتبقي: ${Math.max(0, Number((Number(ord.totalAmount || 0) - Number(ord.paidAmount || 0)).toFixed(2))).toFixed(2)} ج.م</div>
-                                <button type="button" onclick="saveOrderPayment('${escapeHtml(String(ord.id))}')" class="bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-2.5 rounded-xl text-sm font-black">حفظ المدفوع</button>
+                                <div class="text-xs font-extrabold text-emerald-900 bg-white border border-emerald-200 rounded-xl px-3 py-2.5">المدفوع: <span dir="ltr">${Number(ord.paidAmount || 0).toFixed(2)} ج.م</span></div>
+                                <div class="text-xs font-extrabold text-slate-700 bg-white border border-slate-200 rounded-xl px-3 py-2.5">الإجمالي: <span class="text-emerald-700" dir="ltr">${Number(ord.totalAmount || 0).toFixed(2)} ج.م</span></div>
+                                <div class="text-xs font-black text-amber-900 bg-amber-100 border border-amber-300 rounded-xl px-3 py-2.5">الباقي: <span dir="ltr">${Math.max(0, Number((Number(ord.totalAmount || 0) - Number(ord.paidAmount || 0)).toFixed(2)))} ج.م</span></div>
                             </div>
+                            <div class="text-[11px] text-slate-600 mt-2">كل مرة تسجل دفعة جديدة هتتضاف على المدفوع السابق، والخانة هتفضل فاضية لاستقبال الدفعة اللي بعدها.</div>
                             <div class="flex flex-wrap gap-2 mt-3">
                                 <button type="button" onclick="copyOrderTrackingLink('${escapeHtml(String(ord.id))}')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-extrabold">نسخ رابط متابعة العميل</button>
                                 <button type="button" onclick="shareOrderTrackingWhatsApp('${escapeHtml(String(ord.id))}')" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl text-xs font-extrabold"><i class="fa-brands fa-whatsapp ml-1"></i>إرسال متابعة واتساب</button>
@@ -2448,26 +2453,29 @@
         async function saveOrderPayment(orderId) {
             if (!isAdminLoggedIn()) { showToast('تسجيل المدفوع متاح للإدارة فقط', 'error'); return; }
             const input = document.getElementById(`paidAmount_${orderId}`);
-            if (!input) { showToast('خانة المدفوع غير موجودة', 'error'); return; }
-            const paid = Number(input.value);
+            if (!input) { showToast('خانة الدفعة غير موجودة', 'error'); return; }
+            const payment = Number(input.value);
             const order = ordersData.find(o => String(o.id) === String(orderId));
             if (!order) { showToast('لم يتم العثور على الطلبية', 'error'); return; }
             const total = Number(order.totalAmount || 0);
-            if (!Number.isFinite(paid) || paid < 0 || paid > total) {
-                showToast('اكتب مبلغًا صحيحًا لا يزيد عن إجمالي الطلبية', 'error');
+            const previousPaid = Math.max(0, Number(order.paidAmount || 0));
+            const remaining = Math.max(0, Number((total - previousPaid).toFixed(2)));
+            if (!Number.isFinite(payment) || payment <= 0 || payment > remaining) {
+                showToast(`اكتب دفعة صحيحة لا تزيد عن المتبقي (${remaining.toFixed(2)} ج.م)`, 'error');
                 input.focus();
                 return;
             }
+            const newPaidTotal = Number((previousPaid + payment).toFixed(2));
             try {
                 if (firebaseReady) {
-                    await firebase.database().ref(`orders/${orderId}/paidAmount`).set(paid);
+                    await firebase.database().ref(`orders/${orderId}/paidAmount`).set(newPaidTotal);
                 } else {
                     showToast('اتصال Firebase غير متاح، لم يتم حفظ المبلغ', 'error');
                     return;
                 }
-                ordersData = ordersData.map(o => String(o.id) === String(orderId) ? { ...o, paidAmount: paid } : o);
+                ordersData = ordersData.map(o => String(o.id) === String(orderId) ? { ...o, paidAmount: newPaidTotal } : o);
                 renderOrdersHistory();
-                showToast('تم حفظ المبلغ المدفوع وحساب المتبقي');
+                showToast(`تم تسجيل الدفعة. المدفوع ${newPaidTotal.toFixed(2)} ج.م والمتبقي ${(total - newPaidTotal).toFixed(2)} ج.م`);
             } catch (err) {
                 console.error('Save paid amount failed:', err);
                 showToast('تعذر حفظ المدفوع في قاعدة البيانات', 'error');

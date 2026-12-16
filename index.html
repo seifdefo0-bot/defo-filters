@@ -394,6 +394,10 @@
                     <i class="fa-solid fa-xmark text-xl"></i>
                 </button>
             </div>
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input id="sharedLinksSearch" type="search" oninput="filterAdminList('sharedLinksSearch','sharedLinksContainer')" placeholder="ابحث باسم العميل أو المحل أو رقم/رابط العميل..." class="w-full pr-10 pl-3 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold outline-none focus:border-teal-600">
+            </div>
             <div id="sharedLinksContainer" class="space-y-3">
                 <p class="text-sm text-slate-500 text-center py-6">لا توجد روابط مسجلة للعملاء حتى الآن.</p>
             </div>
@@ -513,6 +517,10 @@
                 <button onclick="closeModal('ordersHistoryModal')" class="text-slate-400 hover:text-slate-600 p-1">
                     <i class="fa-solid fa-xmark text-xl"></i>
                 </button>
+            </div>
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input id="ordersSearch" type="search" oninput="filterAdminList('ordersSearch','ordersListContainer')" placeholder="ابحث باسم العميل أو المحل أو رقم التليفون أو الصنف..." class="w-full pr-10 pl-3 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold outline-none focus:border-blue-600">
             </div>
             <div id="ordersListContainer" class="space-y-4">
                 <p class="text-sm text-slate-500 text-center py-6">لا توجد طلبات مسجلة حالياً.</p>
@@ -1634,6 +1642,40 @@
             navigator.clipboard?.writeText(urlText).then(() => showToast('تم نسخ الرابط'));
         }
 
+        function filterAdminList(inputId, containerId) {
+            const input = document.getElementById(inputId);
+            const container = document.getElementById(containerId);
+            if (!input || !container) return;
+
+            const normalize = value => String(value || '')
+                .toLowerCase()
+                .replace(/[أإآ]/g, 'ا')
+                .replace(/ة/g, 'ه')
+                .replace(/ى/g, 'ي')
+                .replace(/[\u064B-\u065F\u0670]/g, '')
+                .trim();
+
+            const query = normalize(input.value);
+            const cards = Array.from(container.children).filter(el => el.hasAttribute('data-search'));
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                const matches = !query || normalize(card.getAttribute('data-search')).includes(query);
+                card.classList.toggle('hidden', !matches);
+                if (matches) visibleCount++;
+            });
+
+            let empty = container.querySelector('[data-search-empty]');
+            if (!empty) {
+                empty = document.createElement('p');
+                empty.setAttribute('data-search-empty', '1');
+                empty.className = 'text-sm text-slate-500 text-center py-5 bg-slate-50 rounded-xl';
+                empty.textContent = 'لا توجد نتائج مطابقة للبحث.';
+                container.appendChild(empty);
+            }
+            empty.classList.toggle('hidden', !query || visibleCount > 0 || cards.length === 0);
+        }
+
         function renderSharedLinksList() {
             const container = document.getElementById('sharedLinksContainer');
             if (!container) return;
@@ -1675,7 +1717,7 @@
                 const manageListUrl = getClientListManageUrl(lnk.id);
 
                 return `
-                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+                    <div data-search="${escapeHtml([lnk.label || '', lnk.id || '', safeShareUrl || '', lnk.discount || ''].join(' '))}" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="space-y-1.5">
                                 <div class="flex items-center gap-2 flex-wrap">
@@ -1730,6 +1772,7 @@
                     </div>
                 `;
             }).join('');
+            filterAdminList('sharedLinksSearch', 'sharedLinksContainer');
         }
 
         function isItemAvailable(item) {
@@ -1988,13 +2031,13 @@
             try {
                 if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
                 firebaseReady = true;
-                // صفحة العميل قد تحاول التحميل قبل تهيئة Firebase عند تحديث الصفحة؛ أعد تشغيل المتابعة بعد التهيئة.
-                if (typeof renderClientOrderTracker === "function") {
-                    renderClientOrderTracker();
-                }
                 listenToActiveLinkDiscount();
                 firebase.auth().onAuthStateChanged(async user => {
                     adminUser = (isViewerMode || urlDiscount > 0) ? null : user;
+                    // دالة المتابعة داخل نطاق إضافات الصفحة؛ شغّلها من الواجهة العامة بعد جاهزية Firebase وحالة الدخول.
+                    if (typeof window.refreshDefoClientOrderTracker === "function") {
+                        window.refreshDefoClientOrderTracker();
+                    }
                     if (adminUser) {
                         orderCart = {};
                     } else {
@@ -2367,7 +2410,7 @@
                 `).join('');
 
                 return `
-                    <div data-order-id="${escapeHtml(String(ord.id || ''))}" class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+                    <div data-order-id="${escapeHtml(String(ord.id || ''))}" data-search="${escapeHtml([ord.id || '', ord.customerName || '', ord.shopName || '', ord.phone || '', ord.status || '', ord.merchantTag || '', ...(ord.items || []).flatMap(i => [i.code || '', i.name || '', i.category || ''])].join(' '))}" class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
                         <!-- رأس كارت الطلب -->
                         <div class="bg-gradient-to-l from-slate-50 to-blue-50/50 px-4 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
                             <div class="space-y-1.5">
@@ -2448,6 +2491,7 @@
                     </div>
                 `;
             }).join('');
+            filterAdminList('ordersSearch', 'ordersListContainer');
         }
 
         async function saveOrderPayment(orderId) {

@@ -2216,17 +2216,12 @@
             btn.disabled = true;
 
             try {
+                // الطلبات لازم تتحفظ سحابياً حتى تفضل مرتبطة برابط العميل بعد الخروج أو من جهاز آخر.
+                if (!firebaseReady) throw new Error('Firebase غير متصل؛ لا يمكن حفظ الطلبية بشكل دائم.');
                 let createdOrderId = '';
-                if (firebaseReady) {
-                    const newOrderRef = firebase.database().ref('orders').push();
-                    await newOrderRef.set(orderPayload);
-                    createdOrderId = newOrderRef.key;
-                } else {
-                    const localOrders = JSON.parse(localStorage.getItem('defo_local_orders') || '[]');
-                    createdOrderId = `local-${Date.now()}`;
-                    localOrders.unshift({ ...orderPayload, id: createdOrderId });
-                    localStorage.setItem('defo_local_orders', JSON.stringify(localOrders));
-                }
+                const newOrderRef = firebase.database().ref('orders').push();
+                await newOrderRef.set(orderPayload);
+                createdOrderId = newOrderRef.key;
                 if (createdOrderId) {
                     const clientOrderCache = JSON.parse(localStorage.getItem('defo_local_orders') || '[]');
                     const cachedOrder = { ...orderPayload, id: createdOrderId };
@@ -2398,16 +2393,16 @@
                         <div class="mx-4 my-4 p-4 rounded-2xl border-2 border-emerald-300 bg-emerald-50">
                             <div class="font-black text-emerald-900 text-sm mb-3">حساب مدفوعات الطلبية</div>
                             <div class="flex flex-wrap items-end gap-2.5">
+                                <div class="text-xs font-extrabold text-emerald-900 bg-white border border-emerald-200 rounded-xl px-3 py-2.5">المدفوع: <span dir="ltr">${Number(ord.paidAmount || ord.paid || 0).toFixed(2)} ج.م</span></div>
+                                <div class="text-xs font-extrabold text-slate-700 bg-white border border-slate-200 rounded-xl px-3 py-2.5">الإجمالي: <span class="text-emerald-700" dir="ltr">${Number(ord.totalAmount || ord.total || 0).toFixed(2)} ج.م</span></div>
+                                <div class="text-xs font-black text-amber-900 bg-amber-100 border border-amber-300 rounded-xl px-3 py-2.5">الباقي: <span dir="ltr">${Math.max(0, Number((Number(ord.totalAmount || ord.total || 0) - Number(ord.paidAmount || ord.paid || 0)).toFixed(2)))} ج.م</span></div>
                                 <label class="flex flex-col gap-1 text-xs font-extrabold text-slate-800">
                                     <span>اكتب قيمة الدفعة الجديدة</span>
                                     <span class="flex items-center gap-1.5">
-                                        <input id="paidAmount_${escapeHtml(String(ord.id))}" type="number" min="0.01" max="${Math.max(0, Number(ord.totalAmount || 0) - Number(ord.paidAmount || 0))}" step="0.01" value="" class="w-36 border-2 border-emerald-400 bg-white rounded-xl px-3 py-2 text-left font-black text-base" dir="ltr" placeholder="مبلغ الدفعة">
+                                        <input id="paidAmount_${escapeHtml(String(ord.id))}" type="number" min="0.01" max="${Math.max(0, Number(ord.totalAmount || ord.total || 0) - Number(ord.paidAmount || ord.paid || 0))}" step="0.01" value="" class="w-36 border-2 border-emerald-400 bg-white rounded-xl px-3 py-2 text-left font-black text-base" dir="ltr" placeholder="مبلغ الدفعة">
                                         <button type="button" onclick="saveOrderPayment('${escapeHtml(String(ord.id))}')" class="bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-2 rounded-lg text-xs font-black">تم</button>
                                     </span>
                                 </label>
-                                <div class="text-xs font-extrabold text-emerald-900 bg-white border border-emerald-200 rounded-xl px-3 py-2.5">المدفوع: <span dir="ltr">${Number(ord.paidAmount || 0).toFixed(2)} ج.م</span></div>
-                                <div class="text-xs font-extrabold text-slate-700 bg-white border border-slate-200 rounded-xl px-3 py-2.5">الإجمالي: <span class="text-emerald-700" dir="ltr">${Number(ord.totalAmount || 0).toFixed(2)} ج.م</span></div>
-                                <div class="text-xs font-black text-amber-900 bg-amber-100 border border-amber-300 rounded-xl px-3 py-2.5">الباقي: <span dir="ltr">${Math.max(0, Number((Number(ord.totalAmount || 0) - Number(ord.paidAmount || 0)).toFixed(2)))} ج.م</span></div>
                             </div>
                             <div class="text-[11px] text-slate-600 mt-2">كل مرة تسجل دفعة جديدة هتتضاف على المدفوع السابق، والخانة هتفضل فاضية لاستقبال الدفعة اللي بعدها.</div>
                             <div class="flex flex-wrap gap-2 mt-3">
@@ -2457,28 +2452,45 @@
             const payment = Number(input.value);
             const order = ordersData.find(o => String(o.id) === String(orderId));
             if (!order) { showToast('لم يتم العثور على الطلبية', 'error'); return; }
-            const total = Number(order.totalAmount || 0);
-            const previousPaid = Math.max(0, Number(order.paidAmount || 0));
+
+            const total = Number(order.totalAmount ?? order.total ?? 0);
+            const previousPaid = Math.max(0, Number(order.paidAmount ?? order.paid ?? 0));
             const remaining = Math.max(0, Number((total - previousPaid).toFixed(2)));
             if (!Number.isFinite(payment) || payment <= 0 || payment > remaining) {
                 showToast(`اكتب دفعة صحيحة لا تزيد عن المتبقي (${remaining.toFixed(2)} ج.م)`, 'error');
                 input.focus();
                 return;
             }
+
             const newPaidTotal = Number((previousPaid + payment).toFixed(2));
             try {
-                if (firebaseReady) {
+                // الطلبات السحابية تحفظ في Firebase، والطلبات المحلية تحفظ في المتصفح.
+                if (firebaseReady && !String(orderId).startsWith('local-')) {
                     await firebase.database().ref(`orders/${orderId}/paidAmount`).set(newPaidTotal);
                 } else {
-                    showToast('اتصال Firebase غير متاح، لم يتم حفظ المبلغ', 'error');
-                    return;
+                    const localOrders = JSON.parse(localStorage.getItem('defo_local_orders') || '[]');
+                    const localIndex = localOrders.findIndex(o => String(o.id) === String(orderId));
+                    if (localIndex >= 0) {
+                        localOrders[localIndex] = { ...localOrders[localIndex], paidAmount: newPaidTotal, paid: newPaidTotal };
+                        localStorage.setItem('defo_local_orders', JSON.stringify(localOrders));
+                    } else if (firebaseReady) {
+                        await firebase.database().ref(`orders/${orderId}/paidAmount`).set(newPaidTotal);
+                    } else {
+                        const updated = { ...order, paidAmount: newPaidTotal, paid: newPaidTotal };
+                        const allLocal = ordersData.map(o => String(o.id) === String(orderId) ? updated : o);
+                        localStorage.setItem('defo_local_orders', JSON.stringify(allLocal));
+                    }
                 }
-                ordersData = ordersData.map(o => String(o.id) === String(orderId) ? { ...o, paidAmount: newPaidTotal } : o);
+
+                ordersData = ordersData.map(o => String(o.id) === String(orderId)
+                    ? { ...o, paidAmount: newPaidTotal, paid: newPaidTotal }
+                    : o);
+                input.value = '';
                 renderOrdersHistory();
                 showToast(`تم تسجيل الدفعة. المدفوع ${newPaidTotal.toFixed(2)} ج.م والمتبقي ${(total - newPaidTotal).toFixed(2)} ج.م`);
             } catch (err) {
                 console.error('Save paid amount failed:', err);
-                showToast('تعذر حفظ المدفوع في قاعدة البيانات', 'error');
+                showToast('تعذر حفظ المدفوع. راجع اتصال قاعدة البيانات وصلاحيات الحفظ.', 'error');
             }
         }
 
@@ -3491,84 +3503,71 @@
         });
     }
 
-    // متابعة الطلبية للعميل: قراءة فقط، وتحديث مباشر من Firebase عند توفر صلاحية القراءة.
+    // متابعة كل طلبات رابط العميل: الطلبات النشطة في الرئيسية، والمسلمة في الأرشيف.
     let defoTrackedOrderListenerId = null;
     let defoTrackedOrderListener = null;
     function renderClientOrderTracker(orderOverride) {
         const params = new URLSearchParams(window.location.search);
-        // لا تظهر خانة المتابعة على صفحة العميل إلا إذا كان هناك رقم طلبية في رابط المتابعة.
         const orderId = params.get("order") || params.get("orderId") || "";
+        const clientLinkId = params.get("lid") || "";
         let box = document.getElementById("defoClientOrderTracker");
-        if (!orderId) {
-            if (box) box.remove();
-            return;
-        }
+        if (!orderId && !clientLinkId) { if (box) box.remove(); return; }
         if (!box) {
             const mainEl = document.querySelector("main");
             if (!mainEl) return;
             box = document.createElement("section");
             box.id = "defoClientOrderTracker";
-            box.className = "bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3";
+            box.className = "bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4";
             mainEl.prepend(box);
         }
-
-        const paint = (order) => {
-            if (!order) {
-                box.classList.remove("hidden");
-                box.innerHTML = '<p class="text-sm text-slate-500">لم يتم العثور على الطلبية. تأكد من رابط المتابعة.</p>';
-                return;
-            }
+        const safe = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        const renderOne = (order, archived=false) => {
             const total = calcOrderTotal(order);
             const paid = getPaidAmount(order);
-            const remaining = Math.max(0, Number((total - paid).toFixed(2)));
-            const safe = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-            const status = safe(order.status || "جديد");
-            box.classList.remove("hidden");
-            box.innerHTML = `
-                <div class="border-b border-slate-100 pb-3">
-                    <h3 class="text-base font-extrabold text-slate-800">متابعة الطلبية #${safe(orderId)}</h3>
-                    <p class="text-xs text-slate-500 mt-1">العميل: ${safe(order.customerName || "")} — المحل: ${safe(order.shopName || "")}</p>
-                    <p class="text-sm mt-2 font-bold text-blue-700">حالة الطلبية: ${status}</p>
-                </div>
-                <div class="grid grid-cols-3 gap-2 text-center">
-                    <div class="bg-slate-50 border rounded-xl p-2"><div class="text-[11px] text-slate-500">الإجمالي</div><div class="font-black" dir="ltr">${total.toFixed(2)} ج.م</div></div>
-                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2"><div class="text-[11px] text-emerald-700">المدفوع</div><div class="font-black text-emerald-800" dir="ltr">${paid.toFixed(2)} ج.م</div></div>
-                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-2"><div class="text-[11px] text-amber-800">المتبقي</div><div class="font-black text-amber-900" dir="ltr">${remaining.toFixed(2)} ج.م</div></div>
-                </div>
-                <div class="space-y-1.5">
-                    ${(Array.isArray(order.items) ? order.items : []).map(it => {
-                        const qty = Number(it.qty || it.quantity || 1);
-                        const unit = Number(it.unitPrice ?? it.price ?? 0);
-                        const sub = Number(it.subtotal ?? qty * unit);
-                        return `<div class="flex justify-between gap-2 bg-slate-50 px-3 py-2 rounded-xl text-xs"><span class="font-bold">${safe(it.name)} ${it.code ? `(${safe(it.code)})` : ""} × ${qty}</span><span class="font-extrabold" dir="ltr">${sub.toFixed(2)} ج.م</span></div>`;
-                    }).join("")}
-                </div>
-                <p class="text-[11px] text-slate-400">هذه الصفحة للمتابعة فقط. لتعديل الطلبية أو الحساب يرجى التواصل مع الإدارة.</p>`;
+            const remaining = Math.max(0, Number((total-paid).toFixed(2)));
+            return `<article class="border ${archived ? 'border-slate-200 bg-slate-50' : 'border-blue-200 bg-white'} rounded-xl p-3 space-y-3">
+                <div class="flex flex-wrap justify-between gap-2"><div><b class="text-sm text-slate-800">طلبية #${safe(order.id || '')}</b><p class="text-xs text-slate-500 mt-1">${safe(order.createdAt ? new Date(order.createdAt).toLocaleString('ar-EG') : '')}</p></div><span class="text-xs font-extrabold rounded-full px-3 py-1 ${archived ? 'bg-slate-200 text-slate-700' : 'bg-blue-100 text-blue-800'}">${archived ? 'في الأرشيف' : safe(order.status || 'جديد')}</span></div>
+                <p class="text-xs text-slate-600">العميل: ${safe(order.customerName || '')} — المحل: ${safe(order.shopName || '')}</p>
+                <div class="grid grid-cols-3 gap-2 text-center"><div class="bg-slate-100 border rounded-lg p-2"><div class="text-[11px] text-slate-500">الإجمالي</div><b dir="ltr">${total.toFixed(2)} ج.م</b></div><div class="bg-emerald-50 border border-emerald-200 rounded-lg p-2"><div class="text-[11px] text-emerald-700">المدفوع</div><b class="text-emerald-800" dir="ltr">${paid.toFixed(2)} ج.م</b></div><div class="bg-amber-50 border border-amber-200 rounded-lg p-2"><div class="text-[11px] text-amber-800">المتبقي</div><b class="text-amber-900" dir="ltr">${remaining.toFixed(2)} ج.م</b></div></div>
+                <div class="space-y-1.5">${(Array.isArray(order.items)?order.items:[]).map(it=>{const qty=Number(it.qty||it.quantity||1);const unit=Number(it.unitPrice??it.price??0);const sub=Number(it.subtotal??qty*unit);return `<div class="flex justify-between gap-2 bg-slate-50 px-3 py-2 rounded-lg text-xs"><span class="font-bold">${safe(it.name)} ${it.code?`(${safe(it.code)})`:''} × ${qty}</span><b dir="ltr">${sub.toFixed(2)} ج.م</b></div>`;}).join('')}</div>
+            </article>`;
         };
-
-        if (orderOverride) { paint(orderOverride); return; }
-        // طلبات Firebase تتحدث مباشرة دون السماح للعميل بالكتابة.
-        if (typeof firebase !== "undefined" && firebase.database && !String(orderId).startsWith("local-")) {
-            if (defoTrackedOrderListenerId !== orderId) {
+        const paintMany = (orders) => {
+            const list = (orders || []).filter(Boolean).sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0));
+            const active = list.filter(o => o.status !== 'تم التسليم');
+            const archived = list.filter(o => o.status === 'تم التسليم');
+            box.classList.remove('hidden');
+            box.innerHTML = `<div><h3 class="text-lg font-black text-slate-900">طلباتي</h3><p class="text-xs text-slate-500 mt-1">الطلبات بتتحدث تلقائياً عند تعديل الإدارة.</p></div>
+                <section class="space-y-2"><h4 class="font-extrabold text-blue-800">الطلبات الحالية (${active.length})</h4>${active.length ? active.map(o=>renderOne(o,false)).join('') : '<p class="text-xs text-slate-500 bg-slate-50 rounded-xl p-3">مفيش طلبات حالية.</p>'}</section>
+                <section class="space-y-2 border-t border-slate-200 pt-3"><h4 class="font-extrabold text-slate-700">الأرشيف (${archived.length})</h4>${archived.length ? archived.map(o=>renderOne(o,true)).join('') : '<p class="text-xs text-slate-500 bg-slate-50 rounded-xl p-3">الأرشيف فاضي حالياً.</p>'}</section>`;
+        };
+        if (orderOverride) { paintMany([orderOverride]); return; }
+        if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length && firebase.database) {
+            const listenerKey = clientLinkId ? `link:${clientLinkId}` : `order:${orderId}`;
+            if (defoTrackedOrderListenerId !== listenerKey) {
                 if (defoTrackedOrderListener && defoTrackedOrderListenerId) {
-                    firebase.database().ref(`orders/${defoTrackedOrderListenerId}`).off("value", defoTrackedOrderListener);
+                    const oldPath = defoTrackedOrderListenerId.startsWith('link:') ? firebase.database().ref('orders').orderByChild('linkId').equalTo(defoTrackedOrderListenerId.slice(5)) : firebase.database().ref(`orders/${defoTrackedOrderListenerId.slice(6)}`);
+                    oldPath.off('value', defoTrackedOrderListener);
                 }
-                defoTrackedOrderListenerId = orderId;
-                defoTrackedOrderListener = snap => paint(snap.val() ? {...snap.val(), id: orderId} : null);
-                firebase.database().ref(`orders/${orderId}`).on("value", defoTrackedOrderListener, err => {
-                    console.error("Order tracking read failed", err);
-                    box.classList.remove("hidden");
-                    box.innerHTML = '<p class="text-sm text-rose-600">تعذر تحميل متابعة الطلبية. راجع صلاحيات قراءة الطلبات في Firebase.</p>';
+                defoTrackedOrderListenerId = listenerKey;
+                const query = clientLinkId ? firebase.database().ref('orders').orderByChild('linkId').equalTo(clientLinkId) : firebase.database().ref(`orders/${orderId}`);
+                defoTrackedOrderListener = snap => {
+                    if (clientLinkId) {
+                        const raw = snap.val() || {};
+                        paintMany(Object.entries(raw).map(([id,o])=>({...o,id})));
+                    } else {
+                        const val = snap.val();
+                        paintMany(val ? [{...val,id:orderId}] : []);
+                    }
+                };
+                query.on('value', defoTrackedOrderListener, err => {
+                    console.error('Client order tracking failed',err);
+                    box.innerHTML='<p class="text-sm text-rose-600">تعذر تحميل الطلبات. راجع صلاحيات قراءة الطلبات في Firebase.</p>';
                 });
             }
             return;
         }
-        let local = null;
-        try {
-            const cached = JSON.parse(localStorage.getItem("defo_local_orders") || "[]");
-            local = cached.find(o => String(o.id) === String(orderId)) || null;
-        } catch (_) {}
-        paint(local || null);
+        box.innerHTML='<p class="text-sm text-rose-600">لا يمكن تحميل الطلبات بدون اتصال Firebase.</p>';
     }
 
     // إتاحة تحديث بطاقة المتابعة بعد إنشاء الطلبية.
@@ -3578,7 +3577,10 @@
         const url = new URL(window.location.href);
         url.search = "";
         url.searchParams.set("view", "1");
-        url.searchParams.set("order", String(orderId));
+        const order = (Array.isArray(ordersData) ? ordersData : []).find(o => String(o.id) === String(orderId)) ||
+            (typeof getOrdersList === 'function' ? getOrdersList().find(o => String(o.id) === String(orderId)) : null);
+        if (order && order.linkId) url.searchParams.set("lid", String(order.linkId));
+        else url.searchParams.set("order", String(orderId));
         return url.toString();
     }
 

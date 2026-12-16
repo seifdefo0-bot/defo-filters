@@ -1095,6 +1095,13 @@
 
         const ORDER_STATUSES = ['جديد', 'قيد التنفيذ', 'تم التجهيز', 'تم التسليم'];
 
+        // نسخة مستقلة لمتابعة التاجر؛ لا تتأثر بحذف الطلب من لوحة الإدارة.
+        async function saveMerchantOrderSnapshot(orderId, order) {
+            if (!order || !order.linkId || !orderId || !firebaseReady) return;
+            const copy = { ...order }; delete copy.id;
+            await firebase.database().ref(`merchantOrders/${order.linkId}/${orderId}`).update(copy);
+        }
+
         function generateLinkId() {
             return 'lnk_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
         }
@@ -2107,6 +2114,8 @@
                     })).reverse();
                 }
                 document.getElementById('ordersCountBadge').textContent = ordersData.length;
+                // تحديث نسخة التاجر بالبيانات الحالية، مع بقائها مستقلة عند حذف الطلب من الإدارة.
+                ordersData.forEach(o => { if (o.linkId) saveMerchantOrderSnapshot(o.id, o).catch(err => console.warn('Merchant mirror sync:', err)); });
                 renderOrdersHistory();
             });
         }
@@ -2116,6 +2125,8 @@
             try {
                 if (firebaseReady) {
                     await firebase.database().ref(`orders/${orderId}/status`).set(newStatus);
+                    const statusOrder = ordersData.find(o => String(o.id) === String(orderId));
+                    if (statusOrder && statusOrder.linkId) await firebase.database().ref(`merchantOrders/${statusOrder.linkId}/${orderId}/status`).set(newStatus);
                 } else {
                     ordersData = ordersData.map(o => o.id === orderId ? { ...o, status: newStatus } : o);
                     localStorage.setItem('defo_local_orders', JSON.stringify(ordersData));
@@ -2269,6 +2280,10 @@
                 const newOrderRef = firebase.database().ref('orders').push();
                 await newOrderRef.set(orderPayload);
                 createdOrderId = newOrderRef.key;
+                if (createdOrderId && orderPayload.linkId) {
+                    try { await saveMerchantOrderSnapshot(createdOrderId, { ...orderPayload, id: createdOrderId }); }
+                    catch (mirrorError) { console.error('Merchant order snapshot save failed:', mirrorError); }
+                }
                 if (createdOrderId) {
                     const clientOrderCache = JSON.parse(localStorage.getItem('defo_local_orders') || '[]');
                     const cachedOrder = { ...orderPayload, id: createdOrderId };
@@ -2534,6 +2549,11 @@
                 ordersData = ordersData.map(o => String(o.id) === String(orderId)
                     ? { ...o, paidAmount: newPaidTotal, paid: newPaidTotal }
                     : o);
+                const paidOrderForMirror = ordersData.find(o => String(o.id) === String(orderId));
+                if (paidOrderForMirror && paidOrderForMirror.linkId && firebaseReady) {
+                    await firebase.database().ref(`merchantOrders/${paidOrderForMirror.linkId}/${orderId}/paidAmount`).set(newPaidTotal);
+                    await firebase.database().ref(`merchantOrders/${paidOrderForMirror.linkId}/${orderId}/paid`).set(newPaidTotal);
+                }
                 input.value = '';
                 renderOrdersHistory();
                 showToast(`تم تسجيل الدفعة. المدفوع ${newPaidTotal.toFixed(2)} ج.م والمتبقي ${(total - newPaidTotal).toFixed(2)} ج.م`);
@@ -3581,29 +3601,42 @@
                 <div class="space-y-1.5">${(Array.isArray(order.items)?order.items:[]).map(it=>{const qty=Number(it.qty||it.quantity||1);const unit=Number(it.unitPrice??it.price??0);const sub=Number(it.subtotal??qty*unit);return `<div class="flex justify-between gap-2 bg-slate-50 px-3 py-2 rounded-lg text-xs"><span class="font-bold">${safe(it.name)} ${it.code?`(${safe(it.code)})`:''} × ${qty}</span><b dir="ltr">${sub.toFixed(2)} ج.م</b></div>`;}).join('')}</div>
             </article>`;
         };
+        let traderOrdersView = 'review';
+        let traderArchiveHidden = {};
+        let traderOrdersCache = [];
         const paintMany = (orders) => {
-            const list = (orders || []).filter(Boolean).sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0));
+            traderOrdersCache = (orders || []).filter(Boolean);
+            const list = traderOrdersCache.filter(Boolean).sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0));
             const active = list.filter(o => o.status !== 'تم التسليم');
-            const archived = list.filter(o => o.status === 'تم التسليم');
+            const archived = list.filter(o => o.status === 'تم التسليم' && !traderArchiveHidden[String(o.id)]);
             box.classList.remove('hidden');
-            box.innerHTML = `<div><h3 class="text-lg font-black text-slate-900">طلباتي</h3><p class="text-xs text-slate-500 mt-1">الطلبات بتتحدث تلقائياً عند تعديل الإدارة.</p></div>
-                <section class="space-y-2"><h4 class="font-extrabold text-blue-800">الطلبات الحالية (${active.length})</h4>${active.length ? active.map(o=>renderOne(o,false)).join('') : '<p class="text-xs text-slate-500 bg-slate-50 rounded-xl p-3">مفيش طلبات حالية.</p>'}</section>
-                <section class="space-y-2 border-t border-slate-200 pt-3"><h4 class="font-extrabold text-slate-700">الأرشيف (${archived.length})</h4>${archived.length ? archived.map(o=>renderOne(o,true)).join('') : '<p class="text-xs text-slate-500 bg-slate-50 rounded-xl p-3">الأرشيف فاضي حالياً.</p>'}</section>`;
+            const reviewHtml = active.length ? active.map(o => `<div class="space-y-2"><button type="button" onclick="this.nextElementSibling.classList.toggle('hidden')" class="w-full text-right bg-blue-50 border border-blue-200 rounded-xl p-3 flex items-center justify-between"><span class="font-extrabold text-blue-900">مراجعة الطلب #${safe(o.id || '')}</span><i class="fa-solid fa-chevron-down text-blue-700"></i></button><div class="${traderOrdersView === 'review' ? '' : 'hidden'}">${renderOne(o,false)}</div></div>`).join('') : '<p class="text-xs text-slate-500 bg-slate-50 rounded-xl p-3">مفيش طلبات حالية.</p>';
+            const archiveHtml = archived.length ? archived.map(o => `<div class="space-y-2">${renderOne(o,true)}<button type="button" onclick="hideTraderArchivedOrder('${safe(o.id)}')" class="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"><i class="fa-solid fa-trash ml-1"></i>حذف من أرشيفي</button></div>`).join('') : '<p class="text-xs text-slate-500 bg-slate-50 rounded-xl p-3">الأرشيف فاضي حالياً.</p>';
+            box.innerHTML = `<div><h3 class="text-lg font-black text-slate-900">طلباتي</h3><p class="text-xs text-slate-500 mt-1">الطلبات محفوظة في حساب التاجر وتظل موجودة حتى لو حذفتها الإدارة.</p></div>
+                <div class="grid grid-cols-2 gap-2"><button type="button" onclick="showTraderOrdersView('review')" class="rounded-xl px-3 py-3 font-extrabold text-sm ${traderOrdersView === 'review' ? 'bg-blue-700 text-white' : 'bg-slate-100 text-slate-700'}">مراجعة الطلب (${active.length})</button><button type="button" onclick="showTraderOrdersView('archive')" class="rounded-xl px-3 py-3 font-extrabold text-sm ${traderOrdersView === 'archive' ? 'bg-slate-700 text-white' : 'bg-slate-100 text-slate-700'}">الأرشيف (${archived.length})</button></div>
+                <section class="space-y-2 ${traderOrdersView === 'review' ? '' : 'hidden'}">${reviewHtml}</section><section class="space-y-2 ${traderOrdersView === 'archive' ? '' : 'hidden'}">${archiveHtml}</section>`;
+        };
+        window.showTraderOrdersView = function(view) { traderOrdersView = view === 'archive' ? 'archive' : 'review'; paintMany(traderOrdersCache); };
+        window.hideTraderArchivedOrder = async function(orderId) {
+            if (!clientLinkId || !orderId || !firebase.database) return;
+            try { await firebase.database().ref(`merchantArchiveHidden/${clientLinkId}/${orderId}`).set(true); traderArchiveHidden[String(orderId)] = true; paintMany(traderOrdersCache); }
+            catch (err) { console.error(err); alert('تعذر حذف الطلب من الأرشيف. راجع اتصال قاعدة البيانات وصلاحياتها.'); }
         };
         if (orderOverride) { paintMany([orderOverride]); return; }
         if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length && firebase.database) {
             const listenerKey = clientLinkId ? `link:${clientLinkId}` : `order:${orderId}`;
             if (defoTrackedOrderListenerId !== listenerKey) {
                 if (defoTrackedOrderListener && defoTrackedOrderListenerId) {
-                    const oldPath = defoTrackedOrderListenerId.startsWith('link:') ? firebase.database().ref('orders').orderByChild('linkId').equalTo(defoTrackedOrderListenerId.slice(5)) : firebase.database().ref(`orders/${defoTrackedOrderListenerId.slice(6)}`);
+                    const oldPath = defoTrackedOrderListenerId.startsWith('link:') ? firebase.database().ref(`merchantOrders/${defoTrackedOrderListenerId.slice(5)}`) : firebase.database().ref(`orders/${defoTrackedOrderListenerId.slice(6)}`);
                     oldPath.off('value', defoTrackedOrderListener);
                 }
                 defoTrackedOrderListenerId = listenerKey;
-                const query = clientLinkId ? firebase.database().ref('orders').orderByChild('linkId').equalTo(clientLinkId) : firebase.database().ref(`orders/${orderId}`);
+                const query = clientLinkId ? firebase.database().ref(`merchantOrders/${clientLinkId}`) : firebase.database().ref(`orders/${orderId}`);
                 defoTrackedOrderListener = snap => {
                     if (clientLinkId) {
                         const raw = snap.val() || {};
                         paintMany(Object.entries(raw).map(([id,o])=>({...o,id})));
+                        firebase.database().ref(`merchantArchiveHidden/${clientLinkId}`).once('value').then(hiddenSnap => { traderArchiveHidden = hiddenSnap.val() || {}; paintMany(Object.entries(raw).map(([id,o])=>({...o,id}))); }).catch(err => console.warn('Archive flags unavailable:', err));
                     } else {
                         const val = snap.val();
                         paintMany(val ? [{...val,id:orderId}] : []);

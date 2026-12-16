@@ -2123,19 +2123,27 @@
         async function updateOrderStatus(orderId, newStatus) {
             if (!isAdminLoggedIn() || !ORDER_STATUSES.includes(newStatus)) return;
             try {
+                const statusOrder = ordersData.find(o => String(o.id) === String(orderId));
                 if (firebaseReady) {
+                    // حدّث الحالة في الطلب الأساسي أولاً.
                     await firebase.database().ref(`orders/${orderId}/status`).set(newStatus);
-                    const statusOrder = ordersData.find(o => String(o.id) === String(orderId));
-                    if (statusOrder && statusOrder.linkId) await firebase.database().ref(`merchantOrders/${statusOrder.linkId}/${orderId}/status`).set(newStatus);
+                    // حدّث نسخة التاجر كاملةً، وليس الحالة فقط، حتى ينتقل الطلب فوراً بين المراجعة والأرشيف.
+                    if (statusOrder && statusOrder.linkId) {
+                        const merchantCopy = { ...statusOrder, status: newStatus };
+                        delete merchantCopy.id;
+                        await firebase.database().ref(`merchantOrders/${statusOrder.linkId}/${orderId}`).update(merchantCopy);
+                    }
                 } else {
-                    ordersData = ordersData.map(o => o.id === orderId ? { ...o, status: newStatus } : o);
+                    ordersData = ordersData.map(o => String(o.id) === String(orderId) ? { ...o, status: newStatus } : o);
                     localStorage.setItem('defo_local_orders', JSON.stringify(ordersData));
                     renderOrdersHistory();
                 }
+                ordersData = ordersData.map(o => String(o.id) === String(orderId) ? { ...o, status: newStatus } : o);
+                renderOrdersHistory();
                 showToast(`تم تحديث حالة الطلب إلى: ${newStatus}`);
             } catch (err) {
-                console.error(err);
-                showToast('تعذر تحديث حالة الطلب', 'error');
+                console.error('Update order status / merchant archive failed:', err);
+                showToast('تم تغيير الحالة عندك لكن تعذر تحديث نسخة التاجر. راجع صلاحيات Firebase لمسار merchantOrders.', 'error');
             }
         }
 
@@ -2550,9 +2558,16 @@
                     ? { ...o, paidAmount: newPaidTotal, paid: newPaidTotal }
                     : o);
                 const paidOrderForMirror = ordersData.find(o => String(o.id) === String(orderId));
-                if (paidOrderForMirror && paidOrderForMirror.linkId && firebaseReady) {
-                    await firebase.database().ref(`merchantOrders/${paidOrderForMirror.linkId}/${orderId}/paidAmount`).set(newPaidTotal);
-                    await firebase.database().ref(`merchantOrders/${paidOrderForMirror.linkId}/${orderId}/paid`).set(newPaidTotal);
+                if (paidOrderForMirror && paidOrderForMirror.linkId && firebaseReady && !String(orderId).startsWith('local-')) {
+                    // حدّث نسخة التاجر نفسها بالقيم الجديدة، وليس الطلب الأصلي فقط.
+                    // نكتب الحقلين لأن واجهات المتابعة القديمة والجديدة قد تقرأ أيًّا منهما.
+                    const merchantOrderRef = firebase.database().ref(`merchantOrders/${paidOrderForMirror.linkId}/${orderId}`);
+                    await merchantOrderRef.update({
+                        paidAmount: newPaidTotal,
+                        paid: newPaidTotal,
+                        linkId: paidOrderForMirror.linkId,
+                        paymentUpdatedAt: new Date().toISOString()
+                    });
                 }
                 input.value = '';
                 renderOrdersHistory();

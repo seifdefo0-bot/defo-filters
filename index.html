@@ -2390,27 +2390,6 @@
                             </div>
                         </div>
 
-                        <div class="mx-4 my-4 p-4 rounded-2xl border-2 border-emerald-300 bg-emerald-50">
-                            <div class="font-black text-emerald-900 text-sm mb-3">حساب مدفوعات الطلبية</div>
-                            <div class="flex flex-wrap items-end gap-2.5">
-                                <div class="text-xs font-extrabold text-emerald-900 bg-white border border-emerald-200 rounded-xl px-3 py-2.5">المدفوع: <span dir="ltr">${Number(ord.paidAmount || ord.paid || 0).toFixed(2)} ج.م</span></div>
-                                <div class="text-xs font-extrabold text-slate-700 bg-white border border-slate-200 rounded-xl px-3 py-2.5">الإجمالي: <span class="text-emerald-700" dir="ltr">${Number(ord.totalAmount || ord.total || 0).toFixed(2)} ج.م</span></div>
-                                <div class="text-xs font-black text-amber-900 bg-amber-100 border border-amber-300 rounded-xl px-3 py-2.5">الباقي: <span dir="ltr">${Math.max(0, Number((Number(ord.totalAmount || ord.total || 0) - Number(ord.paidAmount || ord.paid || 0)).toFixed(2)))} ج.م</span></div>
-                                <label class="flex flex-col gap-1 text-xs font-extrabold text-slate-800">
-                                    <span>اكتب قيمة الدفعة الجديدة</span>
-                                    <span class="flex items-center gap-1.5">
-                                        <input id="paidAmount_${escapeHtml(String(ord.id))}" type="number" min="0.01" max="${Math.max(0, Number(ord.totalAmount || ord.total || 0) - Number(ord.paidAmount || ord.paid || 0))}" step="0.01" value="" class="w-36 border-2 border-emerald-400 bg-white rounded-xl px-3 py-2 text-left font-black text-base" dir="ltr" placeholder="مبلغ الدفعة">
-                                        <button type="button" onclick="saveOrderPayment('${escapeHtml(String(ord.id))}')" class="bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-2 rounded-lg text-xs font-black">تم</button>
-                                    </span>
-                                </label>
-                            </div>
-                            <div class="text-[11px] text-slate-600 mt-2">كل مرة تسجل دفعة جديدة هتتضاف على المدفوع السابق، والخانة هتفضل فاضية لاستقبال الدفعة اللي بعدها.</div>
-                            <div class="flex flex-wrap gap-2 mt-3">
-                                <button type="button" onclick="copyOrderTrackingLink('${escapeHtml(String(ord.id))}')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-extrabold">نسخ رابط متابعة العميل</button>
-                                <button type="button" onclick="shareOrderTrackingWhatsApp('${escapeHtml(String(ord.id))}')" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl text-xs font-extrabold"><i class="fa-brands fa-whatsapp ml-1"></i>إرسال متابعة واتساب</button>
-                            </div>
-                        </div>
-
                         <!-- جدول منظم من فوق: النوع / الصنف / الكمية / الإجمالي -->
                         <div class="overflow-x-auto">
                             <table class="w-full text-right border-collapse">
@@ -2430,13 +2409,35 @@
                         </div>
 
                         <!-- ملاحظات وإجمالي الطلبية -->
-                        <div class="bg-slate-50/90 px-4 py-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
-                            <div class="text-xs text-amber-900">
-                                ${ord.notes ? `<span class="inline-flex items-center gap-1.5 bg-amber-100/80 border border-amber-200 px-3 py-1 rounded-lg font-semibold"><i class="fa-regular fa-note-sticky"></i> ملاحظات: ${escapeHtml(ord.notes)}</span>` : `<span class="text-slate-400">بدون ملاحظات إضافية</span>`}
+                        <div class="bg-slate-50/90 px-4 py-3 border-t border-slate-200 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="text-xs text-amber-900">
+                                    ${ord.notes ? `<span class="inline-flex items-center gap-1.5 bg-amber-100/80 border border-amber-200 px-3 py-1 rounded-lg font-semibold"><i class="fa-regular fa-note-sticky"></i> ملاحظات: ${escapeHtml(ord.notes)}</span>` : `<span class="text-slate-400">بدون ملاحظات إضافية</span>`}
+                                </div>
+                                <div class="flex flex-wrap items-center gap-3 text-xs font-extrabold">
+                                    <span class="text-slate-600">إجمالي الكمية: <strong class="text-slate-900 text-sm">${Number(ord.totalQty || 0)}</strong></span>
+                                    <span class="text-emerald-700 text-sm font-black" dir="ltr">الإجمالي: ${Number(ord.totalAmount || ord.total || 0).toFixed(2)} ج.م</span>
+                                </div>
                             </div>
-                            <div class="flex items-center gap-4 text-xs font-extrabold">
-                                <span class="text-slate-600">إجمالي الكمية: <strong class="text-slate-900 text-sm">${Number(ord.totalQty || 0)}</strong></span>
-                                <span class="text-emerald-700 text-sm font-black" dir="ltr">الإجمالي: ${Number(ord.totalAmount || 0).toFixed(2)} ج.م</span>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-end">
+                                <div class="rounded-xl border border-emerald-200 bg-white px-3 py-2 text-center">
+                                    <div class="text-[11px] font-bold text-emerald-700">المدفوع</div>
+                                    <div class="font-black text-emerald-800" dir="ltr">${Number(ord.paidAmount || ord.paid || 0).toFixed(2)} ج.م</div>
+                                </div>
+                                <div class="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-center">
+                                    <div class="text-[11px] font-bold text-amber-800">الباقي</div>
+                                    <div class="font-black text-amber-900" dir="ltr">${Math.max(0, Number((Number(ord.totalAmount || ord.total || 0) - Number(ord.paidAmount || ord.paid || 0)).toFixed(2)))} ج.م</div>
+                                </div>
+                                <div class="flex items-end gap-1.5">
+                                    <label class="flex-1 min-w-0 text-[11px] font-extrabold text-slate-700">دفع
+                                        <input id="paidAmount_${escapeHtml(String(ord.id))}" type="number" min="0.01" step="0.01" value="" class="mt-1 w-full min-w-0 border-2 border-emerald-400 bg-white rounded-lg px-3 py-2 text-left font-black text-base" dir="ltr" placeholder="اكتب الدفعة">
+                                    </label>
+                                    <button type="button" onclick="saveOrderPayment('${escapeHtml(String(ord.id))}')" class="shrink-0 bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2.5 rounded-lg text-xs font-black">تم</button>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" onclick="copyOrderTrackingLink('${escapeHtml(String(ord.id))}')" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-xl text-xs font-extrabold">نسخ رابط متابعة العميل</button>
+                                <button type="button" onclick="shareOrderTrackingWhatsApp('${escapeHtml(String(ord.id))}')" class="bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded-xl text-xs font-extrabold"><i class="fa-brands fa-whatsapp ml-1"></i>إرسال متابعة واتساب</button>
                             </div>
                         </div>
 

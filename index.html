@@ -2395,6 +2395,22 @@
                             </div>
                         </div>
 
+                        <div class="mx-4 my-4 p-4 rounded-2xl border-2 border-emerald-300 bg-emerald-50">
+                            <div class="font-black text-emerald-900 text-sm mb-3">حساب مدفوعات الطلبية</div>
+                            <div class="flex flex-wrap items-end gap-3">
+                                <div class="text-xs font-extrabold text-slate-700 bg-white border border-slate-200 rounded-xl px-3 py-2">إجمالي الطلب: <span class="text-emerald-700" dir="ltr">${Number(ord.totalAmount || 0).toFixed(2)} ج.م</span></div>
+                                <label class="flex flex-col gap-1 text-xs font-extrabold text-slate-800"><span>العميل دفع كام؟ اكتب المبلغ هنا</span>
+                                    <input id="paidAmount_${escapeHtml(String(ord.id))}" type="number" min="0" max="${Number(ord.totalAmount || 0)}" step="0.01" value="${Math.max(0, Number(ord.paidAmount || 0)).toFixed(2)}" class="w-44 border-2 border-emerald-400 bg-white rounded-xl px-3 py-2.5 text-left font-black text-base" dir="ltr" placeholder="مثال: 500">
+                                </label>
+                                <div class="text-sm font-black text-amber-900 bg-amber-100 border border-amber-300 rounded-xl px-3 py-2.5">المتبقي: ${Math.max(0, Number((Number(ord.totalAmount || 0) - Number(ord.paidAmount || 0)).toFixed(2))).toFixed(2)} ج.م</div>
+                                <button type="button" onclick="saveOrderPayment('${escapeHtml(String(ord.id))}')" class="bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-2.5 rounded-xl text-sm font-black">حفظ المدفوع</button>
+                            </div>
+                            <div class="flex flex-wrap gap-2 mt-3">
+                                <button type="button" onclick="copyOrderTrackingLink('${escapeHtml(String(ord.id))}')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-extrabold">نسخ رابط متابعة العميل</button>
+                                <button type="button" onclick="shareOrderTrackingWhatsApp('${escapeHtml(String(ord.id))}')" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl text-xs font-extrabold"><i class="fa-brands fa-whatsapp ml-1"></i>إرسال متابعة واتساب</button>
+                            </div>
+                        </div>
+
                         <!-- جدول منظم من فوق: النوع / الصنف / الكمية / الإجمالي -->
                         <div class="overflow-x-auto">
                             <table class="w-full text-right border-collapse">
@@ -2423,16 +2439,7 @@
                                 <span class="text-emerald-700 text-sm font-black" dir="ltr">الإجمالي: ${Number(ord.totalAmount || 0).toFixed(2)} ج.م</span>
                             </div>
                         </div>
-                        <div class="px-4 py-3 border-t border-slate-200 bg-white flex flex-wrap items-end gap-3">
-                            <label class="flex flex-col gap-1 text-xs font-extrabold text-slate-700">
-                                <span>العميل دفع كام؟ (ج.م)</span>
-                                <input id="paidAmount_${escapeHtml(String(ord.id))}" type="number" min="0" max="${Number(ord.totalAmount || 0)}" step="0.01" value="${Math.max(0, Number(ord.paidAmount || 0)).toFixed(2)}" class="w-36 border border-slate-300 rounded-xl px-3 py-2 text-left font-extrabold" dir="ltr" placeholder="اكتب المبلغ المدفوع">
-                            </label>
-                            <div class="text-xs font-extrabold text-amber-800 pb-2">المتبقي: ${Math.max(0, Number((Number(ord.totalAmount || 0) - Number(ord.paidAmount || 0)).toFixed(2))).toFixed(2)} ج.م</div>
-                            <button type="button" onclick="saveOrderPayment('${escapeHtml(String(ord.id))}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-extrabold">حفظ المدفوع</button>
-                            <button type="button" onclick="copyOrderTrackingLink('${escapeHtml(String(ord.id))}')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-extrabold">نسخ رابط متابعة العميل</button>
-                            <button type="button" onclick="shareOrderTrackingWhatsApp('${escapeHtml(String(ord.id))}')" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl text-xs font-extrabold"><i class="fa-brands fa-whatsapp ml-1"></i>إرسال متابعة واتساب</button>
-                        </div>
+
                     </div>
                 `;
             }).join('');

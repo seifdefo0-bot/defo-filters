@@ -3784,13 +3784,14 @@
     let activeClientTrackerRef = null;
     let currentClientOrders = [];
     let currentClientLinkId = "";
+    let clientTrackerViewMode = null; // null = مطوي | 'active' = مراجعة الطلب | 'archive' = أرشيف
 
     function getOrderKey(order) {
         return String(order && order.id || "");
     }
 
     function isArchivedMerchantOrder(order) {
-        return String(order && order.status || "").trim() === "تم التسليم";
+        return String(order && order.status || "").trim() === "تم التسليم" || order && order.deliveredLocked === true;
     }
 
     function calcOrderTotalQty(order) {
@@ -3832,6 +3833,11 @@
         await firebase.database().ref(`merchantOrders/${currentClientLinkId}/${order.id}`).update(payload);
         if (typeof showToast === "function") showToast("تم حفظ التعديل ومزامنته مع الإدارة");
     }
+
+    window.defoToggleClientOrdersPanel = function (mode) {
+        clientTrackerViewMode = (clientTrackerViewMode === mode) ? null : mode;
+        renderClientOrderTracker();
+    };
 
     window.defoMerchantUpdateItemQty = async function (orderId, itemIndex, newQty) {
         const order = getClientOrderSnapshot(orderId);
@@ -3913,17 +3919,42 @@
         }
     };
 
+    window.defoMerchantDeleteArchivedOrder = async function (orderId) {
+        const key = String(orderId || "");
+        if (!key) return;
+        const target = currentClientOrders.find(o => getOrderKey(o) === key);
+        if (!target || !isArchivedMerchantOrder(target)) {
+            alert("يمكن حذف الطلبية من هنا فقط بعد أن تصبح في الأرشيف (تم التسليم).");
+            return;
+        }
+        if (!confirm("هل تريد حذف هذه الطلبية من الأرشيف عندك؟ لن يؤثر ذلك على سجل الإدارة.")) {
+            return;
+        }
+        try {
+            if (firebaseReady && typeof firebase !== "undefined" && currentClientLinkId) {
+                await firebase.database().ref(`merchantOrders/${currentClientLinkId}/${key}`).remove();
+            }
+            currentClientOrders = currentClientOrders.filter(o => getOrderKey(o) !== key);
+            renderClientOrderTracker();
+            if (typeof showToast === "function") showToast("تم حذف الطلبية من الأرشيف لديك");
+        } catch (err) {
+            console.error("Delete archived merchant order failed:", err);
+            alert("تعذر حذف الطلبية من الأرشيف الآن، حاول مرة أخرى.");
+        }
+    };
+
     window.defoOpenOrderView = function (orderId) {
-        const box = document.getElementById("clientOrderTrackerBox");
-        if (!box) return;
+        const target = currentClientOrders.find(o => getOrderKey(o) === String(orderId));
+        clientTrackerViewMode = (target && isArchivedMerchantOrder(target)) ? "archive" : "active";
+        renderClientOrderTracker();
         const el = document.getElementById(`merchantOrderCard_${orderId}`);
         if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
     };
 
     function getOrderCardHtml(order) {
         const status = String(order.status || "جديد");
-        const editable = status === "قيد التنفيذ";
-        const delivered = status === "تم التسليم";
+        const editable = status === "قيد التنفيذ" && !isArchivedMerchantOrder(order);
+        const delivered = isArchivedMerchantOrder(order);
         const total = calcOrderTotal(order);
         const paid = getPaidAmount(order);
         const remaining = getRemainingAmount(order);
@@ -3934,18 +3965,18 @@
             const unitPrice = Number(it.unitPrice ?? it.price ?? 0);
             const subtotal = Number(it.subtotal ?? (qty * unitPrice));
             return `
-                <div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-xl p-2.5 text-xs">
+                <div class="flex items-center justify-between gap-2 bg-white border border-slate-200/90 rounded-lg px-2.5 py-1.5 text-[11px]">
                     <div class="min-w-0 flex-1">
-                        <div class="font-extrabold text-slate-900" dir="ltr">${escapeHtml(it.code || "")}</div>
-                        <div class="font-semibold text-slate-700">${escapeHtml(it.name || "")}</div>
-                        <div class="text-[11px] text-slate-500 mt-0.5" dir="ltr">${qty} × ${unitPrice.toFixed(2)} = <strong class="text-emerald-700">${subtotal.toFixed(2)} ج.م</strong></div>
+                        <span class="font-black text-slate-900" dir="ltr">${escapeHtml(it.code || "")}</span>
+                        <span class="font-semibold text-slate-700 mr-1">${escapeHtml(it.name || "")}</span>
+                        <div class="text-[10px] text-slate-500" dir="ltr">${qty} × ${unitPrice.toFixed(2)} = <strong class="text-emerald-700">${subtotal.toFixed(2)} ج.م</strong></div>
                     </div>
                     ${editable ? `
-                        <div class="flex items-center gap-1.5">
+                        <div class="flex items-center gap-1 shrink-0">
                             <input type="number" min="1" value="${qty}" onchange="defoMerchantUpdateItemQty('${escapeHtml(getOrderKey(order))}', ${idx}, this.value)"
-                                class="w-16 px-2 py-1 border border-slate-300 rounded-lg text-center font-extrabold" dir="ltr">
+                                class="w-12 px-1.5 py-0.5 border border-slate-300 rounded-md text-center font-extrabold text-[11px]" dir="ltr">
                             <button type="button" onclick="defoMerchantRemoveItem('${escapeHtml(getOrderKey(order))}', ${idx})"
-                                class="bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 px-2.5 py-1 rounded-lg font-extrabold">حذف</button>
+                                class="bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 px-2 py-0.5 rounded-md font-extrabold text-[10px]">حذف</button>
                         </div>
                     ` : ``}
                 </div>
@@ -3953,49 +3984,58 @@
         }).join("");
 
         const addItemBox = editable ? `
-            <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 space-y-2">
-                <div class="text-xs font-extrabold text-blue-900">إضافة صنف جديد للطلبية (متاح فقط أثناء قيد التنفيذ)</div>
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                    <select id="merchantAddItem_${escapeHtml(getOrderKey(order))}" class="sm:col-span-7 bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-xs font-semibold outline-none">
-                        <option value="">اختر صنفاً من القائمة...</option>
+            <div class="bg-blue-50/80 border border-blue-200 rounded-xl p-2 space-y-1.5">
+                <div class="text-[10px] font-extrabold text-blue-900">إضافة صنف (متاح أثناء قيد التنفيذ)</div>
+                <div class="flex items-center gap-1.5">
+                    <select id="merchantAddItem_${escapeHtml(getOrderKey(order))}" class="flex-1 min-w-0 bg-white border border-slate-300 rounded-lg px-2 py-1 text-[11px] font-semibold outline-none">
+                        <option value="">اختر صنفاً...</option>
                         ${buildClientOrderItemOptions(order)}
                     </select>
                     <input id="merchantAddQty_${escapeHtml(getOrderKey(order))}" type="number" min="1" value="1"
-                        class="sm:col-span-2 bg-white border border-slate-300 rounded-lg px-2 py-2 text-xs font-extrabold text-center outline-none" dir="ltr">
+                        class="w-12 bg-white border border-slate-300 rounded-lg px-1.5 py-1 text-[11px] font-extrabold text-center outline-none" dir="ltr">
                     <button type="button" onclick="defoMerchantAddCatalogItem('${escapeHtml(getOrderKey(order))}')"
-                        class="sm:col-span-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg px-3 py-2 text-xs font-extrabold">إضافة</button>
+                        class="bg-blue-600 hover:bg-blue-700 text-white rounded-lg px-2.5 py-1 text-[11px] font-extrabold shrink-0">إضافة</button>
                 </div>
             </div>
         ` : ``;
 
         return `
-            <div id="merchantOrderCard_${escapeHtml(getOrderKey(order))}" class="border ${delivered ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200 bg-slate-50'} rounded-2xl p-4 space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="space-y-0.5">
-                        <div class="font-extrabold text-slate-900 text-sm">${escapeHtml(order.shopName || "طلبية")} — ${escapeHtml(order.customerName || "")}</div>
-                        ${dateText ? `<div class="text-[11px] text-slate-500">${dateText}</div>` : ``}
+            <div id="merchantOrderCard_${escapeHtml(getOrderKey(order))}" class="border ${delivered ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-200 bg-slate-50/90'} rounded-xl p-3 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="font-extrabold text-slate-900 text-xs truncate">${escapeHtml(order.shopName || "طلبية")} — ${escapeHtml(order.customerName || "")}</div>
+                        ${dateText ? `<div class="text-[10px] text-slate-400">${dateText}</div>` : ``}
                     </div>
-                    <span class="px-3 py-1 rounded-full text-xs font-extrabold ${getOrderStatusBadge(status)}">${escapeHtml(status)}</span>
-                </div>
-
-                <div class="grid grid-cols-3 gap-2 text-center text-xs">
-                    <div class="bg-white border border-slate-200 rounded-xl p-2">
-                        <div class="text-slate-500 font-bold">الإجمالي</div>
-                        <div class="font-black text-slate-900 mt-0.5" dir="ltr">${total.toFixed(2)} ج.م</div>
-                    </div>
-                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2">
-                        <div class="text-emerald-700 font-bold">المدفوع</div>
-                        <div class="font-black text-emerald-800 mt-0.5" dir="ltr">${paid.toFixed(2)} ج.م</div>
-                    </div>
-                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-2">
-                        <div class="text-amber-800 font-bold">المتبقي</div>
-                        <div class="font-black text-amber-900 mt-0.5" dir="ltr">${remaining.toFixed(2)} ج.م</div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${getOrderStatusBadge(status)}">${escapeHtml(status)}</span>
+                        ${delivered ? `
+                            <button type="button" onclick="defoMerchantDeleteArchivedOrder('${escapeHtml(getOrderKey(order))}')"
+                                class="bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 px-2 py-0.5 rounded-md text-[10px] font-extrabold inline-flex items-center gap-1 transition cursor-pointer" title="حذف من الأرشيف">
+                                <i class="fa-solid fa-trash-can text-[9px]"></i>
+                                <span>حذف</span>
+                            </button>
+                        ` : ``}
                     </div>
                 </div>
 
-                <div class="space-y-2">${itemsHtml || `<div class="text-xs text-slate-500 text-center py-2">لا توجد أصناف</div>`}</div>
+                <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
+                    <div class="bg-white border border-slate-200 rounded-lg px-2 py-1">
+                        <span class="text-slate-500 font-bold">الإجمالي:</span>
+                        <strong class="text-slate-900 font-black" dir="ltr">${total.toFixed(2)}</strong>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-lg px-2 py-1">
+                        <span class="text-emerald-700 font-bold">المدفوع:</span>
+                        <strong class="text-emerald-800 font-black" dir="ltr">${paid.toFixed(2)}</strong>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-200 rounded-lg px-2 py-1">
+                        <span class="text-amber-800 font-bold">الباقي:</span>
+                        <strong class="text-amber-900 font-black" dir="ltr">${remaining.toFixed(2)}</strong>
+                    </div>
+                </div>
+
+                <div class="space-y-1.5 max-h-48 overflow-y-auto">${itemsHtml || `<div class="text-[11px] text-slate-500 text-center py-1.5">لا توجد أصناف</div>`}</div>
                 ${addItemBox}
-                ${delivered ? `<div class="text-[11px] font-bold text-emerald-800"><i class="fa-solid fa-box-archive ml-1"></i>تم نقل هذه الطلبية إلى الأرشيف بعد التسليم.</div>` : ``}
+                ${delivered ? `<div class="text-[10px] font-bold text-emerald-800"><i class="fa-solid fa-box-archive ml-1"></i>تم التسليم (محفوظ في الأرشيف)</div>` : ``}
             </div>
         `;
     }
@@ -4012,7 +4052,6 @@
         if (!host) {
             host = document.createElement("section");
             host.id = "clientOrderTrackerBox";
-            host.className = "space-y-4";
             main.prepend(host);
         }
 
@@ -4026,29 +4065,51 @@
         const activeOrders = currentClientOrders.filter(o => !isArchivedMerchantOrder(o));
         const archivedOrders = currentClientOrders.filter(o => isArchivedMerchantOrder(o));
 
+        const activeBtnClass = clientTrackerViewMode === "active"
+            ? "bg-blue-600 text-white border-blue-600 shadow-xs"
+            : "bg-blue-50 hover:bg-blue-100 text-blue-800 border-blue-200";
+        const archiveBtnClass = clientTrackerViewMode === "archive"
+            ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
+            : "bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200";
+
+        let drawerHtml = "";
+        if (clientTrackerViewMode === "active") {
+            drawerHtml = `
+                <div class="mt-2.5 pt-2.5 border-t border-slate-100 space-y-2">
+                    ${activeOrders.length ? activeOrders.map(getOrderCardHtml).join("") : `<p class="text-[11px] font-bold text-slate-500 bg-slate-50 rounded-xl p-2.5 text-center">لا توجد طلبيات حالية للمراجعة.</p>`}
+                </div>
+            `;
+        } else if (clientTrackerViewMode === "archive") {
+            drawerHtml = `
+                <div class="mt-2.5 pt-2.5 border-t border-slate-100 space-y-2">
+                    ${archivedOrders.length ? archivedOrders.map(getOrderCardHtml).join("") : `<p class="text-[11px] font-bold text-slate-500 bg-slate-50 rounded-xl p-2.5 text-center">لا توجد طلبيات في الأرشيف بعد.</p>`}
+                </div>
+            `;
+        }
+
         host.innerHTML = `
-            <div class="bg-white border-2 border-blue-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                    <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
-                        <i class="fa-solid fa-truck-fast text-blue-600"></i>
-                        <span>متابعة طلبياتك</span>
-                    </h2>
-                    <div class="flex items-center gap-2 text-xs font-extrabold">
-                        <span class="bg-blue-100 text-blue-800 px-2.5 py-1 rounded-full">الحالية: ${activeOrders.length}</span>
-                        <span class="bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">الأرشيف: ${archivedOrders.length}</span>
+            <div class="bg-white border border-slate-200/90 rounded-2xl px-3.5 py-2.5 shadow-2xs">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <span class="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
+                        <i class="fa-solid fa-clipboard-check text-blue-600"></i>
+                        <span>الطلبيات</span>
+                    </span>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="defoToggleClientOrdersPanel('active')"
+                            class="${activeBtnClass} border px-3 py-1.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5 transition cursor-pointer">
+                            <i class="fa-solid fa-eye text-[11px]"></i>
+                            <span>مراجعة الطلب</span>
+                            <span class="bg-white/80 text-slate-800 text-[10px] font-black px-1.5 py-0.2 rounded-full">${activeOrders.length}</span>
+                        </button>
+                        <button type="button" onclick="defoToggleClientOrdersPanel('archive')"
+                            class="${archiveBtnClass} border px-3 py-1.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5 transition cursor-pointer">
+                            <i class="fa-solid fa-box-archive text-[11px]"></i>
+                            <span>أرشيف</span>
+                            <span class="bg-white/80 text-slate-800 text-[10px] font-black px-1.5 py-0.2 rounded-full">${archivedOrders.length}</span>
+                        </button>
                     </div>
                 </div>
-
-                ${activeOrders.length ? `<div class="space-y-3">${activeOrders.map(getOrderCardHtml).join("")}</div>` : `<p class="text-xs font-bold text-slate-500 bg-slate-50 rounded-xl p-3 text-center">لا توجد طلبيات حالية قيد المراجعة الآن.</p>`}
-
-                ${archivedOrders.length ? `
-                    <details class="bg-emerald-50/50 border border-emerald-200 rounded-2xl p-3">
-                        <summary class="cursor-pointer font-extrabold text-sm text-emerald-900 flex items-center justify-between">
-                            <span><i class="fa-solid fa-box-archive ml-1.5"></i>أرشيف الطلبيات التي تم تسليمها (${archivedOrders.length})</span>
-                        </summary>
-                        <div class="space-y-3 mt-3">${archivedOrders.map(getOrderCardHtml).join("")}</div>
-                    </details>
-                ` : ``}
+                ${drawerHtml}
             </div>
         `;
     }
@@ -4108,7 +4169,10 @@
         url.searchParams.set("view", "1");
         if (ord.linkId) url.searchParams.set("lid", ord.linkId);
         url.searchParams.set("order", String(orderId));
-        const text = `${buildOrderWhatsAppText(ord)}\n\nرابط متابعة الطلبية:\n${url.toString()}`;
+        const text = `${buildOrderWhatsAppText(ord)}
+
+رابط متابعة الطلبية:
+${url.toString()}`;
         openWhatsAppDirect(text, ord.phone || "");
     };
 

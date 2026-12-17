@@ -1276,7 +1276,11 @@
                 renderItems();
                 renderOrderBar();
             }, err => {
-                console.error(err);
+                console.error('sharedLinks read error:', err);
+                const syncEl = document.getElementById('syncStatus');
+                if (syncEl) {
+                    syncEl.textContent = 'تعذر التحقق من صلاحية الرابط (راجع قواعد Firebase).';
+                }
             });
         }
 
@@ -3691,6 +3695,21 @@
         if (!linkVal) {
             alert("الرابط غير جاهز بعد.");
             return;
+        }
+        if (typeof registerOrUpdateSharedLink === "function") {
+            if (inputIdOrUrl === "generatedShareCustomerLink" && typeof pendingShareCustomerLinkId !== "undefined" && pendingShareCustomerLinkId) {
+                const label = (document.getElementById("shareClientNameInput")?.value || "").trim();
+                registerOrUpdateSharedLink({ linkId: pendingShareCustomerLinkId, label, discount: 0, itemIds: [], fullUrl: linkVal });
+            } else if (inputIdOrUrl === "generatedMerchantLink" && typeof pendingMerchantLinkId !== "undefined" && pendingMerchantLinkId) {
+                const label = (document.getElementById("merchantNameInput")?.value || "").trim();
+                const discount = Number(document.getElementById("merchantDiscountInput")?.value || 0);
+                registerOrUpdateSharedLink({ linkId: pendingMerchantLinkId, label, discount, itemIds: [], fullUrl: linkVal });
+            } else if (inputIdOrUrl === "generatedCustomLink" && typeof pendingCustomLinkId !== "undefined" && pendingCustomLinkId) {
+                const label = (document.getElementById("customClientLabelInput")?.value || "").trim();
+                const discount = Number(document.getElementById("customDiscountInput")?.value || 0);
+                const itemIds = typeof selectedCustomIds !== "undefined" ? Array.from(selectedCustomIds) : [];
+                registerOrUpdateSharedLink({ linkId: pendingCustomLinkId, label, discount, itemIds, fullUrl: linkVal });
+            }
         }
         openWhatsAppDirect(`${titleText}\n${linkVal}`);
     };

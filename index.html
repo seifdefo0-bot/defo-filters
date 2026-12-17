@@ -148,7 +148,11 @@
             <div class="flex flex-wrap items-center gap-2">
                 <button type="button" onclick="openAddClientLinkItemModal()" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 px-3.5 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 shadow transition">
                     <i class="fa-solid fa-plus"></i>
-                    <span>إضافة صنف لليستة</span>
+                    <span>إضافة صنف من الليستة</span>
+                </button>
+                <button type="button" onclick="toggleClientLinkSubsetMode()" id="btnToggleClientLinkSubset" class="bg-violet-500 hover:bg-violet-600 text-white px-3.5 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 shadow transition">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>تحديد أصناف معينة</span>
                 </button>
                 <button type="button" onclick="resetClientLinkCustomPrices()" class="bg-white/10 hover:bg-rose-500/30 text-rose-200 px-3 py-1.5 rounded-xl text-xs font-bold transition">
                     إرجاع للقائمة العامة
@@ -156,6 +160,33 @@
                 <a id="exitClientLinkEditBtn" href="#" class="bg-white/15 hover:bg-white/25 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold transition">
                     العودة للقائمة الرئيسية
                 </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- شريط وضع تحديد أصناف معينة داخل ليستة التاجر (بعد إرسال الليستة كاملة أو أثناء التعديل) -->
+    <div id="clientLinkSubsetBanner" class="hidden bg-indigo-950 text-white border-b border-indigo-700/80 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 py-3 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 text-xs sm:text-sm font-bold">
+                <span class="bg-indigo-500 text-white px-3 py-1 rounded-xl font-black">
+                    محدد: <span id="clientLinkSubsetCount">0</span> صنف
+                </span>
+                <span class="text-indigo-200">علّم على الأصناف التي تريد بقاءها في ليستة هذا التاجر فقط ثم اضغط حفظ.</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="selectAllVisibleClientLinkSubset()" class="bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-xl text-xs font-bold transition">
+                    تحديد الظاهر
+                </button>
+                <button type="button" onclick="clearClientLinkSubset()" class="bg-white/10 hover:bg-rose-500/30 text-rose-200 px-3 py-1.5 rounded-xl text-xs font-bold transition">
+                    إلغاء التحديد
+                </button>
+                <button type="button" onclick="saveClientLinkSubsetSelection()" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 px-4 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 shadow transition">
+                    <i class="fa-solid fa-check"></i>
+                    <span>حفظ الأصناف المحددة فقط</span>
+                </button>
+                <button type="button" onclick="toggleClientLinkSubsetMode()" class="bg-white/10 hover:bg-white/20 text-white px-3 py-2 rounded-xl text-xs font-bold transition">
+                    إلغاء
+                </button>
             </div>
         </div>
     </div>
@@ -253,7 +284,7 @@
             <p class="text-sm text-slate-500 mb-4">تأكد من كتابة الكود أو الاسم بشكل صحيح، أو أضف هذا الصنف كصنف جديد.</p>
             <button id="emptyAddBtn" onclick="openAddModalWithSearch()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl font-bold text-sm inline-flex items-center gap-2 transition">
                 <i class="fa-solid fa-plus"></i>
-                <span>إضافة كصنف جديد</span>
+                <span>إضافة من الليستة / صنف جديد</span>
             </button>
         </div>
 
@@ -294,58 +325,37 @@
 
     <!-- ================= النوافذ المنبثقة (Modals) ================= -->
 
-    <!-- نافذة إضافة صنف جديد داخل ليستة عميل محددة -->
+    <!-- نافذة إضافة صنف من الليستة الرئيسية داخل ليستة عميل/تاجر محددة -->
     <div id="clientLinkAddItemModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[88vh] flex flex-col">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <h3 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
-                    <i class="fa-solid fa-plus-circle text-emerald-600"></i>
-                    <span>إضافة صنف لليستة العميل</span>
+                    <i class="fa-solid fa-list-check text-emerald-600"></i>
+                    <span>إضافة صنف من الليستة الرئيسية للتاجر</span>
                 </h3>
                 <button onclick="closeModal('clientLinkAddItemModal')" class="text-slate-400 hover:text-slate-600 p-1">
                     <i class="fa-solid fa-xmark text-xl"></i>
                 </button>
             </div>
 
-            <form id="clientLinkAddItemForm" onsubmit="saveClientLinkNewItem(event)" class="space-y-4">
-                <div>
-                    <label class="block text-sm font-bold text-slate-700 mb-1">كود الصنف <span class="text-rose-500">*</span></label>
-                    <input type="text" id="clientLinkItemCode" required placeholder="مثال: dfo 5101 أو LF 670" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:border-emerald-600 focus:bg-white outline-none font-bold text-left" dir="ltr">
-                </div>
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input
+                    type="text"
+                    id="clientLinkPickSearch"
+                    oninput="renderClientLinkCatalogPicker()"
+                    placeholder="ابحث بالكود أو الاسم في الليستة الرئيسية..."
+                    class="w-full pr-10 pl-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:border-emerald-600 focus:bg-white outline-none font-semibold text-sm"
+                >
+            </div>
 
-                <div>
-                    <label class="block text-sm font-bold text-slate-700 mb-1">اسم الصنف / الوصف <span class="text-rose-500">*</span></label>
-                    <input type="text" id="clientLinkItemName" required placeholder="مثال: فلتر زيت تويوتا" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:border-emerald-600 focus:bg-white outline-none font-semibold">
-                </div>
+            <div id="clientLinkCatalogPickerList" class="flex-1 overflow-y-auto space-y-2 border border-slate-200 rounded-xl p-2 bg-slate-50 max-h-[52vh]">
+                <!-- يتم توليد قائمة الأصناف هنا -->
+            </div>
 
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-sm font-bold text-slate-700 mb-1">القسم <span class="text-rose-500">*</span></label>
-                        <select id="clientLinkItemCategory" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:border-emerald-600 focus:bg-white outline-none font-semibold text-sm">
-                            <option value="فلتر زيت - سيارات">فلتر زيت - سيارات</option>
-                            <option value="فلتر زيت - معدات">فلتر زيت - معدات</option>
-                            <option value="فلتر وقود - سيارات جاز">فلتر وقود - سيارات جاز</option>
-                            <option value="فلتر هواء">فلتر هواء</option>
-                            <option value="بروفيل (زيت وجاز)">بروفيل (زيت وجاز)</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label class="block text-sm font-bold text-slate-700 mb-1">سعر العميل (ج.م) <span class="text-rose-500">*</span></label>
-                        <input type="number" step="0.01" min="0" id="clientLinkItemPrice" required placeholder="0.00" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:border-emerald-600 focus:bg-white outline-none font-extrabold text-emerald-700 text-lg text-left" dir="ltr">
-                    </div>
-                </div>
-
-                <label class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-3 cursor-pointer">
-                    <input type="checkbox" id="clientLinkAlsoAddToMaster" class="w-4 h-4 accent-emerald-600 rounded">
-                    <span class="text-xs font-bold text-slate-700">إضافته أيضاً إلى القائمة العامة للموقع</span>
-                </label>
-
-                <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-                    <button type="button" onclick="closeModal('clientLinkAddItemModal')" class="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100">إلغاء</button>
-                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-sm font-extrabold shadow-md">إضافة لليستة العميل</button>
-                </div>
-            </form>
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                <button type="button" onclick="closeModal('clientLinkAddItemModal')" class="bg-slate-800 hover:bg-slate-900 text-white px-5 py-2.5 rounded-xl text-sm font-bold">إغلاق</button>
+            </div>
         </div>
     </div>
 
@@ -1082,6 +1092,8 @@
         let activePhoneMenuOrderId = null;
         let customSelectionMode = false;
         let selectedCustomIds = new Set();
+        let clientLinkSubsetMode = false;
+        let selectedClientLinkSubsetIds = new Set();
         let pendingShareCustomerLinkId = null;
 
         const CATEGORIES = [
@@ -1226,7 +1238,10 @@
                 return;
             }
             const parts = [];
-            if (isCustomSubsetLink) parts.push(`قائمة أصناف محددة (${allowedItemIds.size} صنف)`);
+            const activeSubsetCount = (activeLinkRecord && Array.isArray(activeLinkRecord.itemIds) && activeLinkRecord.itemIds.length > 0)
+                ? activeLinkRecord.itemIds.length
+                : (isCustomSubsetLink ? allowedItemIds.size : 0);
+            if (activeSubsetCount > 0) parts.push(`قائمة أصناف محددة (${activeSubsetCount} صنف)`);
             const label = getEffectiveClientLabel();
             const disc = getEffectiveDiscount();
             if (label) parts.push(label);
@@ -1396,74 +1411,168 @@
             return true;
         }
 
+        // ===== تعديل 1: إضافة صنف من الليستة الرئيسية داخل ليستة التاجر (بدلاً من إنشاء صنف جديد) =====
         function openAddClientLinkItemModal() {
             if (!isAdminEditingLink || !isAdminLoggedIn()) return;
-            document.getElementById('clientLinkItemCode').value = '';
-            document.getElementById('clientLinkItemName').value = '';
-            document.getElementById('clientLinkItemPrice').value = '';
-            document.getElementById('clientLinkAlsoAddToMaster').checked = false;
-            if (currentCategory !== 'الكل') {
-                document.getElementById('clientLinkItemCategory').value = currentCategory;
-            }
+            const searchEl = document.getElementById('clientLinkPickSearch');
+            if (searchEl) searchEl.value = '';
+            renderClientLinkCatalogPicker();
             openModal('clientLinkAddItemModal');
-            setTimeout(() => document.getElementById('clientLinkItemCode').focus(), 80);
+            setTimeout(() => searchEl && searchEl.focus(), 80);
         }
 
-        async function saveClientLinkNewItem(event) {
-            event.preventDefault();
-            if (!isAdminEditingLink || !linkIdFromUrl || !isAdminLoggedIn()) return;
+        function renderClientLinkCatalogPicker() {
+            const listEl = document.getElementById('clientLinkCatalogPickerList');
+            if (!listEl) return;
+            const q = normalizeArabic(document.getElementById('clientLinkPickSearch')?.value || '');
+            const activeIds = new Set(getActiveCatalog().map(i => String(i.id)));
 
-            const code = document.getElementById('clientLinkItemCode').value.trim();
-            const name = document.getElementById('clientLinkItemName').value.trim();
-            const category = document.getElementById('clientLinkItemCategory').value;
-            const price = parseFloat(document.getElementById('clientLinkItemPrice').value);
-            const alsoMaster = document.getElementById('clientLinkAlsoAddToMaster').checked;
+            const candidates = filtersData.filter(item => {
+                if (!q) return true;
+                const codeNorm = normalizeArabic(item.code);
+                const nameNorm = normalizeArabic(item.name);
+                const catNorm = normalizeArabic(item.category);
+                return codeNorm.includes(q) || codeNorm.replace(/\s+/g, '').includes(q.replace(/\s+/g, '')) || nameNorm.includes(q) || catNorm.includes(q);
+            });
 
-            if (!code || !name || isNaN(price) || price < 0) {
-                showToast('يرجى إدخال بيانات الصنف وسعر صحيح', 'error');
+            if (candidates.length === 0) {
+                listEl.innerHTML = `<p class="text-sm text-slate-500 text-center py-6 font-bold">لا توجد أصناف مطابقة في الليستة الرئيسية</p>`;
                 return;
             }
 
-            const existingIds = [
-                ...filtersData.map(i => Number(i.id) || 0),
-                ...getLinkCustomItemsList().map(i => Number(i.id) || 0)
-            ];
-            const newId = (existingIds.length > 0 ? Math.max(...existingIds) : 1000) + 1;
-            const roundedPrice = Math.round(price * 100) / 100;
-            const newItem = { id: newId, code, name, category, price: roundedPrice, available: true };
+            listEl.innerHTML = candidates.map(item => {
+                const inList = activeIds.has(String(item.id));
+                return `
+                    <div class="bg-white border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="bg-slate-900 text-amber-400 font-extrabold text-xs px-2.5 py-0.5 rounded-lg" dir="ltr">${escapeHtml(item.code)}</span>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-lg ${getCategoryBadgeStyle(item.category)}">${escapeHtml(getShortCategoryName(item.category))}</span>
+                            </div>
+                            <div class="font-bold text-slate-800 text-sm mt-1 truncate">${escapeHtml(item.name)}</div>
+                            <div class="text-xs font-extrabold text-blue-700 mt-0.5" dir="ltr">${Number(item.price || 0).toFixed(2)} ج.م</div>
+                        </div>
+                        <button
+                            type="button"
+                            onclick="addExistingCatalogItemToClientLink(${item.id})"
+                            class="px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition ${inList ? 'bg-slate-100 text-slate-500 border border-slate-200 hover:bg-slate-200' : 'bg-emerald-500 hover:bg-emerald-600 text-slate-950 shadow-sm'}"
+                        >
+                            ${inList ? 'موجود بالليستة' : '+ إضافة لليستة'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
 
-            const nextCustomItems = [...getLinkCustomItemsList(), newItem];
-            const nextHiddenSet = getLinkHiddenItemIdsSet();
-            nextHiddenSet.delete(String(newId));
-
-            const nextItemIds = (activeLinkRecord && Array.isArray(activeLinkRecord.itemIds) && activeLinkRecord.itemIds.length > 0)
-                ? Array.from(new Set([...activeLinkRecord.itemIds.map(String), String(newId)]))
-                : [];
-
-            if (alsoMaster) {
-                filtersData.unshift({ ...newItem });
-                saveData();
+        async function addExistingCatalogItemToClientLink(itemId) {
+            if (!isAdminEditingLink || !linkIdFromUrl || !isAdminLoggedIn()) return;
+            const key = String(itemId);
+            const target = filtersData.find(i => String(i.id) === key);
+            if (!target) {
+                showToast('لم يتم العثور على الصنف في الليستة الرئيسية', 'error');
+                return;
             }
+
+            const nextHiddenSet = getLinkHiddenItemIdsSet();
+            nextHiddenSet.delete(key);
+
+            const hasSubset = activeLinkRecord && Array.isArray(activeLinkRecord.itemIds) && activeLinkRecord.itemIds.length > 0;
+            const nextItemIds = hasSubset
+                ? Array.from(new Set([...activeLinkRecord.itemIds.map(String), key]))
+                : [];
 
             activeLinkRecord = {
                 ...(activeLinkRecord || { id: linkIdFromUrl }),
-                customItems: nextCustomItems,
                 hiddenItemIds: Array.from(nextHiddenSet),
-                ...(nextItemIds.length > 0 ? { itemIds: nextItemIds } : {})
+                ...(hasSubset ? { itemIds: nextItemIds } : {})
             };
 
             try {
-                await persistCurrentClientLinkState(
-                    nextItemIds.length > 0 ? { itemIds: nextItemIds } : {}
-                );
-                closeModal('clientLinkAddItemModal');
+                await persistCurrentClientLinkState(hasSubset ? { itemIds: nextItemIds } : {});
                 updateClientLinkEditingBanner();
                 renderCategoryTabs();
                 renderItems();
-                showToast(`تمت إضافة (${code}) إلى ليستة العميل بنجاح`);
+                renderClientLinkCatalogPicker();
+                showToast(`تمت إضافة (${target.code}) من الليستة الرئيسية إلى ليستة العميل`);
             } catch (err) {
                 console.error(err);
-                showToast('تعذر إضافة الصنف لليستة العميل', 'error');
+                showToast('تعذر إضافة الصنف إلى ليستة العميل', 'error');
+            }
+        }
+
+        // ===== تعديل 2: تحديد أصناف معينة داخل ليستة التاجر (حتى بعد إرسال الليستة كاملة) =====
+        function toggleClientLinkSubsetMode() {
+            if (!isAdminEditingLink || !isAdminLoggedIn()) return;
+            clientLinkSubsetMode = !clientLinkSubsetMode;
+            editingInlineId = null;
+            if (clientLinkSubsetMode) {
+                selectedClientLinkSubsetIds = new Set(getActiveCatalog().map(i => String(i.id)));
+            }
+            document.getElementById('clientLinkSubsetBanner').classList.toggle('hidden', !clientLinkSubsetMode);
+            updateClientLinkSubsetCounter();
+            renderItems();
+        }
+
+        function toggleClientLinkSubsetItemId(itemId) {
+            if (!isAdminEditingLink || !clientLinkSubsetMode) return;
+            const key = String(itemId);
+            if (selectedClientLinkSubsetIds.has(key)) selectedClientLinkSubsetIds.delete(key);
+            else selectedClientLinkSubsetIds.add(key);
+            updateClientLinkSubsetCounter();
+            renderItems();
+        }
+
+        function selectAllVisibleClientLinkSubset() {
+            if (!isAdminEditingLink || !clientLinkSubsetMode) return;
+            const visible = getFilteredItemsList();
+            visible.forEach(item => selectedClientLinkSubsetIds.add(String(item.id)));
+            updateClientLinkSubsetCounter();
+            renderItems();
+            showToast(`تم تحديد ${visible.length} صنف ظاهر`);
+        }
+
+        function clearClientLinkSubset() {
+            selectedClientLinkSubsetIds.clear();
+            updateClientLinkSubsetCounter();
+            renderItems();
+            showToast('تم إلغاء التحديد', 'info');
+        }
+
+        function updateClientLinkSubsetCounter() {
+            const el = document.getElementById('clientLinkSubsetCount');
+            if (el) el.textContent = selectedClientLinkSubsetIds.size;
+        }
+
+        async function saveClientLinkSubsetSelection() {
+            if (!isAdminEditingLink || !linkIdFromUrl || !isAdminLoggedIn()) return;
+            const chosenIds = Array.from(selectedClientLinkSubsetIds).map(String);
+            if (chosenIds.length === 0) {
+                showToast('اختر صنفاً واحداً على الأقل لإبقائه في ليستة التاجر', 'error');
+                return;
+            }
+
+            const chosenSet = new Set(chosenIds);
+            const nextHiddenIds = Array.from(getLinkHiddenItemIdsSet()).filter(id => !chosenSet.has(String(id)));
+            const nextCustomItems = getLinkCustomItemsList().filter(i => chosenSet.has(String(i.id)));
+
+            activeLinkRecord = {
+                ...(activeLinkRecord || { id: linkIdFromUrl }),
+                itemIds: chosenIds,
+                hiddenItemIds: nextHiddenIds,
+                customItems: nextCustomItems
+            };
+
+            try {
+                await persistCurrentClientLinkState({ itemIds: chosenIds });
+                clientLinkSubsetMode = false;
+                document.getElementById('clientLinkSubsetBanner').classList.add('hidden');
+                updateClientLinkEditingBanner();
+                renderCategoryTabs();
+                renderItems();
+                showToast(`تم تحديث ليستة التاجر لتظهر (${chosenIds.length}) صنف محدد فقط`);
+            } catch (err) {
+                console.error(err);
+                showToast('تعذر حفظ الأصناف المحددة لليستة التاجر', 'error');
             }
         }
 
@@ -1485,7 +1594,8 @@
                     const nextPrices = { ...getLinkCustomPricesMap() };
                     delete nextPrices[key];
 
-                    const nextItemIds = (activeLinkRecord && Array.isArray(activeLinkRecord.itemIds) && activeLinkRecord.itemIds.length > 0)
+                    const hasSubset = activeLinkRecord && Array.isArray(activeLinkRecord.itemIds) && activeLinkRecord.itemIds.length > 0;
+                    const nextItemIds = hasSubset
                         ? activeLinkRecord.itemIds.map(String).filter(id => id !== key)
                         : [];
 
@@ -1494,15 +1604,11 @@
                         customItems: nextCustomItems,
                         hiddenItemIds: Array.from(nextHiddenSet),
                         customPrices: nextPrices,
-                        ...(Array.isArray(activeLinkRecord?.itemIds) && activeLinkRecord.itemIds.length > 0 ? { itemIds: nextItemIds } : {})
+                        ...(hasSubset ? { itemIds: nextItemIds } : {})
                     };
 
                     try {
-                        await persistCurrentClientLinkState(
-                            Array.isArray(activeLinkRecord?.itemIds) && activeLinkRecord.itemIds.length > 0
-                                ? { itemIds: nextItemIds }
-                                : {}
-                        );
+                        await persistCurrentClientLinkState(hasSubset ? { itemIds: nextItemIds } : {});
                         updateClientLinkEditingBanner();
                         renderCategoryTabs();
                         renderItems();
@@ -1538,16 +1644,19 @@
             if (!isAdminEditingLink || !linkIdFromUrl || !isAdminLoggedIn()) return;
             showConfirmModal(
                 'إرجاع ليستة العميل للقائمة العامة',
-                'سيتم إزالة الأسعار الخاصة والأصناف المضافة لهذا الرابط وإعادة الأصناف المستبعدة لليستة. هل أنت متأكد؟',
+                'سيتم إزالة الأسعار الخاصة والأصناف المخصصة لهذا الرابط وإعادة القائمة كاملة لليستة. هل أنت متأكد؟',
                 async () => {
                     activeLinkRecord = {
                         ...(activeLinkRecord || { id: linkIdFromUrl }),
                         customPrices: {},
                         customItems: [],
-                        hiddenItemIds: []
+                        hiddenItemIds: [],
+                        itemIds: []
                     };
                     try {
-                        await persistCurrentClientLinkState();
+                        await persistCurrentClientLinkState({ itemIds: [] });
+                        clientLinkSubsetMode = false;
+                        document.getElementById('clientLinkSubsetBanner').classList.add('hidden');
                         updateClientLinkEditingBanner();
                         renderCategoryTabs();
                         renderItems();
@@ -2041,7 +2150,6 @@
                 listenToActiveLinkDiscount();
                 firebase.auth().onAuthStateChanged(async user => {
                     adminUser = (isViewerMode || urlDiscount > 0) ? null : user;
-                    // دالة المتابعة داخل نطاق إضافات الصفحة؛ شغّلها من الواجهة العامة بعد جاهزية Firebase وحالة الدخول.
                     if (typeof window.refreshDefoClientOrderTracker === "function") {
                         window.refreshDefoClientOrderTracker();
                     }
@@ -2052,8 +2160,11 @@
                         sharedLinksData = [];
                         activePhoneMenuOrderId = null;
                         customSelectionMode = false;
+                        clientLinkSubsetMode = false;
                         selectedCustomIds.clear();
+                        selectedClientLinkSubsetIds.clear();
                         document.getElementById('customSelectionBanner').classList.add('hidden');
+                        document.getElementById('clientLinkSubsetBanner').classList.add('hidden');
                         closeModal('ordersHistoryModal');
                         closeModal('customLinkModal');
                         closeModal('sharedLinksModal');
@@ -2114,33 +2225,54 @@
                     })).reverse();
                 }
                 document.getElementById('ordersCountBadge').textContent = ordersData.length;
-                // تحديث نسخة التاجر بالبيانات الحالية، مع بقائها مستقلة عند حذف الطلب من الإدارة.
                 ordersData.forEach(o => { if (o.linkId) saveMerchantOrderSnapshot(o.id, o).catch(err => console.warn('Merchant mirror sync:', err)); });
                 renderOrdersHistory();
             });
         }
 
+        // ===== تعديل 3: قفل حالة الأوردر نهائياً على "تم التسليم" =====
         async function updateOrderStatus(orderId, newStatus) {
             if (!isAdminLoggedIn() || !ORDER_STATUSES.includes(newStatus)) return;
+            const statusOrder = ordersData.find(o => String(o.id) === String(orderId));
+            if (statusOrder && statusOrder.status === 'تم التسليم') {
+                showToast('هذا الأوردر مغلق على "تم التسليم" ولا يمكن تغيير حالته مرة أخرى', 'info');
+                return;
+            }
             try {
-                const statusOrder = ordersData.find(o => String(o.id) === String(orderId));
                 if (firebaseReady) {
-                    // حدّث الحالة في الطلب الأساسي أولاً.
                     await firebase.database().ref(`orders/${orderId}/status`).set(newStatus);
-                    // حدّث نسخة التاجر كاملةً، وليس الحالة فقط، حتى ينتقل الطلب فوراً بين المراجعة والأرشيف.
+                    if (newStatus === 'تم التسليم') {
+                        await firebase.database().ref(`orders/${orderId}/deliveredLocked`).set(true);
+                    }
                     if (statusOrder && statusOrder.linkId) {
-                        const merchantCopy = { ...statusOrder, status: newStatus };
+                        const merchantCopy = {
+                            ...statusOrder,
+                            status: newStatus,
+                            ...(newStatus === 'تم التسليم' ? { deliveredLocked: true } : {})
+                        };
                         delete merchantCopy.id;
                         await firebase.database().ref(`merchantOrders/${statusOrder.linkId}/${orderId}`).update(merchantCopy);
                     }
                 } else {
-                    ordersData = ordersData.map(o => String(o.id) === String(orderId) ? { ...o, status: newStatus } : o);
+                    ordersData = ordersData.map(o => String(o.id) === String(orderId) ? {
+                        ...o,
+                        status: newStatus,
+                        ...(newStatus === 'تم التسليم' ? { deliveredLocked: true } : {})
+                    } : o);
                     localStorage.setItem('defo_local_orders', JSON.stringify(ordersData));
                     renderOrdersHistory();
                 }
-                ordersData = ordersData.map(o => String(o.id) === String(orderId) ? { ...o, status: newStatus } : o);
+                ordersData = ordersData.map(o => String(o.id) === String(orderId) ? {
+                    ...o,
+                    status: newStatus,
+                    ...(newStatus === 'تم التسليم' ? { deliveredLocked: true } : {})
+                } : o);
                 renderOrdersHistory();
-                showToast(`تم تحديث حالة الطلب إلى: ${newStatus}`);
+                showToast(
+                    newStatus === 'تم التسليم'
+                        ? 'تم تأكيد "تم التسليم" وقفل حالة الطلب نهائياً'
+                        : `تم تحديث حالة الطلب إلى: ${newStatus}`
+                );
             } catch (err) {
                 console.error('Update order status / merchant archive failed:', err);
                 showToast('تم تغيير الحالة عندك لكن تعذر تحديث نسخة التاجر. راجع صلاحيات Firebase لمسار merchantOrders.', 'error');
@@ -2282,7 +2414,6 @@
             btn.disabled = true;
 
             try {
-                // الطلبات لازم تتحفظ سحابياً حتى تفضل مرتبطة برابط العميل بعد الخروج أو من جهاز آخر.
                 if (!firebaseReady) throw new Error('Firebase غير متصل؛ لا يمكن حفظ الطلبية بشكل دائم.');
                 let createdOrderId = '';
                 const newOrderRef = firebase.database().ref('orders').push();
@@ -2303,7 +2434,6 @@
                     const currentUrl = new URL(window.location.href);
                     currentUrl.searchParams.set('order', String(createdOrderId));
                     window.history.replaceState({}, '', currentUrl.toString());
-                    // إظهار بطاقة متابعة الطلبية فور إرسالها، وليس قبل وجود طلب.
                     if (typeof window.refreshDefoClientOrderTracker === 'function') {
                         window.refreshDefoClientOrderTracker();
                     }
@@ -2366,9 +2496,14 @@
             container.innerHTML = ordersData.map(ord => {
                 const dt = ord.createdAt ? new Date(ord.createdAt).toLocaleString('ar-EG') : '';
                 const currentStatus = ORDER_STATUSES.includes(ord.status) ? ord.status : 'جديد';
+                const isDeliveredLocked = currentStatus === 'تم التسليم' || ord.deliveredLocked === true;
                 const statusOptions = ORDER_STATUSES.map(st =>
                     `<option value="${st}" ${st === currentStatus ? 'selected' : ''}>${st}</option>`
                 ).join('');
+
+                const statusControlHtml = isDeliveredLocked
+                    ? `<span class="inline-flex items-center gap-1.5 text-xs font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-xl px-3 py-2 shadow-2xs"><i class="fa-solid fa-lock text-[11px]"></i>تم التسليم (مغلق)</span>`
+                    : `<select onchange="updateOrderStatus('${ord.id}', this.value)" class="text-xs font-bold bg-white border border-slate-300 rounded-xl px-3 py-2 text-slate-700 outline-none focus:border-blue-600 shadow-2xs">${statusOptions}</select>`;
 
                 const tagParts = [];
                 if (Number(ord.discountPercent) > 0) tagParts.push(`خصم ${Number(ord.discountPercent)}%`);
@@ -2450,9 +2585,7 @@
                             </div>
 
                             <div class="flex items-center gap-2">
-                                <select onchange="updateOrderStatus('${ord.id}', this.value)" class="text-xs font-bold bg-white border border-slate-300 rounded-xl px-3 py-2 text-slate-700 outline-none focus:border-blue-600 shadow-2xs">
-                                    ${statusOptions}
-                                </select>
+                                ${statusControlHtml}
                                 <button type="button" onclick="deleteOrder('${ord.id}')" class="bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 hover:border-rose-600 px-3 py-2 rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5 transition" title="حذف الطلب">
                                     <i class="fa-solid fa-trash-can"></i>
                                     <span>حذف</span>
@@ -2536,7 +2669,6 @@
 
             const newPaidTotal = Number((previousPaid + payment).toFixed(2));
             try {
-                // الطلبات السحابية تحفظ في Firebase، والطلبات المحلية تحفظ في المتصفح.
                 if (firebaseReady && !String(orderId).startsWith('local-')) {
                     await firebase.database().ref(`orders/${orderId}/paidAmount`).set(newPaidTotal);
                 } else {
@@ -2559,8 +2691,6 @@
                     : o);
                 const paidOrderForMirror = ordersData.find(o => String(o.id) === String(orderId));
                 if (paidOrderForMirror && paidOrderForMirror.linkId && firebaseReady && !String(orderId).startsWith('local-')) {
-                    // حدّث نسخة التاجر نفسها بالقيم الجديدة، وليس الطلب الأصلي فقط.
-                    // نكتب الحقلين لأن واجهات المتابعة القديمة والجديدة قد تقرأ أيًّا منهما.
                     const merchantOrderRef = firebase.database().ref(`merchantOrders/${paidOrderForMirror.linkId}/${orderId}`);
                     await merchantOrderRef.update({
                         paidAmount: newPaidTotal,
@@ -2795,11 +2925,13 @@
 
             const allowOrder = canCustomerOrder();
             const showCustomCheckbox = isAdminLoggedIn() && customSelectionMode && !isAdminEditingLink;
+            const showClientLinkSubsetCheckbox = isAdminLoggedIn() && isAdminEditingLink && clientLinkSubsetMode;
+            const showAnyCheckbox = showCustomCheckbox || showClientLinkSubsetCheckbox;
             const activeDisc = getEffectiveDiscount();
             const linkAddedIdsSet = new Set(getLinkCustomItemsList().map(i => String(i.id)));
 
             grid.innerHTML = filtered.map(item => {
-                const canEdit = isAdminLoggedIn() && !customSelectionMode;
+                const canEdit = isAdminLoggedIn() && !customSelectionMode && !clientLinkSubsetMode;
                 const isEditingPrice = canEdit && editingInlineId === item.id;
                 const badgeColor = getCategoryBadgeStyle(item.category);
                 const baseForContext = getItemBasePriceForCurrentContext(item);
@@ -2808,10 +2940,12 @@
                 const isClientAddedItem = isAdminEditingLink && linkAddedIdsSet.has(String(item.id));
                 const qtyInCart = allowOrder ? (orderCart[item.id] || 0) : 0;
                 const isCustomChecked = showCustomCheckbox && selectedCustomIds.has(String(item.id));
+                const isSubsetChecked = showClientLinkSubsetCheckbox && selectedClientLinkSubsetIds.has(String(item.id));
+                const isCheckedNow = isCustomChecked || isSubsetChecked;
                 const available = isItemAvailable(item);
 
-                const cardBorderClass = isCustomChecked
-                    ? 'border-violet-500 ring-2 ring-violet-500/25 bg-violet-50/20'
+                const cardBorderClass = isCheckedNow
+                    ? 'border-indigo-500 ring-2 ring-indigo-500/25 bg-indigo-50/20'
                     : (isCustomPriced ? 'border-amber-400 ring-2 ring-amber-400/20' : (qtyInCart > 0 ? 'border-emerald-400 ring-2 ring-emerald-500/20' : 'border-slate-200/90'));
 
                 const statusBadgeHtml = available
@@ -2846,14 +2980,18 @@
                     </button>
                 ` : '';
 
+                const checkboxClickFn = showClientLinkSubsetCheckbox
+                    ? `toggleClientLinkSubsetItemId(${item.id})`
+                    : `toggleCustomItemId(${item.id})`;
+
                 return `
                     <div class="bg-white rounded-2xl p-4 border ${cardBorderClass} shadow-sm hover:shadow-md hover:border-blue-300 transition flex flex-col justify-between gap-3 relative group">
                         <!-- الصف العلوي: الكود والقسم -->
                         <div class="space-y-2">
                             <div class="flex items-start justify-between gap-2">
                                 <div class="flex items-center gap-2">
-                                    ${showCustomCheckbox ? `
-                                        <button type="button" onclick="toggleCustomItemId(${item.id})" class="w-6 h-6 rounded-lg border-2 flex items-center justify-center transition ${isCustomChecked ? 'bg-violet-600 border-violet-600 text-white' : 'bg-white border-slate-300 text-transparent hover:border-violet-400'}" title="تحديد الصنف للعميل">
+                                    ${showAnyCheckbox ? `
+                                        <button type="button" onclick="${checkboxClickFn}" class="w-6 h-6 rounded-lg border-2 flex items-center justify-center transition ${isCheckedNow ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-300 text-transparent hover:border-indigo-400'}" title="تحديد الصنف">
                                             <i class="fa-solid fa-check text-xs"></i>
                                         </button>
                                     ` : ''}
@@ -2882,7 +3020,7 @@
                         </div>
 
                         <!-- اسم الصنف -->
-                        <div class="my-1 ${showCustomCheckbox ? 'cursor-pointer' : ''}" ${showCustomCheckbox ? `onclick="toggleCustomItemId(${item.id})"` : ''}>
+                        <div class="my-1 ${showAnyCheckbox ? 'cursor-pointer' : ''}" ${showAnyCheckbox ? `onclick="${checkboxClickFn}"` : ''}>
                             <h3 class="font-bold text-slate-800 text-base leading-snug">
                                 ${escapeHtml(item.name)}
                             </h3>
@@ -3357,7 +3495,7 @@
         }
     // ===== إضافات إدارة ومتابعة الطلبيات وواتساب =====
 (function () {
-    const WHATSAPP_ADMIN_PHONE = ""; // اختياري: اكتب رقم الواتساب بصيغة دولية مثل 2010xxxxxxxx أو اتركه فارغاً لفتح قائمة جهات الاتصال/الرسائل
+    const WHATSAPP_ADMIN_PHONE = "";
 
     function getOrdersList() {
         try {
@@ -3376,7 +3514,6 @@
                 ordersData.push(...list);
             }
             localStorage.setItem("defo_local_orders", JSON.stringify(list));
-            // مزامنة التعديلات مع Firebase عند توفر الاتصال وصلاحية الكتابة.
             if (typeof firebaseReady !== "undefined" && firebaseReady && typeof firebase !== "undefined") {
                 const cloudOrders = {};
                 list.forEach(o => { if (o && o.id) { const copy = { ...o }; delete copy.id; cloudOrders[o.id] = copy; } });
@@ -3462,7 +3599,6 @@
         ].filter(Boolean).join("\n");
     }
 
-    // أدوات تعديل الطلبية (تُستخدم للعميل طالما الحالة "قيد التنفيذ" وللأدمن)
     window.defoUpdatePaidAmount = function (orderId, newPaidValue) {
         const all = getOrdersList();
         const idx = all.findIndex(o => String(o.id) === String(orderId));
@@ -3550,191 +3686,427 @@
         let linkVal = inputIdOrUrl || "";
         const el = document.getElementById(inputIdOrUrl);
         if (el && "value" in el) {
-            if (inputIdOrUrl === "generatedShareCustomerLink") {
-                updateShareCustomerLink(); linkVal = el.value;
-                registerOrUpdateSharedLink({ linkId: pendingShareCustomerLinkId, label: document.getElementById("shareClientNameInput").value.trim(), discount: 0, itemIds: [], fullUrl: linkVal });
-            } else if (inputIdOrUrl === "generatedCustomLink") {
-                buildCustomSelectionLink(); linkVal = el.value;
-                registerOrUpdateSharedLink({ linkId: pendingCustomLinkId, label: document.getElementById("customClientLabelInput").value.trim(), discount: Number(document.getElementById("customDiscountInput").value || 0), itemIds: Array.from(selectedCustomIds), fullUrl: linkVal });
-            } else if (inputIdOrUrl === "generatedMerchantLink") {
-                buildMerchantLink(); linkVal = el.value;
-                registerOrUpdateSharedLink({ linkId: pendingMerchantLinkId, label: document.getElementById("merchantNameInput").value.trim(), discount: Number(document.getElementById("merchantDiscountInput").value || 0), itemIds: [], fullUrl: linkVal });
-            } else linkVal = el.value;
+            linkVal = el.value.trim();
         }
-        if (!linkVal) return;
-        openWhatsAppDirect(`${titleText}:\n${linkVal}`);
+        if (!linkVal) {
+            alert("الرابط غير جاهز بعد.");
+            return;
+        }
+        openWhatsAppDirect(`${titleText}\n${linkVal}`);
     };
 
-    // إضافة أزرار واتساب مباشرة داخل نوافذ المشاركة والخصم والطلبيات
-    function injectDirectWhatsAppButtons() {
+    function enhanceAdminOrdersModal() {
+        const container = document.getElementById("ordersListContainer");
+        if (!container) return;
+        const orders = getOrdersList();
+        if (!orders.length) return;
+
+        orders.forEach(order => {
+            const card = container.querySelector(`[data-order-id="${order.id}"]`);
+            if (!card || card.querySelector(".defo-payment-box")) return;
+
+            const total = calcOrderTotal(order);
+            const paid = getPaidAmount(order);
+            const remaining = getRemainingAmount(order);
+
+            const box = document.createElement("div");
+            box.className = "defo-payment-box mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs";
+            box.innerHTML = `
+                <div class="grid grid-cols-3 gap-2 text-center font-bold">
+                    <div class="bg-white p-2 rounded-lg border">
+                        <div class="text-slate-500">الإجمالي</div>
+                        <div class="text-slate-900 text-sm">${total.toFixed(2)}</div>
+                    </div>
+                    <div class="bg-emerald-50 p-2 rounded-lg border border-emerald-200">
+                        <div class="text-emerald-700">المدفوع</div>
+                        <input type="number" step="0.01" min="0" value="${paid}"
+                            onchange="defoUpdatePaidAmount('${order.id}', this.value)"
+                            class="w-full text-center font-extrabold text-emerald-800 bg-transparent outline-none text-sm" dir="ltr">
+                    </div>
+                    <div class="bg-rose-50 p-2 rounded-lg border border-rose-200">
+                        <div class="text-rose-700">المتبقي</div>
+                        <div class="text-rose-800 text-sm font-extrabold">${remaining.toFixed(2)}</div>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2 pt-1">
+                    <button type="button" onclick="defoShareOrderWhatsApp('${order.id}', '${String(order.phone || "").replace(/'/g, "")}')"
+                        class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-xl font-bold inline-flex items-center justify-center gap-1.5">
+                        <i class="fa-brands fa-whatsapp text-sm"></i>
+                        <span>مشاركة الطلبية واتساب</span>
+                    </button>
+                </div>
+            `;
+            card.appendChild(box);
+        });
+    }
+
+    function injectWhatsAppButtonsInShareModals() {
         const targets = [
-            { inputId: "generatedShareCustomerLink", title: "قائمة الأسعار للعميل" },
-            { inputId: "generatedCustomLink", title: "قائمة أصناف مخصصة للعميل" },
-            { inputId: "generatedMerchantLink", title: "قائمة خصم التاجر" }
+            { inputId: "generatedShareCustomerLink", label: "رابط العميل - دليل أسعار الفلاتر" },
+            { inputId: "generatedMerchantLink", label: "رابط الخصم الخاص بالتاجر - دليل أسعار الفلاتر" },
+            { inputId: "generatedCustomLink", label: "رابط الأصناف المخصصة - دليل أسعار الفلاتر" }
         ];
 
-        targets.forEach(cfg => {
-            const input = document.getElementById(cfg.inputId);
+        targets.forEach(t => {
+            const input = document.getElementById(t.inputId);
             if (!input || !input.parentElement) return;
-            if (input.parentElement.querySelector(".defo-wa-direct-btn")) return;
+            if (input.parentElement.querySelector(`.defo-wa-btn-${t.inputId}`)) return;
 
             const btn = document.createElement("button");
             btn.type = "button";
-            btn.className = "defo-wa-direct-btn bg-emerald-500 hover:bg-emerald-600 text-white px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap flex items-center gap-1.5";
+            btn.className = `defo-wa-btn-${t.inputId} bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap inline-flex items-center gap-1`;
             btn.innerHTML = `<i class="fa-brands fa-whatsapp text-sm"></i><span>واتساب</span>`;
-            btn.onclick = () => window.defoShareLinkWhatsApp(cfg.inputId, cfg.title);
+            btn.onclick = () => defoShareLinkWhatsApp(t.inputId, t.label);
             input.parentElement.appendChild(btn);
         });
     }
 
-    // متابعة كل طلبات رابط العميل: الطلبات النشطة في الرئيسية، والمسلمة في الأرشيف.
-    let defoTrackedOrderListenerId = null;
-    let defoTrackedOrderListener = null;
-    function renderClientOrderTracker(orderOverride) {
-        const params = new URLSearchParams(window.location.search);
-        const orderId = params.get("order") || params.get("orderId") || "";
-        const clientLinkId = params.get("lid") || "";
-        let box = document.getElementById("defoClientOrderTracker");
-        if (!orderId && !clientLinkId) { if (box) box.remove(); return; }
-        if (!box) {
-            const mainEl = document.querySelector("main");
-            if (!mainEl) return;
-            box = document.createElement("section");
-            box.id = "defoClientOrderTracker";
-            box.className = "bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4";
-            mainEl.prepend(box);
+    // ===== متابعة طلبيات العميل على نفس رابط التاجر =====
+    let activeClientTrackerRef = null;
+    let currentClientOrders = [];
+    let currentClientLinkId = "";
+
+    function getOrderKey(order) {
+        return String(order && order.id || "");
+    }
+
+    function isArchivedMerchantOrder(order) {
+        return String(order && order.status || "").trim() === "تم التسليم";
+    }
+
+    function calcOrderTotalQty(order) {
+        return (Array.isArray(order && order.items) ? order.items : [])
+            .reduce((sum, item) => sum + Number(item.qty || item.quantity || 1), 0);
+    }
+
+    function buildClientOrderItemOptions(order) {
+        const existingKeys = new Set((Array.isArray(order.items) ? order.items : []).map(it =>
+            `${String(it.id || "")}|${String(it.code || "").trim().toLowerCase()}`
+        ));
+        return getCatalogItems()
+            .filter(it => it && !existingKeys.has(`${String(it.id || "")}|${String(it.code || "").trim().toLowerCase()}`))
+            .map(it => `<option value="${escapeHtml(String(it.id))}">${escapeHtml(it.code || "")} - ${escapeHtml(it.name || "")} (${Number(it.price || 0).toFixed(2)} ج.م)</option>`)
+            .join("");
+    }
+
+    function getClientOrderSnapshot(orderId) {
+        const found = currentClientOrders.find(o => getOrderKey(o) === String(orderId));
+        return found ? { ...found, items: Array.isArray(found.items) ? found.items.map(i => ({ ...i })) : [] } : null;
+    }
+
+    async function saveClientOrderFromTracker(order) {
+        if (!firebaseReady || !order || !order.id || !currentClientLinkId) {
+            throw new Error("لا يمكن حفظ تعديل الطلبية الآن");
         }
-        const safe = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-        const renderOne = (order, archived=false) => {
-            const total = calcOrderTotal(order);
-            const paid = getPaidAmount(order);
-            const remaining = Math.max(0, Number((total-paid).toFixed(2)));
-            return `<article class="border ${archived ? 'border-slate-200 bg-slate-50' : 'border-blue-200 bg-white'} rounded-xl p-3 space-y-3">
-                <div class="flex flex-wrap justify-between gap-2"><div><b class="text-sm text-slate-800">طلبية #${safe(order.id || '')}</b><p class="text-xs text-slate-500 mt-1">${safe(order.createdAt ? new Date(order.createdAt).toLocaleString('ar-EG') : '')}</p></div><span class="text-xs font-extrabold rounded-full px-3 py-1 ${archived ? 'bg-slate-200 text-slate-700' : 'bg-blue-100 text-blue-800'}">${archived ? 'في الأرشيف' : safe(order.status || 'جديد')}</span></div>
-                <p class="text-xs text-slate-600">العميل: ${safe(order.customerName || '')} — المحل: ${safe(order.shopName || '')}</p>
-                <div class="grid grid-cols-3 gap-2 text-center"><div class="bg-slate-100 border rounded-lg p-2"><div class="text-[11px] text-slate-500">الإجمالي</div><b dir="ltr">${total.toFixed(2)} ج.م</b></div><div class="bg-emerald-50 border border-emerald-200 rounded-lg p-2"><div class="text-[11px] text-emerald-700">المدفوع</div><b class="text-emerald-800" dir="ltr">${paid.toFixed(2)} ج.م</b></div><div class="bg-amber-50 border border-amber-200 rounded-lg p-2"><div class="text-[11px] text-amber-800">المتبقي</div><b class="text-amber-900" dir="ltr">${remaining.toFixed(2)} ج.م</b></div></div>
-                <div class="space-y-1.5">${(Array.isArray(order.items)?order.items:[]).map(it=>{const qty=Number(it.qty||it.quantity||1);const unit=Number(it.unitPrice??it.price??0);const sub=Number(it.subtotal??qty*unit);return `<div class="flex justify-between gap-2 bg-slate-50 px-3 py-2 rounded-lg text-xs"><span class="font-bold">${safe(it.name)} ${it.code?`(${safe(it.code)})`:''} × ${qty}</span><b dir="ltr">${sub.toFixed(2)} ج.م</b></div>`;}).join('')}</div>
-            </article>`;
+        const total = calcOrderTotal(order);
+        const totalQty = calcOrderTotalQty(order);
+        const payload = {
+            ...order,
+            linkId: currentClientLinkId,
+            totalAmount: Number(total.toFixed(2)),
+            total: Number(total.toFixed(2)),
+            totalQty: totalQty,
+            updatedAt: new Date().toISOString()
         };
-        let traderOrdersView = 'review';
-        let traderArchiveHidden = {};
-        let traderOrdersCache = [];
-        const paintMany = (orders) => {
-            traderOrdersCache = (orders || []).filter(Boolean);
-            const list = traderOrdersCache.filter(Boolean).sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0));
-            const active = list.filter(o => o.status !== 'تم التسليم');
-            const archived = list.filter(o => o.status === 'تم التسليم' && !traderArchiveHidden[String(o.id)]);
-            box.classList.remove('hidden');
-            const reviewHtml = active.length ? active.map(o => `<div class="space-y-2"><button type="button" onclick="this.nextElementSibling.classList.toggle('hidden')" class="w-full text-right bg-blue-50 border border-blue-200 rounded-xl p-3 flex items-center justify-between"><span class="font-extrabold text-blue-900">مراجعة الطلب #${safe(o.id || '')}</span><i class="fa-solid fa-chevron-down text-blue-700"></i></button><div class="${traderOrdersView === 'review' ? '' : 'hidden'}">${renderOne(o,false)}</div></div>`).join('') : '<p class="text-xs text-slate-500 bg-slate-50 rounded-xl p-3">مفيش طلبات حالية.</p>';
-            const archiveHtml = archived.length ? archived.map(o => `<div class="space-y-2">${renderOne(o,true)}<button type="button" onclick="hideTraderArchivedOrder('${safe(o.id)}')" class="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"><i class="fa-solid fa-trash ml-1"></i>حذف من أرشيفي</button></div>`).join('') : '<p class="text-xs text-slate-500 bg-slate-50 rounded-xl p-3">الأرشيف فاضي حالياً.</p>';
-            box.innerHTML = `<div><h3 class="text-lg font-black text-slate-900">طلباتي</h3><p class="text-xs text-slate-500 mt-1">الطلبات محفوظة في حساب التاجر وتظل موجودة حتى لو حذفتها الإدارة.</p></div>
-                <div class="grid grid-cols-2 gap-2"><button type="button" onclick="showTraderOrdersView('review')" class="rounded-xl px-3 py-3 font-extrabold text-sm ${traderOrdersView === 'review' ? 'bg-blue-700 text-white' : 'bg-slate-100 text-slate-700'}">مراجعة الطلب (${active.length})</button><button type="button" onclick="showTraderOrdersView('archive')" class="rounded-xl px-3 py-3 font-extrabold text-sm ${traderOrdersView === 'archive' ? 'bg-slate-700 text-white' : 'bg-slate-100 text-slate-700'}">الأرشيف (${archived.length})</button></div>
-                <section class="space-y-2 ${traderOrdersView === 'review' ? '' : 'hidden'}">${reviewHtml}</section><section class="space-y-2 ${traderOrdersView === 'archive' ? '' : 'hidden'}">${archiveHtml}</section>`;
-        };
-        window.showTraderOrdersView = function(view) { traderOrdersView = view === 'archive' ? 'archive' : 'review'; paintMany(traderOrdersCache); };
-        window.hideTraderArchivedOrder = async function(orderId) {
-            if (!clientLinkId || !orderId || !firebase.database) return;
-            try { await firebase.database().ref(`merchantArchiveHidden/${clientLinkId}/${orderId}`).set(true); traderArchiveHidden[String(orderId)] = true; paintMany(traderOrdersCache); }
-            catch (err) { console.error(err); alert('تعذر حذف الطلب من الأرشيف. راجع اتصال قاعدة البيانات وصلاحياتها.'); }
-        };
-        if (orderOverride) { paintMany([orderOverride]); return; }
-        if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length && firebase.database) {
-            const listenerKey = clientLinkId ? `link:${clientLinkId}` : `order:${orderId}`;
-            if (defoTrackedOrderListenerId !== listenerKey) {
-                if (defoTrackedOrderListener && defoTrackedOrderListenerId) {
-                    const oldPath = defoTrackedOrderListenerId.startsWith('link:') ? firebase.database().ref(`merchantOrders/${defoTrackedOrderListenerId.slice(5)}`) : firebase.database().ref(`orders/${defoTrackedOrderListenerId.slice(6)}`);
-                    oldPath.off('value', defoTrackedOrderListener);
-                }
-                defoTrackedOrderListenerId = listenerKey;
-                const query = clientLinkId ? firebase.database().ref(`merchantOrders/${clientLinkId}`) : firebase.database().ref(`orders/${orderId}`);
-                defoTrackedOrderListener = snap => {
-                    if (clientLinkId) {
-                        const raw = snap.val() || {};
-                        paintMany(Object.entries(raw).map(([id,o])=>({...o,id})));
-                        firebase.database().ref(`merchantArchiveHidden/${clientLinkId}`).once('value').then(hiddenSnap => { traderArchiveHidden = hiddenSnap.val() || {}; paintMany(Object.entries(raw).map(([id,o])=>({...o,id}))); }).catch(err => console.warn('Archive flags unavailable:', err));
-                    } else {
-                        const val = snap.val();
-                        paintMany(val ? [{...val,id:orderId}] : []);
-                    }
-                };
-                query.on('value', defoTrackedOrderListener, err => {
-                    console.error('Client order tracking failed',err);
-                    box.innerHTML='<p class="text-sm text-rose-600">تعذر تحميل الطلبات. راجع صلاحيات قراءة الطلبات في Firebase.</p>';
-                });
-            }
+        delete payload.id;
+        await firebase.database().ref(`orders/${order.id}`).update(payload);
+        await firebase.database().ref(`merchantOrders/${currentClientLinkId}/${order.id}`).update(payload);
+        if (typeof showToast === "function") showToast("تم حفظ التعديل ومزامنته مع الإدارة");
+    }
+
+    window.defoMerchantUpdateItemQty = async function (orderId, itemIndex, newQty) {
+        const order = getClientOrderSnapshot(orderId);
+        if (!order || order.status !== "قيد التنفيذ") {
+            alert("لا يمكن تعديل الكمية إلا عندما تكون حالة الطلب قيد التنفيذ.");
             return;
         }
-        box.innerHTML='<p class="text-sm text-rose-600">لا يمكن تحميل الطلبات بدون اتصال Firebase.</p>';
+        const qty = Math.max(1, parseInt(newQty, 10) || 1);
+        const item = order.items[itemIndex];
+        if (!item) return;
+        const unitPrice = Number(item.unitPrice ?? item.price ?? 0);
+        item.qty = qty;
+        item.quantity = qty;
+        item.unitPrice = unitPrice;
+        item.subtotal = Number((qty * unitPrice).toFixed(2));
+        try {
+            await saveClientOrderFromTracker(order);
+        } catch (err) {
+            console.error(err);
+            alert("تعذر حفظ الكمية الجديدة، حاول مرة أخرى.");
+        }
+    };
+
+    window.defoMerchantRemoveItem = async function (orderId, itemIndex) {
+        const order = getClientOrderSnapshot(orderId);
+        if (!order || order.status !== "قيد التنفيذ") {
+            alert("لا يمكن حذف صنف إلا عندما تكون حالة الطلب قيد التنفيذ.");
+            return;
+        }
+        if (order.items.length <= 1) {
+            alert("لا يمكن ترك الطلبية فارغة؛ أضف صنفاً آخر أولاً.");
+            return;
+        }
+        order.items.splice(itemIndex, 1);
+        try {
+            await saveClientOrderFromTracker(order);
+        } catch (err) {
+            console.error(err);
+            alert("تعذر حذف الصنف، حاول مرة أخرى.");
+        }
+    };
+
+    window.defoMerchantAddCatalogItem = async function (orderId) {
+        const order = getClientOrderSnapshot(orderId);
+        if (!order || order.status !== "قيد التنفيذ") {
+            alert("لا يمكن إضافة صنف إلا عندما تكون حالة الطلب قيد التنفيذ.");
+            return;
+        }
+        const select = document.getElementById(`merchantAddItem_${orderId}`);
+        const qtyInput = document.getElementById(`merchantAddQty_${orderId}`);
+        const selectedId = select ? String(select.value || "") : "";
+        if (!selectedId) {
+            alert("اختر الصنف أولاً.");
+            return;
+        }
+        const catalogItem = getCatalogItems().find(it => String(it.id) === selectedId);
+        if (!catalogItem) {
+            alert("الصنف غير موجود في القائمة الحالية.");
+            return;
+        }
+        const qty = Math.max(1, parseInt(qtyInput ? qtyInput.value : "1", 10) || 1);
+        const unitPrice = typeof getDisplayedPrice === "function"
+            ? Number(getDisplayedPrice(catalogItem))
+            : Number(catalogItem.price || 0);
+        order.items.push({
+            id: catalogItem.id,
+            code: catalogItem.code || "",
+            name: catalogItem.name || "",
+            category: catalogItem.category || "",
+            qty: qty,
+            unitPrice: unitPrice,
+            subtotal: Number((qty * unitPrice).toFixed(2))
+        });
+        try {
+            await saveClientOrderFromTracker(order);
+        } catch (err) {
+            console.error(err);
+            alert("تعذر إضافة الصنف، حاول مرة أخرى.");
+        }
+    };
+
+    window.defoOpenOrderView = function (orderId) {
+        const box = document.getElementById("clientOrderTrackerBox");
+        if (!box) return;
+        const el = document.getElementById(`merchantOrderCard_${orderId}`);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+
+    function getOrderCardHtml(order) {
+        const status = String(order.status || "جديد");
+        const editable = status === "قيد التنفيذ";
+        const delivered = status === "تم التسليم";
+        const total = calcOrderTotal(order);
+        const paid = getPaidAmount(order);
+        const remaining = getRemainingAmount(order);
+        const dateText = order.createdAt ? new Date(order.createdAt).toLocaleString("ar-EG") : "";
+
+        const itemsHtml = (Array.isArray(order.items) ? order.items : []).map((it, idx) => {
+            const qty = Number(it.qty || it.quantity || 1);
+            const unitPrice = Number(it.unitPrice ?? it.price ?? 0);
+            const subtotal = Number(it.subtotal ?? (qty * unitPrice));
+            return `
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-xl p-2.5 text-xs">
+                    <div class="min-w-0 flex-1">
+                        <div class="font-extrabold text-slate-900" dir="ltr">${escapeHtml(it.code || "")}</div>
+                        <div class="font-semibold text-slate-700">${escapeHtml(it.name || "")}</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5" dir="ltr">${qty} × ${unitPrice.toFixed(2)} = <strong class="text-emerald-700">${subtotal.toFixed(2)} ج.م</strong></div>
+                    </div>
+                    ${editable ? `
+                        <div class="flex items-center gap-1.5">
+                            <input type="number" min="1" value="${qty}" onchange="defoMerchantUpdateItemQty('${escapeHtml(getOrderKey(order))}', ${idx}, this.value)"
+                                class="w-16 px-2 py-1 border border-slate-300 rounded-lg text-center font-extrabold" dir="ltr">
+                            <button type="button" onclick="defoMerchantRemoveItem('${escapeHtml(getOrderKey(order))}', ${idx})"
+                                class="bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 px-2.5 py-1 rounded-lg font-extrabold">حذف</button>
+                        </div>
+                    ` : ``}
+                </div>
+            `;
+        }).join("");
+
+        const addItemBox = editable ? `
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 space-y-2">
+                <div class="text-xs font-extrabold text-blue-900">إضافة صنف جديد للطلبية (متاح فقط أثناء قيد التنفيذ)</div>
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                    <select id="merchantAddItem_${escapeHtml(getOrderKey(order))}" class="sm:col-span-7 bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-xs font-semibold outline-none">
+                        <option value="">اختر صنفاً من القائمة...</option>
+                        ${buildClientOrderItemOptions(order)}
+                    </select>
+                    <input id="merchantAddQty_${escapeHtml(getOrderKey(order))}" type="number" min="1" value="1"
+                        class="sm:col-span-2 bg-white border border-slate-300 rounded-lg px-2 py-2 text-xs font-extrabold text-center outline-none" dir="ltr">
+                    <button type="button" onclick="defoMerchantAddCatalogItem('${escapeHtml(getOrderKey(order))}')"
+                        class="sm:col-span-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg px-3 py-2 text-xs font-extrabold">إضافة</button>
+                </div>
+            </div>
+        ` : ``;
+
+        return `
+            <div id="merchantOrderCard_${escapeHtml(getOrderKey(order))}" class="border ${delivered ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200 bg-slate-50'} rounded-2xl p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="space-y-0.5">
+                        <div class="font-extrabold text-slate-900 text-sm">${escapeHtml(order.shopName || "طلبية")} — ${escapeHtml(order.customerName || "")}</div>
+                        ${dateText ? `<div class="text-[11px] text-slate-500">${dateText}</div>` : ``}
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-xs font-extrabold ${getOrderStatusBadge(status)}">${escapeHtml(status)}</span>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                    <div class="bg-white border border-slate-200 rounded-xl p-2">
+                        <div class="text-slate-500 font-bold">الإجمالي</div>
+                        <div class="font-black text-slate-900 mt-0.5" dir="ltr">${total.toFixed(2)} ج.م</div>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2">
+                        <div class="text-emerald-700 font-bold">المدفوع</div>
+                        <div class="font-black text-emerald-800 mt-0.5" dir="ltr">${paid.toFixed(2)} ج.م</div>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-2">
+                        <div class="text-amber-800 font-bold">المتبقي</div>
+                        <div class="font-black text-amber-900 mt-0.5" dir="ltr">${remaining.toFixed(2)} ج.م</div>
+                    </div>
+                </div>
+
+                <div class="space-y-2">${itemsHtml || `<div class="text-xs text-slate-500 text-center py-2">لا توجد أصناف</div>`}</div>
+                ${addItemBox}
+                ${delivered ? `<div class="text-[11px] font-bold text-emerald-800"><i class="fa-solid fa-box-archive ml-1"></i>تم نقل هذه الطلبية إلى الأرشيف بعد التسليم.</div>` : ``}
+            </div>
+        `;
     }
 
-    // إتاحة تحديث بطاقة المتابعة بعد إنشاء الطلبية.
-    window.refreshDefoClientOrderTracker = function () { renderClientOrderTracker(); };
+    function renderClientOrderTracker() {
+        const isCustomerView = typeof isViewerMode !== "undefined" && isViewerMode && !(typeof isAdminEditingLink !== "undefined" && isAdminEditingLink);
+        let host = document.getElementById("clientOrderTrackerBox");
+        if (!isCustomerView) {
+            if (host) host.remove();
+            return;
+        }
+        const main = document.querySelector("main");
+        if (!main) return;
+        if (!host) {
+            host = document.createElement("section");
+            host.id = "clientOrderTrackerBox";
+            host.className = "space-y-4";
+            main.prepend(host);
+        }
 
-    function makeOrderTrackingUrl(orderId) {
-        const url = new URL(window.location.href);
+        if (!currentClientOrders.length) {
+            host.innerHTML = "";
+            host.classList.add("hidden");
+            return;
+        }
+        host.classList.remove("hidden");
+
+        const activeOrders = currentClientOrders.filter(o => !isArchivedMerchantOrder(o));
+        const archivedOrders = currentClientOrders.filter(o => isArchivedMerchantOrder(o));
+
+        host.innerHTML = `
+            <div class="bg-white border-2 border-blue-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                    <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-truck-fast text-blue-600"></i>
+                        <span>متابعة طلبياتك</span>
+                    </h2>
+                    <div class="flex items-center gap-2 text-xs font-extrabold">
+                        <span class="bg-blue-100 text-blue-800 px-2.5 py-1 rounded-full">الحالية: ${activeOrders.length}</span>
+                        <span class="bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">الأرشيف: ${archivedOrders.length}</span>
+                    </div>
+                </div>
+
+                ${activeOrders.length ? `<div class="space-y-3">${activeOrders.map(getOrderCardHtml).join("")}</div>` : `<p class="text-xs font-bold text-slate-500 bg-slate-50 rounded-xl p-3 text-center">لا توجد طلبيات حالية قيد المراجعة الآن.</p>`}
+
+                ${archivedOrders.length ? `
+                    <details class="bg-emerald-50/50 border border-emerald-200 rounded-2xl p-3">
+                        <summary class="cursor-pointer font-extrabold text-sm text-emerald-900 flex items-center justify-between">
+                            <span><i class="fa-solid fa-box-archive ml-1.5"></i>أرشيف الطلبيات التي تم تسليمها (${archivedOrders.length})</span>
+                        </summary>
+                        <div class="space-y-3 mt-3">${archivedOrders.map(getOrderCardHtml).join("")}</div>
+                    </details>
+                ` : ``}
+            </div>
+        `;
+    }
+
+    function refreshDefoClientOrderTracker() {
+        const lid = typeof linkIdFromUrl !== "undefined" ? String(linkIdFromUrl || "").trim() : "";
+        const isCustomerView = typeof isViewerMode !== "undefined" && isViewerMode && !(typeof isAdminEditingLink !== "undefined" && isAdminEditingLink);
+        if (!isCustomerView || !lid || !firebaseReady || typeof firebase === "undefined") {
+            currentClientOrders = [];
+            renderClientOrderTracker();
+            return;
+        }
+        if (activeClientTrackerRef && currentClientLinkId === lid) {
+            renderClientOrderTracker();
+            return;
+        }
+        if (activeClientTrackerRef) {
+            activeClientTrackerRef.off();
+            activeClientTrackerRef = null;
+        }
+        currentClientLinkId = lid;
+        activeClientTrackerRef = firebase.database().ref(`merchantOrders/${lid}`);
+        activeClientTrackerRef.on("value", snapshot => {
+            const raw = snapshot.val();
+            if (!raw || typeof raw !== "object") {
+                currentClientOrders = [];
+            } else {
+                currentClientOrders = Object.entries(raw)
+                    .map(([key, val]) => ({ id: key, ...(val || {}) }))
+                    .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+            }
+            renderClientOrderTracker();
+        }, err => {
+            console.error("Merchant orders listener failed:", err);
+        });
+    }
+
+    window.refreshDefoClientOrderTracker = refreshDefoClientOrderTracker;
+
+    window.copyOrderTrackingLink = function (orderId) {
+        const ord = getOrdersList().find(o => String(o.id) === String(orderId));
+        const url = new URL(location.href);
         url.search = "";
         url.searchParams.set("view", "1");
-        const order = (Array.isArray(ordersData) ? ordersData : []).find(o => String(o.id) === String(orderId)) ||
-            (typeof getOrdersList === 'function' ? getOrdersList().find(o => String(o.id) === String(orderId)) : null);
-        if (order && order.linkId) url.searchParams.set("lid", String(order.linkId));
-        else url.searchParams.set("order", String(orderId));
-        return url.toString();
-    }
-
-    window.copyOrderTrackingLink = async function (orderId) {
-        const link = makeOrderTrackingUrl(orderId);
-        try {
-            await navigator.clipboard.writeText(link);
-            if (typeof showToast === "function") showToast("تم نسخ رابط متابعة العميل");
-        } catch (e) {
-            window.prompt("انسخ رابط متابعة العميل:", link);
-        }
+        if (ord && ord.linkId) url.searchParams.set("lid", ord.linkId);
+        url.searchParams.set("order", String(orderId));
+        navigator.clipboard?.writeText(url.toString())
+            .then(() => { if (typeof showToast === "function") showToast("تم نسخ رابط متابعة العميل"); })
+            .catch(() => prompt("انسخ رابط المتابعة:", url.toString()));
     };
 
     window.shareOrderTrackingWhatsApp = function (orderId) {
-        const all = getOrdersList();
-        const order = all.find(o => String(o.id) === String(orderId)) ||
-            (Array.isArray(ordersData) ? ordersData.find(o => String(o.id) === String(orderId)) : null);
-        if (!order) { if (typeof showToast === "function") showToast("لم يتم العثور على الطلبية", "error"); return; }
-        const link = makeOrderTrackingUrl(orderId);
-        const msg = `أهلاً ${order.customerName || ""}، تقدر تتابع حالة طلبيتك والمبلغ المدفوع والمتبقي من الرابط ده:\n${link}`;
-        openWhatsAppDirect(msg, order.phone || "");
+        const ord = getOrdersList().find(o => String(o.id) === String(orderId));
+        if (!ord) return;
+        const url = new URL(location.href);
+        url.search = "";
+        url.searchParams.set("view", "1");
+        if (ord.linkId) url.searchParams.set("lid", ord.linkId);
+        url.searchParams.set("order", String(orderId));
+        const text = `${buildOrderWhatsAppText(ord)}\n\nرابط متابعة الطلبية:\n${url.toString()}`;
+        openWhatsAppDirect(text, ord.phone || "");
     };
 
-    // تعزيز نافذة الطلبيات للإدارة: حقل تسجيل المدفوع، حساب المتبقي، وزر واتساب مباشر لكل طلبية
-    function enhanceAdminOrdersModal() {
-        // تم نقل خانة المدفوع مباشرة إلى قالب كل طلبية داخل renderOrdersHistory.
-        // لا نضيف عناصر مكررة هنا.
-    }
-
-    // حفظ رقم آخر طلبية للعميل عند إرسالها
-    document.addEventListener("submit", function (e) {
-        if (e.target && e.target.id === "orderForm") {
-            setTimeout(() => {
-                const list = getOrdersList();
-                if (list.length) {
-                    const last = list[list.length - 1];
-                    if (last && last.id) {
-                        localStorage.setItem("defo_last_client_order_id", String(last.id));
-                    }
-                }
-                renderClientOrderTracker();
-            }, 150);
-        }
-    });
-
     const observer = new MutationObserver(() => {
-        injectDirectWhatsAppButtons();
+        injectWhatsAppButtonsInShareModals();
         enhanceAdminOrdersModal();
     });
+    observer.observe(document.body, { childList: true, subtree: true });
 
-    document.addEventListener("DOMContentLoaded", () => {
-        injectDirectWhatsAppButtons();
-        renderClientOrderTracker();
-        enhanceAdminOrdersModal();
-        observer.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener("load", () => {
+        setTimeout(() => {
+            injectWhatsAppButtonsInShareModals();
+            enhanceAdminOrdersModal();
+            refreshDefoClientOrderTracker();
+        }, 400);
     });
 })();
-    </script>
+</script>
 </body>
 </html>

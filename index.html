@@ -1154,7 +1154,8 @@
         }
 
         function generateLinkId() {
-            return 'lnk_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+            // معرف قصير وفريد بما يكفي لتقليل طول روابط العملاء.
+            return 'l' + Math.random().toString(36).slice(2, 12);
         }
 
         function getClientListManageUrl(linkId) {
@@ -2105,11 +2106,11 @@
             document.getElementById('generatedCustomLink').value = finalUrl;
         }
 
-        function copyGeneratedCustomLink() {
+        async function copyGeneratedCustomLink() {
             const input = document.getElementById('generatedCustomLink');
             if (!input.value) return;
             buildCustomSelectionLink();
-            registerOrUpdateSharedLink({ linkId: pendingCustomLinkId, label: document.getElementById('customClientLabelInput').value.trim(), discount: Number(document.getElementById('customDiscountInput').value || 0), itemIds: Array.from(selectedCustomIds), fullUrl: input.value });
+            await registerOrUpdateSharedLink({ linkId: pendingCustomLinkId, label: document.getElementById('customClientLabelInput').value.trim(), discount: Number(document.getElementById('customDiscountInput').value || 0), itemIds: Array.from(selectedCustomIds), fullUrl: input.value });
             navigator.clipboard?.writeText(input.value).then(() => showToast('تم نسخ الرابط وإضافته إلى روابط العملاء'));
         }
 
@@ -2769,19 +2770,18 @@
             const name = document.getElementById('merchantNameInput').value.trim();
             const url = new URL(location.href);
             url.search = '';
-            url.searchParams.set('view', '1');
+            url.hash = '';
+            // كل بيانات الخصم واسم التاجر محفوظة في Firebase تحت lid؛ لا نكررها داخل الرابط.
             url.searchParams.set('lid', pendingMerchantLinkId);
-            if (safeDisc > 0) url.searchParams.set('discount', safeDisc);
-            if (name) url.searchParams.set('merchant', name);
             const finalUrl = url.toString();
             document.getElementById('generatedMerchantLink').value = finalUrl;
         }
 
-        function copyGeneratedMerchantLink() {
+        async function copyGeneratedMerchantLink() {
             const input = document.getElementById('generatedMerchantLink');
             if (!input.value) return;
             buildMerchantLink();
-            registerOrUpdateSharedLink({ linkId: pendingMerchantLinkId, label: document.getElementById('merchantNameInput').value.trim(), discount: Number(document.getElementById('merchantDiscountInput').value || 0), itemIds: [], fullUrl: input.value });
+            await registerOrUpdateSharedLink({ linkId: pendingMerchantLinkId, label: document.getElementById('merchantNameInput').value.trim(), discount: Number(document.getElementById('merchantDiscountInput').value || 0), itemIds: [], fullUrl: input.value });
             navigator.clipboard?.writeText(input.value).then(() => showToast('تم نسخ رابط التاجر وإضافته إلى روابط العملاء'));
         }
 
@@ -2842,19 +2842,19 @@
             const clientLabel = document.getElementById('shareClientNameInput').value.trim();
             const url = new URL(location.href);
             url.search = '';
-            url.searchParams.set('view', '1');
+            url.hash = '';
+            // اسم العميل محفوظ في سجل الرابط؛ نرسل المعرف القصير فقط.
             url.searchParams.set('lid', pendingShareCustomerLinkId);
-            if (clientLabel) url.searchParams.set('merchant', clientLabel);
             const finalUrl = url.toString();
             document.getElementById('generatedShareCustomerLink').value = finalUrl;
         }
 
-        function copyShareCustomerLink() {
+        async function copyShareCustomerLink() {
             const clientLabel = document.getElementById('shareClientNameInput').value.trim();
             updateShareCustomerLink();
             const link = document.getElementById('generatedShareCustomerLink').value;
             if (!link) return;
-            registerOrUpdateSharedLink({ linkId: pendingShareCustomerLinkId, label: clientLabel, discount: 0, itemIds: [], fullUrl: link });
+            await registerOrUpdateSharedLink({ linkId: pendingShareCustomerLinkId, label: clientLabel, discount: 0, itemIds: [], fullUrl: link });
             navigator.clipboard?.writeText(link).then(() => {
                 showToast(
                     clientLabel
@@ -3725,7 +3725,7 @@
         openWhatsAppDirect(buildOrderWhatsAppText(order), phone);
     };
 
-    window.defoShareLinkWhatsApp = function (inputIdOrUrl, titleText = "قائمة أسعار الفلاتر") {
+    window.defoShareLinkWhatsApp = async function (inputIdOrUrl, titleText = "قائمة أسعار الفلاتر") {
         let linkVal = inputIdOrUrl || "";
         const el = document.getElementById(inputIdOrUrl);
         if (el && "value" in el) {
@@ -3738,16 +3738,16 @@
         if (typeof registerOrUpdateSharedLink === "function") {
             if (inputIdOrUrl === "generatedShareCustomerLink" && typeof pendingShareCustomerLinkId !== "undefined" && pendingShareCustomerLinkId) {
                 const label = (document.getElementById("shareClientNameInput")?.value || "").trim();
-                registerOrUpdateSharedLink({ linkId: pendingShareCustomerLinkId, label, discount: 0, itemIds: [], fullUrl: linkVal });
+                await registerOrUpdateSharedLink({ linkId: pendingShareCustomerLinkId, label, discount: 0, itemIds: [], fullUrl: linkVal });
             } else if (inputIdOrUrl === "generatedMerchantLink" && typeof pendingMerchantLinkId !== "undefined" && pendingMerchantLinkId) {
                 const label = (document.getElementById("merchantNameInput")?.value || "").trim();
                 const discount = Number(document.getElementById("merchantDiscountInput")?.value || 0);
-                registerOrUpdateSharedLink({ linkId: pendingMerchantLinkId, label, discount, itemIds: [], fullUrl: linkVal });
+                await registerOrUpdateSharedLink({ linkId: pendingMerchantLinkId, label, discount, itemIds: [], fullUrl: linkVal });
             } else if (inputIdOrUrl === "generatedCustomLink" && typeof pendingCustomLinkId !== "undefined" && pendingCustomLinkId) {
                 const label = (document.getElementById("customClientLabelInput")?.value || "").trim();
                 const discount = Number(document.getElementById("customDiscountInput")?.value || 0);
                 const itemIds = typeof selectedCustomIds !== "undefined" ? Array.from(selectedCustomIds) : [];
-                registerOrUpdateSharedLink({ linkId: pendingCustomLinkId, label, discount, itemIds, fullUrl: linkVal });
+                await registerOrUpdateSharedLink({ linkId: pendingCustomLinkId, label, discount, itemIds, fullUrl: linkVal });
             }
         }
         openWhatsAppDirect(`${titleText}\n${linkVal}`);

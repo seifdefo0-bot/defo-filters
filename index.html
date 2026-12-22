@@ -2097,11 +2097,11 @@
             const safeDisc = (!isNaN(disc) && disc > 0 && disc < 100) ? disc : 0;
             const url = new URL(location.href);
             url.search = '';
+            url.hash = '';
+            // كل بيانات الأصناف والخصم واسم العميل تُحفظ في سجل Firebase تحت lid.
+            // الرابط المرسل يظل قصيراً مهما كان عدد الأصناف.
             url.searchParams.set('view', '1');
             url.searchParams.set('lid', pendingCustomLinkId);
-            url.searchParams.set('items', Array.from(selectedCustomIds).join(','));
-            if (safeDisc > 0) url.searchParams.set('discount', safeDisc);
-            if (label) url.searchParams.set('merchant', label);
             const finalUrl = url.toString();
             document.getElementById('generatedCustomLink').value = finalUrl;
         }

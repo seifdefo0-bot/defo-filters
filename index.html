@@ -77,10 +77,15 @@
                         </div>
                         <div>
                             <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">دليل أسعار الفلاتر</h1>
-                            <p id="headerSubtitle" class="text-xs text-blue-200 flex items-center gap-1">
-                                <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
-                                قائمة الأسعار المحدثة - 15 أكتوبر 2026
-                            </p>
+                            <div class="flex items-center gap-1.5">
+                                <p id="headerSubtitle" class="text-xs text-blue-200 flex items-center gap-1">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
+                                    <span id="headerSubtitleText">قائمة الأسعار المحدثة - 15 أكتوبر 2026</span>
+                                </p>
+                                <button id="editSubtitleBtn" onclick="editHeaderSubtitle()" class="hidden text-blue-200 hover:text-amber-300 transition text-xs px-1" title="تعديل تاريخ التحديث">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
                     <!-- عداد سريع للموبايل -->
@@ -109,6 +114,11 @@
                     <button onclick="toggleCustomSelectionMode()" id="customSelectionBtn" class="hidden flex-1 sm:flex-none bg-violet-500 hover:bg-violet-600 active:scale-95 transition text-white px-4 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-md">
                         <i class="fa-solid fa-list-check"></i>
                         <span>تحديد أصناف لعميل</span>
+                    </button>
+
+                    <button onclick="openBundlesModal()" id="bundlesBtn" class="hidden flex-1 sm:flex-none bg-pink-500 hover:bg-pink-600 active:scale-95 transition text-white px-4 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-md">
+                        <i class="fa-solid fa-layer-group"></i>
+                        <span>أصناف مجمعة (<span id="bundlesCountBadge">0</span>)</span>
                     </button>
 
                     <button onclick="openSharedLinksModal()" id="sharedLinksBtn" class="hidden flex-1 sm:flex-none bg-teal-500 hover:bg-teal-600 active:scale-95 transition text-slate-950 px-4 py-2.5 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 shadow-md">
@@ -319,7 +329,7 @@
     <footer class="bg-white border-t border-slate-200 py-4 mt-8">
         <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
             <p id="syncStatus">جاري الاتصال بقاعدة البيانات المشتركة...</p>
-            <p class="font-semibold text-slate-600">قائمة أسعار الفلاتر - 15 أكتوبر 2026</p>
+            <p id="footerSubtitle" class="font-semibold text-slate-600">قائمة الأسعار المحدثة - 15 أكتوبر 2026</p>
         </div>
     </footer>
 
@@ -739,6 +749,35 @@
             <div class="flex items-center justify-center gap-3">
                 <button onclick="closeModal('confirmModal')" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">إلغاء</button>
                 <button id="confirmActionBtn" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 transition">نعم، متأكد</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة الأصناف المجمعة (قوالب جاهزة) -->
+    <div id="bundlesModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[88vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-layer-group text-pink-600"></i>
+                    <span>الأصناف المجمعة (القوالب الجاهزة)</span>
+                </h3>
+                <button onclick="closeModal('bundlesModal')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <div class="bg-pink-50 border border-pink-200 rounded-xl p-3 space-y-2">
+                <div class="text-xs font-bold text-pink-900">حفظ الأصناف المحددة حالياً (<span id="bundleCurrentSelectedCount">0</span> صنف) كقالب جاهز:</div>
+                <div class="flex gap-2">
+                    <input type="text" id="newBundleNameInput" placeholder="اكتب اسم المجموعة (مثال: ورش دهانات أو فلاتر أساسية)" class="flex-1 px-3 py-2 bg-white border border-pink-300 rounded-xl text-sm font-bold outline-none focus:border-pink-600">
+                    <button type="button" onclick="saveCurrentSelectionAsBundle()" class="bg-pink-600 hover:bg-pink-700 text-white px-4 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap shadow-sm">
+                        <i class="fa-solid fa-floppy-disk ml-1"></i>حفظ المجموعة
+                    </button>
+                </div>
+            </div>
+
+            <div id="bundlesListContainer" class="flex-1 overflow-y-auto space-y-2.5 pr-1">
+                <p class="text-sm text-slate-500 text-center py-6">لا توجد مجموعات محفوظة بعد.</p>
             </div>
         </div>
     </div>
@@ -4182,11 +4221,204 @@ ${url.toString()}`;
     });
     observer.observe(document.body, { childList: true, subtree: true });
 
+    // ===== إدارة تاريخ التحديث + الأصناف المجمعة (القوالب الجاهزة) =====
+    let savedBundles = [];
+    let currentSubtitleText = 'قائمة الأسعار المحدثة - 15 أكتوبر 2026';
+
+    function applySubtitleToUI(text) {
+        if (!text) return;
+        currentSubtitleText = text;
+        const hEl = document.getElementById('headerSubtitleText');
+        const fEl = document.getElementById('footerSubtitle');
+        if (hEl && !isViewerMode) hEl.textContent = text;
+        if (fEl) fEl.textContent = text;
+    }
+
+    window.editHeaderSubtitle = async function() {
+        if (!isAdminLoggedIn()) return;
+        const nextText = prompt('اكتب جملة/تاريخ التحديث الجديدة التي ستظهر أعلى الليستة للعملاء:', currentSubtitleText);
+        if (!nextText || !nextText.trim()) return;
+        const clean = nextText.trim();
+        applySubtitleToUI(clean);
+        localStorage.setItem('defo_subtitle_text', clean);
+        if (firebaseReady) {
+            try {
+                await firebase.database().ref('siteSettings/subtitle').set(clean);
+                showToast('تم تحديث التاريخ وحفظه لكل العملاء');
+            } catch (e) {
+                showToast('تم التحديث محلياً فقط، راجع صلاحيات Firebase', 'info');
+            }
+        } else {
+            showToast('تم تحديث التاريخ محلياً');
+        }
+    };
+
+    function listenToSiteSettings() {
+        const localSub = localStorage.getItem('defo_subtitle_text');
+        if (localSub) applySubtitleToUI(localSub);
+        if (!firebaseReady) return;
+        firebase.database().ref('siteSettings/subtitle').on('value', snap => {
+            const val = snap.val();
+            if (val && typeof val === 'string') {
+                localStorage.setItem('defo_subtitle_text', val);
+                applySubtitleToUI(val);
+            }
+        });
+    }
+
+    function listenToBundles() {
+        try {
+            savedBundles = JSON.parse(localStorage.getItem('defo_saved_bundles') || '[]');
+        } catch (e) { savedBundles = []; }
+        updateBundlesUI();
+
+        if (!firebaseReady || !isAdminLoggedIn()) return;
+        firebase.database().ref('savedBundles').on('value', snap => {
+            const raw = snap.val();
+            if (!raw) {
+                savedBundles = [];
+            } else {
+                savedBundles = Object.entries(raw).map(([id, val]) => ({ id, ...(val || {}) }))
+                    .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+            }
+            localStorage.setItem('defo_saved_bundles', JSON.stringify(savedBundles));
+            updateBundlesUI();
+        });
+    }
+
+    function updateBundlesUI() {
+        const badge = document.getElementById('bundlesCountBadge');
+        if (badge) badge.textContent = savedBundles.length;
+        const countEl = document.getElementById('bundleCurrentSelectedCount');
+        if (countEl) countEl.textContent = selectedCustomIds.size;
+
+        const container = document.getElementById('bundlesListContainer');
+        if (!container) return;
+        if (!savedBundles.length) {
+            container.innerHTML = '<p class="text-sm text-slate-500 text-center py-6">لا توجد مجموعات محفوظة بعد. حدّد الأصناف من "تحديد أصناف لعميل" ثم احفظها هنا.</p>';
+            return;
+        }
+
+        container.innerHTML = savedBundles.map(b => {
+            const count = Array.isArray(b.itemIds) ? b.itemIds.length : 0;
+            return `
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <div class="font-extrabold text-slate-900 text-sm">${escapeHtml(b.name || 'مجموعة بدون اسم')}</div>
+                        <div class="text-xs text-slate-500 font-bold">${count} صنف محفوظ</div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" onclick="loadBundleToSelection('${escapeHtml(b.id)}')" class="bg-violet-600 hover:bg-violet-700 text-white px-3 py-1.5 rounded-lg text-xs font-extrabold transition">
+                            <i class="fa-solid fa-check-double ml-1"></i>تحميل وتحديد
+                        </button>
+                        <button type="button" onclick="shareBundleDirect('${escapeHtml(b.id)}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-extrabold transition">
+                            <i class="fa-solid fa-share-nodes ml-1"></i>مشاركة لعميل
+                        </button>
+                        <button type="button" onclick="deleteBundle('${escapeHtml(b.id)}')" class="bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition" title="حذف">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    window.openBundlesModal = function() {
+        if (!isAdminLoggedIn()) return;
+        document.getElementById('newBundleNameInput').value = '';
+        updateBundlesUI();
+        openModal('bundlesModal');
+    };
+
+    window.saveCurrentSelectionAsBundle = async function() {
+        if (!isAdminLoggedIn()) return;
+        const nameInput = document.getElementById('newBundleNameInput');
+        const name = (nameInput.value || '').trim();
+        if (!name) {
+            showToast('اكتب اسماً للمجموعة أولاً', 'error');
+            nameInput.focus();
+            return;
+        }
+        if (selectedCustomIds.size === 0) {
+            showToast('حدّد الأصناف أولاً من زرار "تحديد أصناف لعميل"', 'error');
+            return;
+        }
+        const bundleId = 'bnd_' + Date.now().toString(36);
+        const payload = {
+            name,
+            itemIds: Array.from(selectedCustomIds).map(String),
+            createdAt: new Date().toISOString()
+        };
+        if (firebaseReady) {
+            try {
+                await firebase.database().ref(`savedBundles/${bundleId}`).set(payload);
+                showToast(`تم حفظ مجموعة "${name}"`);
+            } catch (e) {
+                showToast('تم الحفظ محلياً، راجع صلاحيات Firebase', 'info');
+            }
+        } else {
+            savedBundles.unshift({ id: bundleId, ...payload });
+            localStorage.setItem('defo_saved_bundles', JSON.stringify(savedBundles));
+            updateBundlesUI();
+            showToast(`تم حفظ مجموعة "${name}" محلياً`);
+        }
+        nameInput.value = '';
+    };
+
+    window.loadBundleToSelection = function(bundleId) {
+        const b = savedBundles.find(x => x.id === bundleId);
+        if (!b) return;
+        selectedCustomIds = new Set((b.itemIds || []).map(String));
+        customSelectionMode = true;
+        document.getElementById('customSelectionBanner').classList.remove('hidden');
+        updateCustomSelectionCounter();
+        closeModal('bundlesModal');
+        renderItems();
+        showToast(`تم تحديد أصناف "${b.name}" (${selectedCustomIds.size} صنف)`);
+    };
+
+    window.shareBundleDirect = function(bundleId) {
+        const b = savedBundles.find(x => x.id === bundleId);
+        if (!b) return;
+        selectedCustomIds = new Set((b.itemIds || []).map(String));
+        updateCustomSelectionCounter();
+        closeModal('bundlesModal');
+        openCustomLinkModal();
+    };
+
+    window.deleteBundle = async function(bundleId) {
+        const b = savedBundles.find(x => x.id === bundleId);
+        if (!b) return;
+        showConfirmModal('حذف المجموعة', `هل تريد حذف مجموعة "${b.name}"؟`, async () => {
+            if (firebaseReady) {
+                await firebase.database().ref(`savedBundles/${bundleId}`).remove();
+            } else {
+                savedBundles = savedBundles.filter(x => x.id !== bundleId);
+                localStorage.setItem('defo_saved_bundles', JSON.stringify(savedBundles));
+                updateBundlesUI();
+            }
+            showToast('تم حذف المجموعة', 'info');
+        });
+    };
+
+    // إظهار الأزرار الجديدة عند تسجيل دخول الإدارة
+    const origUpdateAdminControls = updateAdminControls;
+    updateAdminControls = function() {
+        origUpdateAdminControls();
+        const show = isAdminLoggedIn();
+        document.getElementById('bundlesBtn')?.classList.toggle('hidden', !show);
+        document.getElementById('editSubtitleBtn')?.classList.toggle('hidden', !show);
+        if (show) {
+            listenToBundles();
+        }
+    };
+
     window.addEventListener("load", () => {
         setTimeout(() => {
             injectWhatsAppButtonsInShareModals();
             enhanceAdminOrdersModal();
             refreshDefoClientOrderTracker();
+            listenToSiteSettings();
         }, 400);
     });
 })();

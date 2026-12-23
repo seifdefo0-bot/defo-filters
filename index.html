@@ -2893,7 +2893,7 @@
                         <button type="button" onclick="selectCategory('${escapeJsString(cat.id)}')"
                             class="whitespace-nowrap px-3 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 ${isActive ? 'text-white' : 'text-slate-600 hover:bg-slate-100'}">
                             <i class="fa-solid ${cat.icon || 'fa-folder'} ${isActive ? 'text-amber-300' : 'text-slate-400'}"></i>
-                            <span ${adminCanManage && cat.id !== 'الكل' ? `onpointerdown="startCategoryDrag(event, '${escapeJsString(cat.id)}')" style="touch-action:pan-y;cursor:grab"` : ''}>${escapeCategoryHtml(cat.label)}</span>
+                            <span ${adminCanManage && cat.id !== 'الكل' ? `onpointerdown="startCategoryDrag(event, '${escapeJsString(cat.id)}')" ondblclick="renameCategory(event, '${escapeJsString(cat.id)}')" title="دبل كليك لتغيير اسم التصنيف" style="touch-action:pan-y;cursor:grab"` : ''}>${escapeCategoryHtml(cat.label)}</span>
                             <span class="text-xs px-1.5 py-0.5 rounded-md ${isActive ? 'bg-blue-700 text-blue-100' : 'bg-slate-200 text-slate-600'}">${count}</span>
                         </button>
                     </div>`;
@@ -2978,16 +2978,27 @@
         }
 
         function normalizeCategories(list) {
-            const seen = new Set();
+            const seenIds = new Set();
+            const seenLabels = new Set();
             const normalized = [];
             (Array.isArray(list) ? list : []).forEach((entry, index) => {
                 const label = String(entry?.label || entry?.id || '').trim();
-                if (!label || seen.has(label) || label === 'الكل') return;
-                seen.add(label);
+                if (!label || label === 'الكل' || seenLabels.has(label.toLowerCase())) return;
+
+                // بعض النسخ القديمة خزّنت اسم العرض مكان المعرّف؛ أعد ربطه
+                // بالمعرّف الأصلي حتى تظل الأصناف مرتبطة بالقسم الصحيح.
+                const storedId = String(entry?.id || label).trim();
+                const matchingDefault = DEFAULT_CATEGORIES.find(cat =>
+                    cat.id === storedId || cat.label === storedId || cat.id === label || cat.label === label
+                );
+                const id = matchingDefault ? matchingDefault.id : storedId;
+                if (!id || seenIds.has(id)) return;
+                seenIds.add(id);
+                seenLabels.add(label.toLowerCase());
                 normalized.push({
-                    id: label,
+                    id,
                     label,
-                    icon: entry?.icon || (index < DEFAULT_CATEGORIES.length ? DEFAULT_CATEGORIES[index].icon : 'fa-folder')
+                    icon: entry?.icon || matchingDefault?.icon || 'fa-folder'
                 });
             });
             return normalized.length ? normalized : DEFAULT_CATEGORIES.map(cat => ({ ...cat }));
@@ -3009,6 +3020,35 @@
             currentCategory = name;
             persistCategories();
             showToast(`تم إضافة تصنيف "${name}" بنجاح`);
+        }
+
+        // تغيير اسم التصنيف من نفس اسمه مباشرة (دبل كليك) دون إضافة أزرار أو تغيير شكل الواجهة.
+        function renameCategory(event, categoryId) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            if (!isAdminLoggedIn() || isViewerMode) {
+                showToast('سجّل دخول الإدارة أولاً لتعديل التصنيفات', 'error');
+                return;
+            }
+            const category = CATEGORIES.find(cat => cat.id === categoryId);
+            if (!category) return;
+            const entered = prompt('اكتب الاسم الجديد للتصنيف:', category.label);
+            if (entered === null) return;
+            const newName = entered.trim();
+            if (!newName) return showToast('اسم التصنيف لا يمكن أن يكون فارغاً', 'error');
+            if (newName === 'الكل') return showToast('هذا الاسم غير مسموح للتصنيف', 'error');
+            if (CATEGORIES.some(cat => cat.id !== categoryId && cat.label.toLowerCase() === newName.toLowerCase())) {
+                return showToast('يوجد تصنيف آخر بنفس الاسم', 'error');
+            }
+            if (newName === category.label) return;
+
+            // نغيّر اسم العرض فقط ونُبقي معرّف القسم ثابتاً؛ بذلك لا تنفصل
+            // الأصناف الحالية عنه ولا تتغير أكوادها أو أسعارها أو روابطها.
+            category.label = newName;
+            persistCategories();
+            showToast(`تم تغيير اسم التصنيف إلى "${newName}" مع الحفاظ على أصنافه`);
         }
 
         let categoryDragState = null;

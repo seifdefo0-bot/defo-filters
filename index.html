@@ -2888,26 +2888,17 @@
                 const count = cat.id === 'الكل'
                     ? catalog.length
                     : catalog.filter(item => item.category === cat.id).length;
-                const controls = adminCanManage && cat.id !== 'الكل' ? `
-                    <span class="inline-flex items-center gap-0.5 mr-1 border-r border-slate-200 pr-1">
-                        <button type="button" onclick="moveCategory('${escapeJsString(cat.id)}',-1)"
-                            class="w-7 h-8 rounded-md text-slate-500 hover:bg-slate-200 inline-flex items-center justify-center" title="تحريك التصنيف ناحية اليمين" aria-label="تحريك ناحية اليمين">
-                            <i class="fa-solid fa-chevron-right text-[10px]"></i>
-                        </button>
-                        <button type="button" onclick="moveCategory('${escapeJsString(cat.id)}',1)"
-                            class="w-7 h-8 rounded-md text-slate-500 hover:bg-slate-200 inline-flex items-center justify-center" title="تحريك التصنيف ناحية الشمال" aria-label="تحريك ناحية الشمال">
-                            <i class="fa-solid fa-chevron-left text-[10px]"></i>
-                        </button>
-                    </span>` : '';
+                const dragAttributes = adminCanManage && cat.id !== 'الكل'
+                    ? `onpointerdown="startCategoryDrag(event, '${escapeJsString(cat.id)}')" style="touch-action:pan-y;cursor:grab"`
+                    : '';
                 return `
-                    <div class="shrink-0 inline-flex items-center gap-1 rounded-xl border ${isActive ? 'border-blue-600 bg-blue-600 shadow-md shadow-blue-600/20' : 'border-slate-200 bg-slate-50'}">
+                    <div ${dragAttributes} data-category-id="${escapeCategoryHtml(cat.id)}" class="category-tab-item shrink-0 inline-flex items-center gap-1 rounded-xl border ${isActive ? 'border-blue-600 bg-blue-600 shadow-md shadow-blue-600/20' : 'border-slate-200 bg-slate-50'}">
                         <button type="button" onclick="selectCategory('${escapeJsString(cat.id)}')"
                             class="whitespace-nowrap px-3 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 ${isActive ? 'text-white' : 'text-slate-600 hover:bg-slate-100'}">
                             <i class="fa-solid ${cat.icon || 'fa-folder'} ${isActive ? 'text-amber-300' : 'text-slate-400'}"></i>
                             <span>${escapeCategoryHtml(cat.label)}</span>
                             <span class="text-xs px-1.5 py-0.5 rounded-md ${isActive ? 'bg-blue-700 text-blue-100' : 'bg-slate-200 text-slate-600'}">${count}</span>
                         </button>
-                        ${controls}
                     </div>`;
             }).join('') + (adminCanManage ? `
                 <button type="button" onclick="addCategory()" title="إضافة تصنيف جديد"
@@ -3023,16 +3014,65 @@
             showToast(`تم إضافة تصنيف "${name}" بنجاح`);
         }
 
-        function moveCategory(categoryId, direction) {
-            if (!isAdminLoggedIn()) return;
-            const index = CATEGORIES.findIndex(cat => cat.id === categoryId);
-            if (index < 0) return;
-            // في اتجاه العرض العربي: أول عنصر يظهر أقصى اليمين.
-            const nextIndex = index + direction;
-            if (nextIndex < 0 || nextIndex >= CATEGORIES.length) return;
-            const moved = CATEGORIES.splice(index, 1)[0];
-            CATEGORIES.splice(nextIndex, 0, moved);
+        let categoryDragState = null;
+        let categoryDragListenersReady = false;
+
+        function startCategoryDrag(event, categoryId) {
+            if (!isAdminLoggedIn() || isViewerMode || event.button !== 0) return;
+            const item = event.currentTarget.closest('[data-category-id]');
+            if (!item) return;
+            categoryDragState = {
+                categoryId,
+                pointerId: event.pointerId,
+                startX: event.clientX,
+                startY: event.clientY,
+                targetId: categoryId,
+                dragging: false
+            };
+            if (!categoryDragListenersReady) {
+                document.addEventListener('pointermove', handleCategoryDragMove, { passive: false });
+                document.addEventListener('pointerup', finishCategoryDrag);
+                document.addEventListener('pointercancel', finishCategoryDrag);
+                categoryDragListenersReady = true;
+            }
+        }
+
+        function handleCategoryDragMove(event) {
+            const state = categoryDragState;
+            if (!state || event.pointerId !== state.pointerId) return;
+            const dx = event.clientX - state.startX;
+            const dy = event.clientY - state.startY;
+            if (!state.dragging && Math.hypot(dx, dy) < 5) return;
+            state.dragging = true;
+            event.preventDefault();
+            document.querySelectorAll('.category-tab-item').forEach(el => {
+                el.classList.remove('ring-2', 'ring-emerald-400', 'opacity-60');
+            });
+            const underPointer = document.elementFromPoint(event.clientX, event.clientY);
+            const target = underPointer && underPointer.closest('.category-tab-item[data-category-id]');
+            if (target) {
+                state.targetId = target.dataset.categoryId;
+                target.classList.add('ring-2', 'ring-emerald-400');
+            }
+            const source = document.querySelector(`.category-tab-item[data-category-id="${CSS.escape(state.categoryId)}"]`);
+            if (source) source.classList.add('opacity-60');
+        }
+
+        function finishCategoryDrag(event) {
+            const state = categoryDragState;
+            if (!state || (event.pointerId !== undefined && event.pointerId !== state.pointerId)) return;
+            categoryDragState = null;
+            document.querySelectorAll('.category-tab-item').forEach(el => {
+                el.classList.remove('ring-2', 'ring-emerald-400', 'opacity-60');
+            });
+            if (!state.dragging || !state.targetId || state.targetId === state.categoryId) return;
+            const fromIndex = CATEGORIES.findIndex(cat => cat.id === state.categoryId);
+            const toIndex = CATEGORIES.findIndex(cat => cat.id === state.targetId);
+            if (fromIndex < 0 || toIndex < 0) return;
+            const moved = CATEGORIES.splice(fromIndex, 1)[0];
+            CATEGORIES.splice(toIndex, 0, moved);
             persistCategories();
+            showToast('تم تغيير ترتيب التصنيفات وحفظه');
         }
 
         function selectCategory(catId) {

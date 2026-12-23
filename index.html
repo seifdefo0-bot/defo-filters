@@ -606,11 +606,7 @@
                     <div>
                         <label class="block text-sm font-bold text-slate-700 mb-1">القسم <span class="text-rose-500">*</span></label>
                         <select id="itemCategory" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:border-blue-600 focus:bg-white outline-none font-semibold text-sm">
-                            <option value="فلتر زيت - سيارات">فلتر زيت - سيارات</option>
-                            <option value="فلتر زيت - معدات">فلتر زيت - معدات</option>
-                            <option value="فلتر وقود - سيارات جاز">فلتر وقود - سيارات جاز</option>
-                            <option value="فلتر هواء">فلتر هواء</option>
-                            <option value="بروفيل (زيت وجاز)">بروفيل (زيت وجاز)</option>
+                            <!-- يتم ملء التصنيفات تلقائياً من إدارة التصنيفات -->
                         </select>
                     </div>
 
@@ -667,11 +663,6 @@
                     <label class="block text-sm font-bold text-slate-700 mb-1">تطبيق التعديل على:</label>
                     <select id="bulkCategory" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:border-blue-600 outline-none font-semibold">
                         <option value="ALL">جميع الأصناف في القائمة</option>
-                        <option value="فلتر زيت - سيارات">فلتر زيت - سيارات فقط</option>
-                        <option value="فلتر زيت - معدات">فلتر زيت - معدات فقط</option>
-                        <option value="فلتر وقود - سيارات جاز">فلتر وقود - سيارات جاز فقط</option>
-                        <option value="فلتر هواء">فلتر هواء فقط</option>
-                        <option value="بروفيل (زيت وجاز)">بروفيل (زيت وجاز) فقط</option>
                     </select>
                 </div>
 
@@ -1135,14 +1126,15 @@
         let selectedClientLinkSubsetIds = new Set();
         let pendingShareCustomerLinkId = null;
 
-        const CATEGORIES = [
-            { id: 'الكل', label: 'الكل', icon: 'fa-layer-group' },
+        const DEFAULT_CATEGORIES = [
             { id: 'فلتر زيت - سيارات', label: 'زيت سيارات', icon: 'fa-car' },
             { id: 'فلتر زيت - معدات', label: 'زيت معدات', icon: 'fa-tractor' },
             { id: 'فلتر وقود - سيارات جاز', label: 'وقود / جاز', icon: 'fa-gas-pump' },
             { id: 'فلتر هواء', label: 'فلتر هواء', icon: 'fa-wind' },
             { id: 'بروفيل (زيت وجاز)', label: 'بروفيل', icon: 'fa-shield-halved' }
         ];
+        // قائمة التصنيفات قابلة للإضافة وإعادة الترتيب، وتتم مزامنتها عبر Firebase.
+        let CATEGORIES = DEFAULT_CATEGORIES.map(cat => ({ ...cat }));
 
         const ORDER_STATUSES = ['جديد', 'قيد التنفيذ', 'تم التجهيز', 'تم التسليم'];
 
@@ -2177,6 +2169,10 @@
         };
 
         function loadData() {
+            try {
+                const savedCategories = JSON.parse(localStorage.getItem('defo_filter_categories_v1') || 'null');
+                if (Array.isArray(savedCategories) && savedCategories.length) CATEGORIES = normalizeCategories(savedCategories);
+            } catch (e) {}
             try { filtersData = JSON.parse(localStorage.getItem('filters_price_list_v3_oct2026')) || [...INITIAL_FILTERS_DATA]; }
             catch(e) { filtersData = [...INITIAL_FILTERS_DATA]; }
             renderCategoryTabs(); renderItems();
@@ -2191,6 +2187,7 @@
             try {
                 if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
                 firebaseReady = true;
+                listenToCategories();
                 listenToActiveLinkDiscount();
                 firebase.auth().onAuthStateChanged(async user => {
                     adminUser = (isViewerMode || urlDiscount > 0) ? null : user;
@@ -2216,6 +2213,7 @@
                         closeModal('clientLinkAddItemModal');
                     }
                     updateAdminControls();
+                    renderCategoryTabs();
                     updateClientLinkEditingBanner();
                     renderOrderBar();
                     if (isAdminLoggedIn()) {
@@ -2880,28 +2878,161 @@
 
         function renderCategoryTabs() {
             const container = document.getElementById('categoryTabs');
+            if (!container) return;
             const catalog = getActiveCatalog();
-            container.innerHTML = CATEGORIES.map(cat => {
+            const allCategory = { id: 'الكل', label: 'الكل', icon: 'fa-layer-group' };
+            const categoriesToShow = [allCategory, ...CATEGORIES];
+            const adminCanManage = isAdminLoggedIn() && !isViewerMode;
+            container.innerHTML = categoriesToShow.map(cat => {
                 const isActive = currentCategory === cat.id;
                 const count = cat.id === 'الكل'
                     ? catalog.length
                     : catalog.filter(item => item.category === cat.id).length;
-
+                const controls = adminCanManage && cat.id !== 'الكل' ? `
+                    <span class="inline-flex items-center gap-0.5 mr-1 border-r border-slate-200 pr-1">
+                        <button type="button" onclick="moveCategory('${escapeJsString(cat.id)}',-1)"
+                            class="w-7 h-8 rounded-md text-slate-500 hover:bg-slate-200 inline-flex items-center justify-center" title="تحريك التصنيف ناحية اليمين" aria-label="تحريك ناحية اليمين">
+                            <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                        </button>
+                        <button type="button" onclick="moveCategory('${escapeJsString(cat.id)}',1)"
+                            class="w-7 h-8 rounded-md text-slate-500 hover:bg-slate-200 inline-flex items-center justify-center" title="تحريك التصنيف ناحية الشمال" aria-label="تحريك ناحية الشمال">
+                            <i class="fa-solid fa-chevron-left text-[10px]"></i>
+                        </button>
+                    </span>` : '';
                 return `
-                    <button
-                        onclick="selectCategory('${cat.id}')"
-                        class="whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 border ${
-                            isActive
-                            ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-600/20'
-                            : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
-                        }"
-                    >
-                        <i class="fa-solid ${cat.icon} ${isActive ? 'text-amber-300' : 'text-slate-400'}"></i>
-                        <span>${cat.label}</span>
-                        <span class="text-xs px-1.5 py-0.5 rounded-md ${isActive ? 'bg-blue-700 text-blue-100' : 'bg-slate-200 text-slate-600'}">${count}</span>
-                    </button>
-                `;
-            }).join('');
+                    <div class="shrink-0 inline-flex items-center gap-1 rounded-xl border ${isActive ? 'border-blue-600 bg-blue-600 shadow-md shadow-blue-600/20' : 'border-slate-200 bg-slate-50'}">
+                        <button type="button" onclick="selectCategory('${escapeJsString(cat.id)}')"
+                            class="whitespace-nowrap px-3 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 ${isActive ? 'text-white' : 'text-slate-600 hover:bg-slate-100'}">
+                            <i class="fa-solid ${cat.icon || 'fa-folder'} ${isActive ? 'text-amber-300' : 'text-slate-400'}"></i>
+                            <span>${escapeCategoryHtml(cat.label)}</span>
+                            <span class="text-xs px-1.5 py-0.5 rounded-md ${isActive ? 'bg-blue-700 text-blue-100' : 'bg-slate-200 text-slate-600'}">${count}</span>
+                        </button>
+                        ${controls}
+                    </div>`;
+            }).join('') + (adminCanManage ? `
+                <button type="button" onclick="addCategory()" title="إضافة تصنيف جديد"
+                    class="shrink-0 w-10 h-10 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xl shadow-sm inline-flex items-center justify-center">
+                    <i class="fa-solid fa-plus"></i>
+                </button>` : '');
+            populateCategorySelects();
+        }
+
+        function escapeCategoryHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[ch]));
+        }
+
+        function escapeJsString(value) {
+            return String(value ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/[\r\n]/g, ' ');
+        }
+
+        function populateCategorySelects() {
+            const itemSelect = document.getElementById('itemCategory');
+            if (itemSelect) {
+                const previous = itemSelect.value;
+                itemSelect.innerHTML = CATEGORIES.map(cat =>
+                    `<option value="${escapeCategoryHtml(cat.id)}">${escapeCategoryHtml(cat.label)}</option>`
+                ).join('');
+                if (CATEGORIES.some(cat => cat.id === previous)) itemSelect.value = previous;
+                else if (CATEGORIES.length) itemSelect.value = CATEGORIES[0].id;
+            }
+            const bulkSelect = document.getElementById('bulkCategory');
+            if (bulkSelect) {
+                const previous = bulkSelect.value;
+                bulkSelect.innerHTML = '<option value="ALL">جميع الأصناف في القائمة</option>' + CATEGORIES.map(cat =>
+                    `<option value="${escapeCategoryHtml(cat.id)}">${escapeCategoryHtml(cat.label)} فقط</option>`
+                ).join('');
+                if (CATEGORIES.some(cat => cat.id === previous)) bulkSelect.value = previous;
+            }
+        }
+
+        function persistCategories() {
+            try {
+                localStorage.setItem('defo_filter_categories_v1', JSON.stringify(CATEGORIES));
+            } catch (e) { console.warn('تعذر حفظ التصنيفات محلياً', e); }
+            if (firebaseReady && isAdminLoggedIn()) {
+                firebase.database().ref('categories').set(CATEGORIES)
+                    .catch(error => {
+                        console.error(error);
+                        showToast('تعذر مزامنة التصنيفات مع قاعدة البيانات', 'error');
+                    });
+            } else if (!isViewerMode) {
+                showToast('التصنيف محفوظ على هذا الجهاز؛ سجّل دخول الإدارة لمزامنته مع العملاء', 'info');
+            }
+            renderCategoryTabs();
+            renderItems();
+        }
+
+        function listenToCategories() {
+            try {
+                const local = JSON.parse(localStorage.getItem('defo_filter_categories_v1') || 'null');
+                if (Array.isArray(local) && local.length) CATEGORIES = normalizeCategories(local);
+            } catch (e) {}
+            renderCategoryTabs();
+
+            firebase.database().ref('categories').on('value', snapshot => {
+                const cloud = snapshot.val();
+                if (Array.isArray(cloud) && cloud.length) {
+                    CATEGORIES = normalizeCategories(cloud);
+                    localStorage.setItem('defo_filter_categories_v1', JSON.stringify(CATEGORIES));
+                    renderCategoryTabs();
+                    renderItems();
+                } else if (cloud && typeof cloud === 'object' && Object.keys(cloud).length) {
+                    CATEGORIES = normalizeCategories(Object.values(cloud));
+                    localStorage.setItem('defo_filter_categories_v1', JSON.stringify(CATEGORIES));
+                    renderCategoryTabs();
+                    renderItems();
+                } else if (isAdminLoggedIn()) {
+                    firebase.database().ref('categories').set(CATEGORIES);
+                }
+            }, error => console.warn('تعذر تحميل التصنيفات', error));
+        }
+
+        function normalizeCategories(list) {
+            const seen = new Set();
+            const normalized = [];
+            (Array.isArray(list) ? list : []).forEach((entry, index) => {
+                const label = String(entry?.label || entry?.id || '').trim();
+                if (!label || seen.has(label) || label === 'الكل') return;
+                seen.add(label);
+                normalized.push({
+                    id: label,
+                    label,
+                    icon: entry?.icon || (index < DEFAULT_CATEGORIES.length ? DEFAULT_CATEGORIES[index].icon : 'fa-folder')
+                });
+            });
+            return normalized.length ? normalized : DEFAULT_CATEGORIES.map(cat => ({ ...cat }));
+        }
+
+        function addCategory() {
+            if (!isAdminLoggedIn()) {
+                showToast('سجّل دخول الإدارة أولاً لإضافة تصنيف', 'error');
+                return;
+            }
+            const entered = prompt('اكتب اسم التصنيف الجديد:');
+            if (entered === null) return;
+            const name = entered.trim();
+            if (!name) return showToast('اكتب اسم التصنيف أولاً', 'error');
+            if (name === 'الكل' || CATEGORIES.some(cat => cat.id.toLowerCase() === name.toLowerCase())) {
+                return showToast('التصنيف موجود بالفعل أو الاسم غير مسموح', 'error');
+            }
+            CATEGORIES.push({ id: name, label: name, icon: 'fa-folder' });
+            currentCategory = name;
+            persistCategories();
+            showToast(`تم إضافة تصنيف "${name}" بنجاح`);
+        }
+
+        function moveCategory(categoryId, direction) {
+            if (!isAdminLoggedIn()) return;
+            const index = CATEGORIES.findIndex(cat => cat.id === categoryId);
+            if (index < 0) return;
+            // في اتجاه العرض العربي: أول عنصر يظهر أقصى اليمين.
+            const nextIndex = index + direction;
+            if (nextIndex < 0 || nextIndex >= CATEGORIES.length) return;
+            const moved = CATEGORIES.splice(index, 1)[0];
+            CATEGORIES.splice(nextIndex, 0, moved);
+            persistCategories();
         }
 
         function selectCategory(catId) {
@@ -3212,6 +3343,7 @@
             document.getElementById('itemName').value = '';
             document.getElementById('itemPrice').value = '';
             document.getElementById('modalAvailTrue').checked = true;
+            populateCategorySelects();
             if (currentCategory !== 'الكل') {
                 document.getElementById('itemCategory').value = currentCategory;
             }
@@ -3242,6 +3374,13 @@
             document.getElementById('editItemId').value = item.id;
             document.getElementById('itemCode').value = item.code;
             document.getElementById('itemName').value = item.name;
+            populateCategorySelects();
+            if (![...document.getElementById('itemCategory').options].some(option => option.value === item.category)) {
+                const legacyOption = document.createElement('option');
+                legacyOption.value = item.category;
+                legacyOption.textContent = item.category;
+                document.getElementById('itemCategory').appendChild(legacyOption);
+            }
             document.getElementById('itemCategory').value = item.category;
             document.getElementById('itemPrice').value = item.price;
             if (isItemAvailable(item)) {
@@ -3264,6 +3403,10 @@
             const available = document.getElementById('modalAvailFalse').checked ? false : true;
 
             if (!code || !name || isNaN(price)) return;
+            if (!CATEGORIES.some(cat => cat.id === category)) {
+                CATEGORIES.push({ id: category, label: category, icon: 'fa-folder' });
+                persistCategories();
+            }
 
             if (idVal) {
                 const id = parseInt(idVal);

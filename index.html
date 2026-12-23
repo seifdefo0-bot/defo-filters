@@ -2888,15 +2888,12 @@
                 const count = cat.id === 'الكل'
                     ? catalog.length
                     : catalog.filter(item => item.category === cat.id).length;
-                const dragAttributes = adminCanManage && cat.id !== 'الكل'
-                    ? `onpointerdown="startCategoryDrag(event, '${escapeJsString(cat.id)}')" style="touch-action:pan-y;cursor:grab"`
-                    : '';
                 return `
-                    <div ${dragAttributes} data-category-id="${escapeCategoryHtml(cat.id)}" class="category-tab-item shrink-0 inline-flex items-center gap-1 rounded-xl border ${isActive ? 'border-blue-600 bg-blue-600 shadow-md shadow-blue-600/20' : 'border-slate-200 bg-slate-50'}">
+                    <div data-category-id="${escapeCategoryHtml(cat.id)}" class="category-tab-item shrink-0 inline-flex items-center gap-1 rounded-xl border ${isActive ? 'border-blue-600 bg-blue-600 shadow-md shadow-blue-600/20' : 'border-slate-200 bg-slate-50'}">
                         <button type="button" onclick="selectCategory('${escapeJsString(cat.id)}')"
                             class="whitespace-nowrap px-3 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 ${isActive ? 'text-white' : 'text-slate-600 hover:bg-slate-100'}">
                             <i class="fa-solid ${cat.icon || 'fa-folder'} ${isActive ? 'text-amber-300' : 'text-slate-400'}"></i>
-                            <span>${escapeCategoryHtml(cat.label)}</span>
+                            <span ${adminCanManage && cat.id !== 'الكل' ? `onpointerdown="startCategoryDrag(event, '${escapeJsString(cat.id)}')" style="touch-action:pan-y;cursor:grab"` : ''}>${escapeCategoryHtml(cat.label)}</span>
                             <span class="text-xs px-1.5 py-0.5 rounded-md ${isActive ? 'bg-blue-700 text-blue-100' : 'bg-slate-200 text-slate-600'}">${count}</span>
                         </button>
                     </div>`;
@@ -3452,7 +3449,9 @@
                 const id = parseInt(idVal);
                 const index = filtersData.findIndex(i => i.id === id);
                 if (index !== -1) {
-                    filtersData[index] = { id, code, name, category, price, available };
+                    // حدّث بيانات الصنف نفسه مع الحفاظ على أي بيانات إضافية مرتبطة به.
+                    // تغيير الاسم هنا ينعكس تلقائياً في البطاقة والبحث وروابط العملاء.
+                    Object.assign(filtersData[index], { code, name, category, price, available });
                     showToast('تم حفظ تعديلات الصنف بنجاح');
                 }
             } else {
